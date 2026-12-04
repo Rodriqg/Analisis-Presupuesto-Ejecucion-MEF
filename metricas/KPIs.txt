@@ -1,0 +1,126 @@
+KPIs:
+Ventas netas
+Fórmula: SUM(price) sobre transaction.csv. Cada fila es una unidad vendida.
+Meta: Monto de GoalsHyM del escenario seleccionado, a nivel de AñoMes + departamento + sección + TemporadaID. 
+Origen: transaction.csv + articles.csv + GoalsHyM.csv + DimFecha.csv. 
+Frecuencia: Diaria / mensual.
+Interpretación:
+Lectura: 
+Acción (hipótesis): Reforzar el inventario y la exhibición de los productos que más aportan a cada sección, y revisar los que sostienen la brecha.
+Ticket promedio (por canasta)
+Fórmula: Ventas netas / número de canastas. Canasta = customer_id + t_dat + sales_channel_id.
+Meta: Por definir; referencia contra la misma temporada del año anterior o el promedio histórico. 
+Origen: transaction.csv, con customer.csv y Temporada.csv 
+Frecuencia: Semanal.
+Interpretación:
+Lectura:
+Acción (hipótesis): Al segmento que gasta menos por compra, impulsar combos o descuentos por volumen.
+Artículos por canasta (UPT)
+Fórmula: Unidades (filas) / número de canastas.
+Meta: Por definir. Comparar contra el promedio histórico, siempre junto con el ticket promedio. 
+Origen: transaction.csv
+Frecuencia: Semanal.
+Interpretación:
+Lectura:
+Acción (hipótesis): Impulsar venta cruzada (outfits completos) donde el UPT sea más bajo.
+Participación por canal
+Fórmula: Ventas del canal (sales_channel_id = 1 o 2) / ventas netas totales.
+Meta: Por definir. Se compara contra el periodo anterior 
+Origen: transaction.csv
+Frecuencia: Diaria.
+Interpretación:
+Lectura:
+Acción (hipótesis): Reforzar inventario y promociones en el canal que gana peso 
+Clientes activos
+Fórmula: customer_id con al menos una compra (12 o 6 meses según el rango de fechas real).
+Meta: Por definir. Comparar contra el periodo anterior. 
+Origen: transaction.csv + customer.csv
+Frecuencia: Mensual.
+Interpretación:
+Lectura:
+Acción (hipótesis): Campañas de reactivación en los segmentos que más cayeron, si sube con menor ingreso por cliente, enfocarse en aumentar el valor de compra. 
+Ingreso por cliente
+Fórmula: Ventas netas / clientes activos.
+Meta: Por definir. Comparar contra el mismo mes o temporada del año anterior.
+Origen: transaction.csv + customer.csv
+Frecuencia: Mensual.
+Interpretación:
+Lectura:
+Acción (hipótesis): Priorizar la retención y las ofertas personalizadas en los segmentos de mayor ingreso.
+Tasa de recompra
+Fórmula: Clientes con 2 o más canastas / clientes activos.
+Meta: Por definir. Comparar contra la misma ventana del año anterior y el periodo previo. 
+Origen: transaction.csv + customer.csv 
+Frecuencia: Mensual.
+Interpretación:
+Lectura:
+Acción (hipótesis): Programas de fidelización para convertir compradores únicos en recurrentes.
+Churn de clientes
+Fórmula: Clientes activos al inicio del periodo que no compran en la ventana definida / clientes activos al inicio.
+Meta: Por definir. Comparar contra el año anterior. 
+Origen: transaction.csv + customer.csv
+Frecuencia: Mensual.
+Interpretación:
+Lectura: 
+Acción (hipótesis): Activar campañas de retención (boletines, beneficios del club) en los segmentos con mayor fuga.
+Concentración de ventas (Pareto de artículos)
+Fórmula: % de ventas netas generado por el 20% de artículos con más venta.
+Meta: Por definir. Comparar contra la misma temporada del año anterior. 
+Origen: transaction.csv + articles.csv
+Frecuencia: Mensual.
+Interpretación:
+Lectura:
+Acción (hipótesis): Reforzar el stock y exhibición de los artículos que concentran la venta, y revisar la cola larga para decidir qué se liquida o se deja de reponer.
+Mix por departamento y sección
+Fórmula: Ventas del departamento (o sección) / ventas netas totales.
+Meta: Por definir. Comparar contra la misma temporada del año anterior y contra el mix implícito en GoalsHyM.
+Origen: transaction.csv + articles.csv
+Frecuencia: Mensual.
+Interpretación:
+Lectura:
+Acción (hipótesis): Rebalancear el surtido hacia los departamentos y secciones con mayor tracción.
+Crecimiento vs. periodo comparable
+Fórmula: (Ventas del periodo − ventas del periodo comparable) / ventas del periodo comparable. 
+Meta: Por definir. Crecimiento mayor a 0% frente al comparable. 
+Origen: transaction.csv + Temporada.csv + DimFecha.csv
+Frecuencia: Mensual / por campaña.
+Interpretación:
+Lectura:
+Acción (hipótesis): Ajustar el calendario de campañas y el nivel de inventario según el comportamiento estacional.
+Cumplimiento de meta por escenario
+Fórmula: Ventas reales / Monto de GoalsHyM, cruzado por AñoMes + department_name + section_name, calculado por Escenario (1, 2, 3).
+Meta: ≥ 95%.
+Origen: transaction.csv + GoalsHyM.csv + articles.csv
+Frecuencia: Mensual / por temporada.
+Interpretación:
+Lectura:
+Acción (hipótesis): Recalcular metas en las secciones con desvíos persistentes y replicar prácticas de las que sí cumplen.
+Desvío vs. meta (brecha en monto)
+Fórmula: Ventas reales − Monto de la meta, por sección y mes.
+Meta: Brecha cercana a 0 o positiva.
+Origen: transaction.csv + GoalsHyM.csv + articles.csv
+Frecuencia: Mensual.
+Interpretación:
+Lectura:
+Acción (hipótesis): Priorizar las secciones con mayor brecha negativa en el plan de acción de la siguiente campaña.
+Artículos sin venta (baja rotación) 
+Fórmula: Artículos del catálogo sin ninguna venta en la ventana / artículos totales del catálogo.
+Meta: Por definir. Comparar contra la misma temporada del año anterior.
+Origen: articles.csv + transaction.csv. 
+Frecuencia: Mensual.
+Interpretación:
+Lectura:
+Acción (hipótesis): Decidir qué artículos se liquidan, no se reponen o se retiran del surtido, y revisar las categorías con más artículos sin rotación. 
+Crecimiento mensual (MoM)
+Fórmula: Ventas del mes − ventas del mes anterior  / ventas del mes anterior.
+Meta: Por definir. Crecimiento mayor a 0%, leído siempre junto con el YoY (3.11) porque el MoM mezcla estacionalidad con desempeño. 
+Origen: transaction.csv + DimFecha.csv. 
+Frecuencia: Mensual.
+Interpretación:
+Lectura:
+Acción (hipótesis): Detectar a corto plazo caídas que no se expliquen por la estacionalidad y reaccionar con acciones tácticas (promociones, reposición de stock) antes de que cierre la temporada. 
+Ventas de fin de semana vs. entre semana
+Fórmula: Ventas promedio por día de fin de semana / ventas promedio por día entre semana. 
+Meta: Por definir. Es un indicador de composición, así que se compara contra el periodo anterior y la misma temporada del año anterior. 
+Origen: transaction.csv + DimFecha.csv (campos FinSemana y NombreDia). 
+Frecuencia: Mensual.

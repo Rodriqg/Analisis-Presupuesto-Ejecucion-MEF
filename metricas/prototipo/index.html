@@ -55,7 +55,7 @@
 <div class="mp">
   <header class="mp-head" id="encabezado">
     <h1>Ingresos municipales del Perú</h1>
-    <p>¿Las municipalidades tienen la capacidad para generar y gestionar sus propios ingresos, y cómo se refleja eso en los servicios que prestan? Prototipo con datos reales del SIAF, el RENAMU y el SISMEPRE, 2020–2025 (2026 parcial).</p>
+    <p>¿Las municipalidades tienen la capacidad para generar y gestionar sus propios ingresos, y cómo se refleja eso en los servicios que prestan? Prototipo con datos reales: cada gráfico combina al menos dos fuentes (SIAF, RENAMU y SISMEPRE), 2019–2025.</p>
   </header>
 
   <nav class="mp-tabs" role="tablist" aria-label="Dashboards">
@@ -68,189 +68,184 @@
     <button class="mp-tab" role="tab" aria-selected="false" aria-controls="calidad" data-tab="calidad">Anexo · Calidad de datos</button>
   </nav>
 
+
   <!-- 1 · PANORAMA -->
   <section class="mp-sec" id="panorama" role="tabpanel">
-    <h2 class="mp-q">¿Cuánto dinero tienen, de dónde viene y cuánto ejecutan de lo presupuestado?</h2>
-    <p class="mp-take">En 2025 las municipalidades recaudaron <b data-draw="t1-rec" data-source="kpi" data-field="recaudado" data-row="0">—</b> millones de soles, el <b data-draw="t1-eje" data-source="kpi" data-field="ejecucion_pct" data-row="0">—</b> % de su PIM, con una variación de <b data-draw="t1-var" data-source="kpi" data-field="var_recaudado_pct" data-row="0">—</b> % frente a 2024.</p>
+    <h2 class="mp-q">¿Cómo están las municipalidades y les alcanza el dinero?</h2>
+    <p class="mp-take">En 2025 recaudaron el <b data-draw="t1-eje" data-source="kpi" data-field="ejecucion_pct" data-row="0">—</b> % de su PIM, y eso cubrió el <b data-draw="t1-cob" data-source="serie_nacional" data-field="cobertura_pct" data-where="anio=2025">—</b> % del gasto que declararon al RENAMU. En 2024, el <b data-draw="t1-def" data-source="deficit_kpi" data-field="pct_bajo_100" data-row="0">—</b> % de las municipalidades gastó más de lo que recaudó.</p>
+    <p class="mp-note">Filtros del dashboard en Power BI: año · departamento → provincia → distrito · tipo de municipalidad · clasificación A–G. En el prototipo, el mapa tiene su propio selector de métrica.</p>
     <div class="mp-kpis">
-      <div class="mp-kpi" id="k-recaudado"><span>Recaudado 2025 (S/ millones)</span><b data-draw="k1-rec" data-source="kpi" data-field="recaudado" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-pim"><span>PIM 2025 (S/ millones)</span><b data-draw="k1-pim" data-source="kpi" data-field="pim" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-ejecucion"><span>% de ejecución 2025 (recaudado ÷ PIM)</span><b data-draw="k1-eje" data-source="kpi" data-field="ejecucion_pct" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-variacion"><span>Variación del recaudado vs. 2024 (%)</span><b data-draw="k1-var" data-source="kpi" data-field="var_recaudado_pct" data-row="0">—</b></div>
+      <div class="mp-kpi" id="k-recaudado"><span>Métrica 1 · Recaudado 2025 (S/ millones)</span><b data-draw="k1-rec" data-source="kpi" data-field="recaudado" data-row="0">—</b><span>SIAF</span></div>
+      <div class="mp-kpi" id="k-ejecucion"><span>Métrica 2 · % de ejecución del ingreso 2025 (meta ≥ 100 %)</span><b data-draw="k1-eje" data-source="kpi" data-field="ejecucion_pct" data-row="0">—</b><span>Recaudado ÷ PIM · SIAF</span></div>
+      <div class="mp-kpi" id="k-cobertura"><span>Métrica 3 · Cobertura del gasto 2025 (meta ≥ 100 %)</span><b data-draw="k1-cob" data-source="serie_nacional" data-field="cobertura_pct" data-where="anio=2025">—</b><span>Recaudado ÷ gasto · SIAF + RENAMU</span></div>
+      <div class="mp-kpi" id="k-variacion"><span>Métrica 4 · Variación del recaudado vs. 2024 (meta &gt; 0 %)</span><b data-draw="k1-var" data-source="kpi" data-field="var_recaudado_pct" data-row="0">—</b><span>SIAF</span></div>
     </div>
     <div class="mp-grid">
       <div class="mp-card" id="c-evolucion">
-        <h3>PIA, PIM y recaudado por año</h3>
-        <p class="mp-sub">Millones de soles, 2009–2026. 2026 llega hasta noviembre. En 2009–2011 el PIA se registraba repartido en el año; desde 2012, en enero (el total anual es comparable).</p>
-        <div class="v-chart" data-draw="ch-evolucion" data-source="siaf_anual"></div>
+        <h3>Métrica 5 · Evolución de ingresos y gasto</h3>
+        <p class="mp-sub">Millones de soles, por año del dato, 2019–2025. PIM y recaudado del SIAF; gasto declarado al RENAMU. Meta: recaudado ≥ gasto.</p>
+        <div class="v-chart" data-draw="ch-evolucion" data-source="serie_nacional"></div>
       </div>
-      <div class="mp-card" id="c-categoria">
-        <h3>Composición del recaudado por categoría</h3>
-        <p class="mp-sub">% del recaudado de cada año, 2009–2025. Categorías del RENAMU a partir de la genérica del SIAF.</p>
-        <div class="v-chart" data-draw="ch-categoria" data-source="categoria_pct"></div>
-      </div>
-      <div class="mp-card" id="c-estacionalidad">
-        <h3>Estacionalidad: recaudado promedio por mes</h3>
-        <p class="mp-sub">Millones de soles, promedio 2009–2025.</p>
-        <div class="v-chart" data-draw="ch-estacionalidad" data-source="estacionalidad"></div>
+      <div class="mp-card" id="c-deficit">
+        <h3>Métrica 7 · Municipalidades en déficit</h3>
+        <p class="mp-sub">% de municipalidades de cada clasificación A–G (SISMEPRE) con cobertura del gasto menor que 100 % (recaudado SIAF ÷ gasto RENAMU), 2024. Meta: cerca de 0 %.</p>
+        <div class="v-chart" data-draw="ch-deficit" data-source="deficit_clasif"></div>
       </div>
     </div>
     <div class="mp-card" id="c-departamento">
-      <h3>Por departamento</h3>
-      <p class="mp-sub">Municipalidades agrupadas por los 2 primeros dígitos de su ubigeo. Elige la métrica y el año.</p>
+      <h3>Métrica 6 · Desempeño financiero por departamento, 2024</h3>
+      <p class="mp-sub">SIAF y RENAMU sumados por departamento (2 primeros dígitos del ubigeo). Elige la métrica.</p>
       <div class="mp-controles">
         <label>Métrica <select class="dash-select" id="sel-metrica" aria-label="Métrica del mapa">
-          <option value="ejecucion_pct">% de ejecución (recaudado ÷ PIM)</option>
-          <option value="autonomia_pct">% de autonomía fiscal (propios ÷ recaudado)</option>
-          <option value="canon_pct">% que viene del canon y regalías</option>
-          <option value="recaudado_mill">Recaudado (S/ millones)</option>
-          <option value="predial_mill">Predial (S/ millones)</option>
-        </select></label>
-        <label>Año <select class="dash-select" id="sel-anio" aria-label="Año del mapa">
-          <option>2026</option><option selected>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option><option>2016</option><option>2015</option><option>2014</option><option>2013</option><option>2012</option><option>2011</option><option>2010</option><option>2009</option>
+          <option value="cobertura_pct">Cobertura del gasto (recaudado ÷ gasto declarado, %)</option>
+          <option value="ejecucion_pct">% de ejecución del ingreso (recaudado ÷ PIM)</option>
+          <option value="rec_trab">Recaudado por trabajador (S/)</option>
         </select></label>
       </div>
       <div class="mp-mapa">
-        <div class="v-chart v-mapa" data-draw="ch-mapa" data-source="departamento_metricas geo_departamentos"></div>
-        <div class="v-chart" data-draw="ch-depto-rank" data-source="departamento_metricas"></div>
+        <div class="v-chart v-mapa" data-draw="ch-mapa" data-source="depto_cruces geo_departamentos"></div>
+        <div class="v-chart" data-draw="ch-depto-rank" data-source="depto_cruces"></div>
       </div>
+    </div>
+    <div class="mp-card" id="c-composicion">
+      <h3>Métrica 8 · Estructura de financiamiento, por clasificación A–G</h3>
+      <p class="mp-sub">% del recaudado 2024 de cada grupo por fuente (rubro del SIAF), con la clasificación A–G del SISMEPRE. A–B provinciales, C Lima Metropolitana, D otras ciudades principales, E–G distritos de más a menos urbanos.</p>
+      <div class="v-chart" data-draw="ch-composicion" data-source="composicion_clasif"></div>
     </div>
   </section>
 
   <!-- 2 · AUTONOMÍA -->
   <section class="mp-sec" id="autonomia" role="tabpanel" hidden>
-    <h2 class="mp-q">¿Quién vive de sus propios ingresos y quién de transferencias?</h2>
-    <p class="mp-take">En 2025 los ingresos propios (impuestos municipales y recursos directamente recaudados) fueron el <b data-draw="t2-aut" data-source="kpi" data-field="autonomia_pct" data-row="0">—</b> % del recaudado; el canon y las regalías, el <b data-draw="t2-can" data-source="kpi" data-field="canon_pct" data-row="0">—</b> %.</p>
+    <h2 class="mp-q">¿Quién puede sostenerse con lo que genera?</h2>
+    <p class="mp-take">En 2025 las municipalidades generaron el <b data-draw="t2-aut" data-source="kpi" data-field="autonomia_pct" data-row="0">—</b> % de lo que recaudaron, y con eso pagaron el <b data-draw="t2-gcorr" data-source="serie_nacional" data-field="propios_gcorr_pct" data-where="anio=2025">—</b> % de su gasto corriente. Pero la municipalidad típica cubre solo el <b data-draw="t2-gcorr-med" data-source="autonomia_kpi" data-field="mediana_propios_gcorr_pct" data-row="0">—</b> % (2024).</p>
     <div class="mp-kpis">
-      <div class="mp-kpi" id="k-propios"><span>Ingresos propios 2025 (S/ millones)</span><b data-draw="k2-pro" data-source="kpi" data-field="propios" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-autonomia"><span>% de autonomía fiscal 2025</span><b data-draw="k2-aut" data-source="kpi" data-field="autonomia_pct" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-canon"><span>% que viene del canon y regalías 2025</span><b data-draw="k2-can" data-source="kpi" data-field="canon_pct" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-cobertura"><span>Cobertura del gasto 2025 (ingresos ÷ gastos, RENAMU)</span><b data-draw="k2-cob" data-source="cobertura" data-field="cobertura_pct" data-where="anio=2025">—</b></div>
+      <div class="mp-kpi" id="k-autonomia"><span>Métrica 1 · % de autonomía fiscal 2025 (meta ≥ año anterior)</span><b data-draw="k2-aut" data-source="kpi" data-field="autonomia_pct" data-row="0">—</b><span>2024: <span data-draw="k2-aut-ant" data-source="kpi" data-field="autonomia_ant_pct" data-row="0">—</span> % · Propios ÷ recaudado · SIAF</span></div>
+      <div class="mp-kpi" id="k-dependencia"><span>Métrica 2 · % de dependencia de transferencias 2025 (meta ≤ año anterior)</span><b data-draw="k2-dep" data-source="kpi" data-field="dependencia_pct" data-row="0">—</b><span>2024: <span data-draw="k2-dep-ant" data-source="kpi" data-field="dependencia_ant_pct" data-row="0">—</span> % · FONCOMUN + donaciones + canon · SIAF</span></div>
+      <div class="mp-kpi" id="k-gcorr"><span>Métrica 3 · % del gasto corriente cubierto con ingresos propios 2025 (meta ≥ 100 %)</span><b data-draw="k2-gc" data-source="serie_nacional" data-field="propios_gcorr_pct" data-where="anio=2025">—</b><span>Propios ÷ gasto corriente · SIAF + RENAMU</span></div>
+      <div class="mp-kpi" id="k-crecimiento"><span>Métrica 4 · Crecimiento de los ingresos propios 2025 (meta: más que el recaudado)</span><b data-draw="k2-cre" data-source="kpi" data-field="var_propios_pct" data-row="0">—</b><span>Recaudado: <span data-draw="k2-cre-rec" data-source="kpi" data-field="var_recaudado_pct" data-row="0">—</span> % · SIAF</span></div>
     </div>
     <div class="mp-grid">
-      <div class="mp-card" id="c-aut-evolucion">
-        <h3>¿Creció la autonomía? 2009–2025</h3>
-        <p class="mp-sub">% del recaudado que son ingresos propios, y % que viene del canon y regalías.</p>
-        <div class="v-chart" data-draw="ch-aut-evolucion" data-source="autonomia_anual"></div>
+      <div class="mp-card" id="c-autonomia">
+        <h3>Métrica 5 · Evolución de la autonomía y del autosostenimiento</h3>
+        <p class="mp-sub">Por año del dato, 2019–2025: ingresos propios ÷ recaudado (SIAF) y ingresos propios ÷ gasto corriente declarado (SIAF ÷ RENAMU), total nacional.</p>
+        <div class="v-chart" data-draw="ch-autonomia" data-source="serie_nacional"></div>
       </div>
-      <div class="mp-card" id="c-aut-depto">
-        <h3>Departamentos más y menos independientes</h3>
-        <p class="mp-sub">% de autonomía fiscal de las municipalidades de cada departamento, 2009 frente a 2025.</p>
-        <div class="v-chart" data-draw="ch-aut-depto" data-source="autonomia_depto"></div>
+      <div class="mp-card" id="c-gcorr-clasif">
+        <h3>Métrica 6 · % del gasto corriente cubierto con ingresos propios, por clasificación A–G</h3>
+        <p class="mp-sub">Mediana de ingresos propios (SIAF) ÷ gasto corriente declarado (RENAMU) de cada grupo A–G (SISMEPRE), 2024. Línea: meta de 100 %.</p>
+        <div class="v-chart" data-draw="ch-gcorr-clasif" data-source="gcorr_clasif"></div>
       </div>
-      <div class="mp-card" id="c-mezcla">
-        <h3>De dónde viene el dinero, por año</h3>
-        <p class="mp-sub">% del recaudado por fuente (rubro del SIAF), 2009–2025.</p>
-        <div class="v-chart" data-draw="ch-mezcla" data-source="mezcla"></div>
+      <div class="mp-card" id="c-aut-grupo">
+        <h3>Métrica 7 · % de municipalidades con más autonomía que su clasificación, por departamento</h3>
+        <p class="mp-sub">% de municipalidades del departamento cuya autonomía (SIAF) supera la mediana de su clasificación A–G (SISMEPRE), 2024. Línea: 50 % = igual que sus pares.</p>
+        <div class="v-chart" data-draw="ch-aut-grupo" data-source="aut_vs_grupo"></div>
       </div>
-      <div class="mp-card" id="c-aut-clasif">
-        <h3>Autonomía fiscal por clasificación A–G, 2024</h3>
-        <p class="mp-sub">Promedio simple de (propios ÷ recaudado) de cada municipalidad. A–B provinciales, C Lima Metropolitana, D otras ciudades principales, E–G distritos de menos a más rurales.</p>
-        <div class="v-chart" data-draw="ch-aut-clasif" data-source="autonomia_clasif"></div>
+      <div class="mp-card" id="c-canon-inversion">
+        <h3>Métrica 8 · % del canon convertido en inversión</h3>
+        <p class="mp-sub">Gasto de capital declarado (RENAMU) ÷ canon y regalías recibidos (SIAF), por año del dato. Línea: meta de 100 %. Puede pasar de 100 % porque la inversión también se paga con otras fuentes.</p>
+        <div class="v-chart" data-draw="ch-canon-inversion" data-source="serie_nacional"></div>
       </div>
     </div>
   </section>
 
   <!-- 3 · CAPACIDAD -->
   <section class="mp-sec" id="capacidad" role="tabpanel" hidden>
-    <h2 class="mp-q">¿Con qué personal y equipamiento cuentan, y las que tienen más capacidad generan más?</h2>
-    <p class="mp-take">En 2024 las municipalidades tenían <b data-draw="t3-per" data-source="capacidad_kpi" data-field="personal_total" data-row="0">—</b> trabajadores; el <b data-draw="t3-ren" data-source="capacidad_kpi" data-field="pct_con_rentas" data-row="0">—</b> % tenía personal exclusivo de rentas y la municipalidad típica generó <b data-draw="t3-pxt" data-source="capacidad_kpi" data-field="mediana_propios_por_trabajador" data-row="0">—</b> soles de ingresos propios por trabajador.</p>
+    <h2 class="mp-q">¿Con qué personal y herramientas cuentan, y las más equipadas generan más?</h2>
+    <p class="mp-take">En 2024 la municipalidad típica generó <b data-draw="t3-pxt" data-source="capacidad_kpi" data-field="mediana_propios_por_trabajador" data-row="0">—</b> soles de ingresos propios por trabajador. Solo el <b data-draw="t3-ren" data-source="capacidad_kpi" data-field="pct_con_rentas" data-row="0">—</b> % tiene personal exclusivo de rentas, y apenas el <b data-draw="t3-lin" data-source="capacidad_kpi" data-field="pct_pago_en_linea" data-row="0">—</b> % cobra en línea.</p>
     <div class="mp-kpis">
-      <div class="mp-kpi" id="k-personal"><span>Personal municipal, 2024</span><b data-draw="k3-per" data-source="capacidad_kpi" data-field="personal_total" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-rentas"><span>% con personal exclusivo de rentas</span><b data-draw="k3-ren" data-source="capacidad_kpi" data-field="pct_con_rentas" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-linea"><span>% que acepta pago en línea</span><b data-draw="k3-lin" data-source="capacidad_kpi" data-field="pct_pago_en_linea" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-pxt"><span>Ingresos propios por trabajador (mediana, S/)</span><b data-draw="k3-pxt" data-source="capacidad_kpi" data-field="mediana_propios_por_trabajador" data-row="0">—</b></div>
+      <div class="mp-kpi" id="k-prop-trab"><span>Métrica 1 · Ingresos propios por trabajador 2024 (S/, mediana; meta ≥ año anterior)</span><b data-draw="k3-pxt" data-source="capacidad_kpi" data-field="mediana_propios_por_trabajador" data-row="0">—</b><span>Propios ÷ personal · SIAF + RENAMU</span></div>
+      <div class="mp-kpi" id="k-pers-millon"><span>Métrica 2 · Personal por cada S/ 1 millón recaudado 2024 (mediana; meta ≤ su clasificación)</span><b data-draw="k3-pm" data-source="capacidad_kpi" data-field="mediana_personal_por_millon" data-row="0">—</b><span>Personal ÷ recaudado · RENAMU + SIAF</span></div>
+      <div class="mp-kpi" id="k-rentas"><span>Métrica 3 · % con personal exclusivo de rentas 2024 (meta ≥ año anterior)</span><b data-draw="k3-ren" data-source="capacidad_kpi" data-field="pct_con_rentas" data-row="0">—</b><span>RENAMU (P32)</span></div>
+      <div class="mp-kpi" id="k-linea"><span>Métrica 4 · % con pago en línea 2024 (meta ≥ año anterior)</span><b data-draw="k3-lin" data-source="capacidad_kpi" data-field="pct_pago_en_linea" data-row="0">—</b><span>RENAMU (P31_3)</span></div>
     </div>
     <div class="mp-grid">
-      <div class="mp-card" id="c-dispersion">
-        <h3>Personal vs. ingresos propios, por municipalidad (2024)</h3>
-        <p class="mp-sub">Escalas logarítmicas. Cada punto es una municipalidad.</p>
-        <div class="v-chart" data-draw="ch-dispersion" data-source="municipios_2024"></div>
-      </div>
       <div class="mp-card" id="c-productividad">
-        <h3>Ingresos propios por trabajador, por clasificación A–G</h3>
-        <p class="mp-sub">Mediana en soles, 2024.</p>
-        <div class="v-chart" data-draw="ch-productividad" data-source="productividad_clasif"></div>
+        <h3>Métrica 5 · Ingresos propios por trabajador, por clasificación A–G</h3>
+        <p class="mp-sub">Mediana de ingresos propios (SIAF) ÷ personal total (RENAMU) de cada grupo A–G (SISMEPRE), 2024. Soles.</p>
+        <div class="v-chart" data-draw="ch-productividad" data-source="capacidad_clasif"></div>
       </div>
-      <div class="mp-card" id="c-equipamiento">
-        <h3>Computadoras con internet por cada 10 trabajadores</h3>
-        <p class="mp-sub">Mediana por clasificación A–G, 2024.</p>
-        <div class="v-chart" data-draw="ch-equipamiento" data-source="equipamiento_clasif"></div>
+      <div class="mp-card" id="c-rentas-clasif">
+        <h3>Métrica 6 · Ingresos propios por trabajador con y sin personal de rentas, por clasificación A–G</h3>
+        <p class="mp-sub">Mediana de ingresos propios (SIAF) ÷ personal (RENAMU) de las que tienen personal exclusivo de rentas (RENAMU P32) y de las que no, por grupo A–G (SISMEPRE), 2024. Soles. Grupos de menos de 5 municipalidades no se muestran.</p>
+        <div class="v-chart" data-draw="ch-rentas-clasif" data-source="rentas_clasif"></div>
       </div>
-      <div class="mp-card" id="c-gestion">
-        <h3>Herramientas de gestión</h3>
-        <p class="mp-sub">% de municipalidades de cada clasificación con personal exclusivo de rentas, pago en línea y oficina ambiental, 2024.</p>
-        <div class="v-chart" data-draw="ch-gestion" data-source="gestion_clasif"></div>
+      <div class="mp-card" id="c-digital">
+        <h3>Métrica 7 · Ingresos propios por trabajador con y sin pago en línea, por tipo de municipalidad</h3>
+        <p class="mp-sub">Mediana de ingresos propios (SIAF) ÷ personal (RENAMU) según acepten o no pago en línea (RENAMU P31_3), 2024. Soles. Pocas cobran en línea y suelen ser las más urbanas: van juntas, no prueba causa.</p>
+        <div class="v-chart" data-draw="ch-digital" data-source="digital_tipo"></div>
+      </div>
+      <div class="mp-card" id="c-predios-rentas">
+        <h3>Métrica 8 · Predios por trabajador de rentas, por clasificación A–G</h3>
+        <p class="mp-sub">Mediana de predios afectos emitidos (SISMEPRE, ESAT 3A) ÷ personal exclusivo de rentas (RENAMU), por grupo A–G, 2024. Línea: mediana nacional.</p>
+        <div class="v-chart" data-draw="ch-predios-rentas" data-source="capacidad_clasif capacidad_kpi"></div>
       </div>
     </div>
   </section>
 
   <!-- 4 · PREDIAL -->
   <section class="mp-sec" id="predial" role="tabpanel" hidden>
-    <h2 class="mp-q">¿Cuánto recaudan por predial y ayuda tener personal de rentas?</h2>
-    <p class="mp-take">En 2025 el impuesto predial sumó <b data-draw="t4-pre" data-source="kpi" data-field="predial" data-row="0">—</b> millones de soles, una variación de <b data-draw="t4-var" data-source="kpi" data-field="var_predial_pct" data-row="0">—</b> % frente a 2024.</p>
+    <h2 class="mp-q">¿Cuánto de lo que emiten cobran, cuánta deuda arrastran y ayuda tener rentas o coactiva?</h2>
+    <p class="mp-take">En 2024 la municipalidad típica recaudó (SIAF) el <b data-draw="t4-cob" data-source="esat_kpi" data-field="mediana_cobranza_pct" data-row="0">—</b> % de lo que emitió (SISMEPRE) y arrastra una deuda equivalente a <b data-draw="t4-deu" data-source="esat_kpi" data-field="mediana_deuda_meses" data-row="0">—</b> meses de predial.</p>
     <div class="mp-kpis">
-      <div class="mp-kpi" id="k-predial"><span>Predial recaudado 2025 (S/ millones)</span><b data-draw="k4-pre" data-source="kpi" data-field="predial" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-predial-var"><span>Variación vs. 2024 (%)</span><b data-draw="k4-var" data-source="kpi" data-field="var_predial_pct" data-row="0">—</b></div>
+      <div class="mp-kpi" id="k-predial"><span>Contexto · Predial recaudado 2025 (S/ millones, SIAF)</span><b data-draw="k4-pre" data-source="kpi" data-field="predial" data-row="0">—</b></div>
+      <div class="mp-kpi" id="k-predial-var"><span>Contexto · Variación vs. 2024 (%)</span><b data-draw="k4-var" data-source="kpi" data-field="var_predial_pct" data-row="0">—</b></div>
+      <div class="mp-kpi" id="k-esat"><span>Contexto · Municipalidades con emisión en el ESAT 2024</span><b data-draw="k4-esat" data-source="esat_kpi" data-field="con_esat" data-row="0">—</b></div>
     </div>
     <div class="mp-grid">
-      <div class="mp-card" id="c-predial-anual">
-        <h3>Predial recaudado por año</h3>
-        <p class="mp-sub">Millones de soles (clasificadores 1.2.1.1.1 y 1.2.1.1.2), 2009–2026. 2026 llega hasta noviembre.</p>
-        <div class="v-chart" data-draw="ch-predial-anual" data-source="siaf_anual"></div>
+      <div class="mp-card" id="c-cobranza">
+        <h3>4.1 · Tasa de cobranza</h3>
+        <p class="mp-sub">Mediana de predial recaudado (SIAF) ÷ emisión del año (SISMEPRE, ESAT 3A), por clasificación A–G, 2024. Puede pasar de 100 % por cobro de deuda de años anteriores.</p>
+        <div class="v-chart" data-draw="ch-cobranza" data-source="predial_clasif"></div>
       </div>
-      <div class="mp-card" id="c-predial-mes">
-        <h3>Cuándo se paga: predial promedio por mes</h3>
-        <p class="mp-sub">Millones de soles, promedio 2009–2025.</p>
-        <div class="v-chart" data-draw="ch-predial-mes" data-source="estacionalidad"></div>
+      <div class="mp-card" id="c-deuda">
+        <h3>4.2 · Deuda en meses de cobranza</h3>
+        <p class="mp-sub">Mediana de saldo por cobrar al cierre (SISMEPRE, ESAT 3C) ÷ predial recaudado (SIAF) × 12, por clasificación A–G, 2024.</p>
+        <div class="v-chart" data-draw="ch-deuda" data-source="predial_clasif"></div>
       </div>
       <div class="mp-card" id="c-predial-rentas">
-        <h3>Predial por municipalidad: con y sin personal de rentas</h3>
-        <p class="mp-sub">Mediana en miles de soles, 2024, por clasificación A–G.</p>
-        <div class="v-chart" data-draw="ch-predial-rentas" data-source="predial_rentas"></div>
+        <h3>4.3 · Predial por trabajador de rentas</h3>
+        <p class="mp-sub">Mediana de predial recaudado (SIAF) ÷ personal exclusivo de rentas (RENAMU), por clasificación A–G, 2024. Miles de soles.</p>
+        <div class="v-chart" data-draw="ch-predial-rentas" data-source="predial_clasif"></div>
       </div>
-      <div class="mp-card" id="c-peso-predial">
-        <h3>Cuánto pesa el predial en los ingresos propios</h3>
-        <p class="mp-sub">Mediana de (predial ÷ ingresos propios) por municipalidad, por clasificación A–G, 2024.</p>
-        <div class="v-chart" data-draw="ch-peso-predial" data-source="peso_predial"></div>
+      <div class="mp-card" id="c-coactiva">
+        <h3>4.4 · Efecto del área coactiva</h3>
+        <p class="mp-sub">Mediana de la tasa de cobranza (SIAF ÷ SISMEPRE) con y sin área de ejecución coactiva (RENAMU), por clasificación A–G, 2024.</p>
+        <div class="v-chart" data-draw="ch-coactiva" data-source="coactiva_clasif"></div>
       </div>
     </div>
-    <div class="mp-pend" id="p-esat">
-      <h3>Pendiente: tasa de cobranza y morosidad (SISMEPRE)</h3>
-      <p>Recaudación ÷ emisión y saldo por cobrar ÷ emisión, por clasificación A–G. Requiere el Silver del SISMEPRE (04), que tome cada medida de su formulario del ESAT.</p>
-    </div>
+    <p class="mp-note">Las municipalidades con área coactiva no cobran mejor: el área suele crearse donde ya hay mucha deuda. ESAT leído de Bronze (aplicación 2024), preliminar hasta el Silver del SISMEPRE.</p>
   </section>
 
   <!-- 5 · SERVICIOS -->
   <section class="mp-sec" id="servicios" role="tabpanel" hidden>
-    <h2 class="mp-q">¿Qué servicios prestan y cómo se relacionan con sus recursos?</h2>
-    <p class="mp-take">En 2024 el <b data-draw="t5-ser" data-source="servicios_kpi" data-field="pct_serenazgo" data-row="0">—</b> % de las municipalidades tenía serenazgo y solo el <b data-draw="t5-rel" data-source="servicios_kpi" data-field="pct_relleno" data-row="0">—</b> % llevaba sus residuos a un relleno sanitario.</p>
+    <h2 class="mp-q">¿Cuánto cobran por los servicios que prestan, y las que tienen más recursos prestan más?</h2>
+    <p class="mp-take">En 2024 la municipalidad típica cobró <b data-draw="t5-ser" data-source="servicios_unidad_kpi" data-field="mediana_por_sereno" data-row="0">—</b> soles de arbitrio de serenazgo por cada sereno y <b data-draw="t5-lim" data-source="servicios_unidad_kpi" data-field="mediana_por_tonelada" data-row="0">—</b> soles de arbitrio de limpieza por tonelada recogida.</p>
     <div class="mp-kpis">
-      <div class="mp-kpi" id="k-serenazgo"><span>% con serenazgo</span><b data-draw="k5-ser" data-source="servicios_kpi" data-field="pct_serenazgo" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-serenos"><span>Efectivos de serenazgo</span><b data-draw="k5-sns" data-source="servicios_kpi" data-field="serenos" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-relleno"><span>% con relleno sanitario</span><b data-draw="k5-rel" data-source="servicios_kpi" data-field="pct_relleno" data-row="0">—</b></div>
-      <div class="mp-kpi" id="k-vaso"><span>Beneficiarios del Vaso de Leche</span><b data-draw="k5-vas" data-source="servicios_kpi" data-field="vaso_leche" data-row="0">—</b></div>
+      <div class="mp-kpi" id="k-serenazgo"><span>Contexto · % con serenazgo (RENAMU)</span><b data-draw="k5-ser" data-source="servicios_kpi" data-field="pct_serenazgo" data-row="0">—</b></div>
+      <div class="mp-kpi" id="k-serenos"><span>Contexto · Efectivos de serenazgo</span><b data-draw="k5-sns" data-source="servicios_kpi" data-field="serenos" data-row="0">—</b></div>
+      <div class="mp-kpi" id="k-relleno"><span>Contexto · % con relleno sanitario</span><b data-draw="k5-rel" data-source="servicios_kpi" data-field="pct_relleno" data-row="0">—</b></div>
+      <div class="mp-kpi" id="k-vaso"><span>Contexto · Beneficiarios del Vaso de Leche</span><b data-draw="k5-vas" data-source="servicios_kpi" data-field="vaso_leche" data-row="0">—</b></div>
     </div>
     <div class="mp-grid">
+      <div class="mp-card" id="c-sereno">
+        <h3>5.1 · Arbitrio de serenazgo por sereno</h3>
+        <p class="mp-sub">Mediana de arbitrio de serenazgo recaudado (SIAF) ÷ efectivos de serenazgo (RENAMU), por clasificación A–G, 2024. Soles al año.</p>
+        <div class="v-chart" data-draw="ch-sereno" data-source="servicios_clasif"></div>
+      </div>
+      <div class="mp-card" id="c-tonelada">
+        <h3>5.2 · Arbitrio de limpieza por tonelada</h3>
+        <p class="mp-sub">Mediana de arbitrio de limpieza pública (SIAF) ÷ toneladas recogidas al año (RENAMU, kg/día × 365 ÷ 1 000), por clasificación A–G, 2024. Soles.</p>
+        <div class="v-chart" data-draw="ch-tonelada" data-source="servicios_clasif"></div>
+      </div>
       <div class="mp-card" id="c-quintil">
-        <h3>Servicios según ingresos propios</h3>
-        <p class="mp-sub">% de municipalidades de cada quintil de ingresos propios (Q1 = el 20 % que menos genera), 2024.</p>
+        <h3>5.3 · Servicios según recursos</h3>
+        <p class="mp-sub">% de municipalidades con cada servicio (RENAMU), por quintil de ingresos propios (SIAF; Q1 = el 20 % que menos genera), 2024.</p>
         <div class="v-chart" data-draw="ch-quintil" data-source="servicios_quintil"></div>
       </div>
-      <div class="mp-card" id="c-residuos">
-        <h3>A dónde van los residuos</h3>
-        <p class="mp-sub">% de municipalidades que llevan residuos a relleno sanitario, y % promedio de lo recogido que termina en botadero, por clasificación A–G, 2024.</p>
-        <div class="v-chart" data-draw="ch-residuos" data-source="residuos_clasif"></div>
-      </div>
-      <div class="mp-card" id="c-serenazgo">
-        <h3>Tamaño del serenazgo</h3>
-        <p class="mp-sub">Mediana de efectivos por municipalidad que tiene serenazgo, por clasificación A–G, 2024. El detalle muestra las unidades operativas por cada 10 serenos.</p>
-        <div class="v-chart" data-draw="ch-serenazgo" data-source="serenazgo_clasif"></div>
-      </div>
-      <div class="mp-card" id="c-vaso">
-        <h3>Beneficiarios del Vaso de Leche por departamento</h3>
-        <p class="mp-sub">Miles de beneficiarios, 2024.</p>
-        <div class="v-chart" data-draw="ch-vaso" data-source="vaso_depto"></div>
+      <div class="mp-card" id="c-licencia">
+        <h3>5.4 · Cobro por licencia de edificación</h3>
+        <p class="mp-sub">Mediana del derecho de licencia de construcción recaudado (SIAF) ÷ licencias de edificación otorgadas (RENAMU), por clasificación A–G, 2024. Soles.</p>
+        <div class="v-chart" data-draw="ch-licencia" data-source="servicios_clasif"></div>
       </div>
     </div>
   </section>
@@ -264,36 +259,31 @@
     </div>
     <p class="mp-take"><b data-draw="f-nombre" data-source="ficha" data-field="nombre" data-row="0">—</b> (<span data-draw="f-tipo" data-source="ficha" data-field="tipo" data-row="0">—</span>, clasificación <span data-draw="f-clasif" data-source="ficha" data-field="grupo" data-row="0">—</span>). Se compara con las <b data-draw="f-ngrupo" data-source="ficha" data-field="n_grupo" data-row="0">—</b> municipalidades de su grupo. Datos de 2024.</p>
     <div class="mp-kpis">
-      <div class="mp-kpi" id="kf-recaudado"><span>Recaudado (S/ miles)</span><b data-draw="kf-rec" data-source="ficha" data-field="recaudado_miles" data-row="0">—</b><span>Grupo: <span data-draw="kf-rec-g" data-source="ficha" data-field="g_recaudado_miles" data-row="0">—</span></span></div>
-      <div class="mp-kpi" id="kf-ejecucion"><span>% de ejecución</span><b data-draw="kf-eje" data-source="ficha" data-field="ejecucion_pct" data-row="0">—</b><span>Grupo: <span data-draw="kf-eje-g" data-source="ficha" data-field="g_ejecucion_pct" data-row="0">—</span></span></div>
-      <div class="mp-kpi" id="kf-autonomia"><span>% de autonomía fiscal</span><b data-draw="kf-aut" data-source="ficha" data-field="autonomia_pct" data-row="0">—</b><span>Grupo: <span data-draw="kf-aut-g" data-source="ficha" data-field="g_autonomia_pct" data-row="0">—</span></span></div>
-      <div class="mp-kpi" id="kf-personal"><span>Personal</span><b data-draw="kf-per" data-source="ficha" data-field="personal" data-row="0">—</b><span>Grupo: <span data-draw="kf-per-g" data-source="ficha" data-field="g_personal" data-row="0">—</span></span></div>
-      <div class="mp-kpi" id="kf-pxt"><span>Ingresos propios por trabajador (S/)</span><b data-draw="kf-pxt" data-source="ficha" data-field="propios_por_trabajador" data-row="0">—</b><span>Grupo: <span data-draw="kf-pxt-g" data-source="ficha" data-field="g_propios_por_trabajador" data-row="0">—</span></span></div>
+      <div class="mp-kpi" id="kf-rec-trab"><span>Recaudado por trabajador (S/)</span><b data-draw="kf-rt" data-source="ficha" data-field="rec_trab" data-row="0">—</b><span>Grupo: <span data-draw="kf-rt-g" data-source="ficha" data-field="g_rec_trab" data-row="0">—</span></span></div>
+      <div class="mp-kpi" id="kf-prop-trab"><span>Ingresos propios por trabajador (S/)</span><b data-draw="kf-pt" data-source="ficha" data-field="prop_trab" data-row="0">—</b><span>Grupo: <span data-draw="kf-pt-g" data-source="ficha" data-field="g_prop_trab" data-row="0">—</span></span></div>
+      <div class="mp-kpi" id="kf-gcorr"><span>Gasto corriente cubierto con lo propio (%)</span><b data-draw="kf-gc" data-source="ficha" data-field="prop_gcorr" data-row="0">—</b><span>Grupo: <span data-draw="kf-gc-g" data-source="ficha" data-field="g_prop_gcorr" data-row="0">—</span></span></div>
+      <div class="mp-kpi" id="kf-cobranza"><span>Tasa de cobranza del predial (%)</span><b data-draw="kf-co" data-source="ficha" data-field="cobranza" data-row="0">—</b><span>Grupo: <span data-draw="kf-co-g" data-source="ficha" data-field="g_cobranza" data-row="0">—</span></span></div>
+      <div class="mp-kpi" id="kf-deuda"><span>Deuda del predial (meses de cobranza)</span><b data-draw="kf-de" data-source="ficha" data-field="deuda_meses" data-row="0">—</b><span>Grupo: <span data-draw="kf-de-g" data-source="ficha" data-field="g_deuda_meses" data-row="0">—</span></span></div>
     </div>
-    <p class="mp-note">"Grupo" es la mediana de las municipalidades de la misma clasificación A–G (o sin clasificación, si no tiene meta del predial).</p>
+    <p class="mp-note">"Grupo" es la mediana de las municipalidades de la misma clasificación A–G (o sin clasificación, si no tiene meta del predial). "—" = falta una de las dos partes de la fórmula (p. ej., no está en el ESAT).</p>
     <div class="mp-grid">
-      <div class="mp-card" id="cf-serie">
-        <h3>Evolución 2009–2025</h3>
-        <p class="mp-sub">PIM, recaudado e ingresos propios de la municipalidad, en miles de soles.</p>
-        <div class="v-chart" data-draw="ch-f-serie" data-source="ficha_serie"></div>
-      </div>
-      <div class="mp-card" id="cf-fuentes">
-        <h3>De dónde viene su dinero</h3>
-        <p class="mp-sub">% del recaudado 2024 por fuente: la municipalidad frente al promedio de su grupo.</p>
-        <div class="v-chart" data-draw="ch-f-fuentes" data-source="ficha_fuentes"></div>
-      </div>
       <div class="mp-card" id="cf-posicion">
-        <h3>Su posición en el grupo</h3>
-        <p class="mp-sub">Percentil en cada indicador: 50 = la mediana del grupo; 90 = mejor que el 90 % de su grupo.</p>
+        <h3>6.2 · Su posición en el grupo</h3>
+        <p class="mp-sub">Percentil en cada métrica combinada: 50 = la mediana del grupo; 90 = más alto que el 90 % de su grupo.</p>
         <div class="v-chart" data-draw="ch-f-posicion" data-source="ficha_percentiles"></div>
       </div>
-      <div class="mp-card" id="cf-servicios">
-        <h3>Servicios y herramientas de gestión</h3>
-        <p class="mp-sub">Lo que tiene la municipalidad y qué parte de su grupo lo tiene.</p>
+      <div class="mp-card" id="cf-cobertura">
+        <h3>6.3 · Cuánto cubre con su dinero</h3>
+        <p class="mp-sub">La municipalidad frente a la mediana de su grupo, en %.</p>
+        <div class="v-chart" data-draw="ch-f-cobertura" data-source="ficha_cobertura"></div>
+      </div>
+      <div class="mp-card" id="cf-unidades">
+        <h3>6.4 · Cuánto cobra por unidad de servicio</h3>
+        <p class="mp-sub">Soles recaudados (SIAF) por unidad que declara (RENAMU) o emite (SISMEPRE).</p>
         <div class="mp-tablewrap">
-          <table class="mp-table" data-source="ficha_servicios" data-row-key="indicador">
-            <thead><tr><th data-field="indicador">Indicador</th><th data-field="valor">Esta municipalidad</th><th class="n" data-field="grupo">Su grupo</th></tr></thead>
-            <tbody data-draw="tb-f-servicios"></tbody>
+          <table class="mp-table" data-source="ficha_unidades" data-row-key="indicador">
+            <thead><tr><th data-field="indicador">Métrica</th><th class="n" data-field="valor">Esta municipalidad</th><th class="n" data-field="grupo">Mediana del grupo</th></tr></thead>
+            <tbody data-draw="tb-f-unidades"></tbody>
           </table>
         </div>
       </div>
@@ -302,11 +292,21 @@
 
   <!-- ANEXO · CALIDAD -->
   <section class="mp-sec" id="calidad" role="tabpanel" hidden>
-    <h2 class="mp-q">¿Qué tan confiables y al día están los datos?</h2>
+    <h2 class="mp-q">¿Qué tan confiables y al día están los datos, y cuánto se puede cruzar?</h2>
     <p class="mp-take">Del SIAF se cargaron <b data-draw="t6-bro" data-source="recorrido" data-field="filas" data-row="0">—</b> filas: <b data-draw="t6-fue" data-source="recorrido" data-field="filas" data-row="1">—</b> quedaron fuera de alcance (no son municipalidades) y <b data-draw="t6-sil" data-source="recorrido" data-field="filas" data-row="2">—</b> llegaron a Silver.</p>
     <div class="mp-grid">
+      <div class="mp-card" id="c-cobertura-fuentes">
+        <h3>A.5 · Cobertura entre fuentes, 2024</h3>
+        <p class="mp-sub">% de las municipalidades del SIAF que tienen cada dato: hasta dónde se puede calcular cada métrica combinada.</p>
+        <div class="v-chart" data-draw="ch-cobertura-fuentes" data-source="cobertura_fuentes"></div>
+      </div>
+      <div class="mp-card" id="c-control">
+        <h3>A.6 · Control RENAMU vs. SIAF</h3>
+        <p class="mp-sub">Ingreso total declarado al RENAMU y recaudado del SIAF, por año del dato. Millones de soles.</p>
+        <div class="v-chart" data-draw="ch-control" data-source="control_fuentes"></div>
+      </div>
       <div class="mp-card" id="c-recorrido">
-        <h3>Recorrido de las filas del SIAF</h3>
+        <h3>A.1 · Recorrido de las filas del SIAF</h3>
         <p class="mp-sub">De Bronze a Silver: nada se pierde sin explicación.</p>
         <div class="v-chart" data-draw="ch-recorrido" data-source="recorrido"></div>
       </div>
@@ -321,7 +321,7 @@
         </div>
       </div>
       <div class="mp-card" id="c-reglas">
-        <h3>Reglas de calidad de la última carga</h3>
+        <h3>A.2 · Reglas de calidad de la última carga</h3>
         <p class="mp-sub">Filas que no cumplen cada regla y qué se hizo con ellas.</p>
         <div class="mp-tablewrap">
           <table class="mp-table" data-source="calidad_reglas" data-row-key="notebook,regla">
@@ -333,8 +333,10 @@
     </div>
   </section>
 
-  <p class="mp-note" id="nota-fuentes">El anexo de calidad de datos no es uno de los 6 dashboards de decisión: documenta el control de calidad del pipeline. Fuentes: SIAF (MEF), tabla Silver del proyecto. RENAMU 2025 (INEI; describe 2024) y clasificación A–G del SISMEPRE (MEF), leídos de Bronze como dato preliminar, todavía sin pasar por Silver. Las fuentes no traen población, así que no hay métricas por habitante.</p>
+  <p class="mp-note" id="nota-fuentes">Cada gráfico de los 6 dashboards combina al menos dos fuentes; las tarjetas marcadas "Contexto" son de una sola fuente y solo dan escala. El anexo de calidad no es uno de los 6 dashboards de decisión. Fuentes: SIAF (MEF), tabla Silver del proyecto; finanzas del RENAMU (INEI), Silver. RENAMU 2025 (describe 2024) y SISMEPRE (MEF: clasificación A–G y ESAT 2024), leídos de Bronze como dato preliminar. Las fuentes no traen población, así que no hay métricas por habitante.</p>
 </div>
+
+
 
 <script>
 (function () {
@@ -349,7 +351,7 @@
   }
   tabs.forEach((t) => t.addEventListener('click', () => abrir(t.dataset.tab)));
   abrir((location.hash || '').slice(1));
-  document.querySelectorAll('#sel-metrica, #sel-anio').forEach((sel) => sel.addEventListener('change', () => { dash.draw('ch-mapa'); dash.draw('ch-depto-rank'); }));
+  document.querySelectorAll('#sel-metrica').forEach((sel) => sel.addEventListener('change', () => { dash.draw('ch-mapa'); dash.draw('ch-depto-rank'); }));
   let antes = null;
   window.addEventListener('beforeprint', () => { if (!antes) { antes = secs.map((s) => s.hidden); secs.forEach((s) => { s.hidden = false; }); } });
   window.addEventListener('afterprint', () => { if (antes) { secs.forEach((s, i) => { s.hidden = antes[i]; }); antes = null; } });
@@ -357,181 +359,235 @@
 </script>
 
 <script>
-// ---------- Cálculos (cada número que no está tal cual en un archivo) ----------
+// ---------- Cálculos: cada métrica combina al menos dos fuentes ----------
 const num = (v) => (v === null || v === undefined || v === '' ? null : +v);
-const r1 = (v) => Math.round(v * 10) / 10;
-const mediana = (a) => { const s = a.filter((v) => v !== null && isFinite(v)).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const r1 = (v) => (v === null || v === undefined || !isFinite(v) ? null : Math.round(v * 10) / 10);
+const r0 = (v) => (v === null || v === undefined || !isFinite(v) ? null : Math.round(v));
+const pos = (v) => { const n = num(v); return n !== null && n > 0 ? n : null; };
+const mediana = (a) => { const s = a.filter((v) => v !== null && v !== undefined && isFinite(v)).sort((x, y) => x - y); if (!s.length) return null; const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const CLASIF = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+const GRUPOS = [...CLASIF, 'Sin clasificación'];
+const grupoDe = (r) => r.clasificacion_pi || 'Sin clasificación';
+const corto = (d) => d.replace('PROVINCIA CONSTITUCIONAL DEL ', '');
+
+// Métricas por municipalidad (S = SIAF, R = RENAMU, M = SISMEPRE). null = falta una parte de la fórmula.
+const IND = {
+  rec_trab: (r) => (pos(r.personal_total) && num(r.recaudado) !== null ? num(r.recaudado) / pos(r.personal_total) : null),            // S ÷ R
+  prop_trab: (r) => (pos(r.personal_total) && num(r.recaudado) !== null ? (num(r.propios) || 0) / pos(r.personal_total) : null),     // S ÷ R
+  pers_mill: (r) => (pos(r.recaudado) && num(r.personal_total) !== null ? 1e6 * num(r.personal_total) / pos(r.recaudado) : null),    // R ÷ S
+  cobertura: (r) => (pos(r.gas_total) && num(r.recaudado) !== null ? 100 * num(r.recaudado) / pos(r.gas_total) : null),               // S ÷ R
+  prop_gcorr: (r) => { const g = num(r.gas_total) === null ? null : num(r.gas_total) - (num(r.gas_capital) || 0);
+    return g > 0 && num(r.recaudado) !== null ? 100 * (num(r.propios) || 0) / g : null; },                                              // S ÷ R
+  autonomia: (r) => (pos(r.recaudado) ? 100 * (num(r.propios) || 0) / pos(r.recaudado) : null),                                       // S (se segmenta con R o M)
+  canon_trab: (r) => (pos(r.personal_total) && num(r.recaudado) !== null ? (num(r.canon) || 0) / pos(r.personal_total) : null),      // S ÷ R
+  predios_rentas: (r) => (pos(r.esat_predios) && pos(r.personal_rentas) ? pos(r.esat_predios) / pos(r.personal_rentas) : null),     // M ÷ R
+  cobranza: (r) => (pos(r.esat_emision) && num(r.predial) !== null ? 100 * num(r.predial) / pos(r.esat_emision) : null),             // S ÷ M
+  deuda_meses: (r) => (num(r.esat_saldo) !== null && pos(r.predial) ? 12 * num(r.esat_saldo) / pos(r.predial) : null),               // M ÷ S
+  pred_rentas: (r) => (pos(r.personal_rentas) && num(r.predial) !== null ? num(r.predial) / pos(r.personal_rentas) : null),         // S ÷ R
+  por_sereno: (r) => (pos(r.arb_serenazgo) && pos(r.serenos) ? pos(r.arb_serenazgo) / pos(r.serenos) : null),                       // S ÷ R
+  por_tonelada: (r) => (pos(r.arb_limpieza) && pos(r.residuos_kg_dia) ? pos(r.arb_limpieza) / (pos(r.residuos_kg_dia) * 365 / 1000) : null), // S ÷ R
+  por_licencia: (r) => (pos(r.lic_construccion) && pos(r.licencias_edificacion) ? pos(r.lic_construccion) / pos(r.licencias_edificacion) : null), // S ÷ R
+};
+const n = (g, f) => g.filter((r) => f(r) !== null).length;
+const porGrupo = (municipios, campos) => GRUPOS.map((c) => {
+  const g = municipios.filter((r) => grupoDe(r) === c);
+  const o = { clasificacion: c, municipalidades: g.length };
+  campos.forEach(([k, f, red]) => { o[k] = red(mediana(g.map(f))); o['n_' + k] = n(g, f); });
+  return o;
+}).filter((r) => r.municipalidades > 0);
 
 dash.calc('kpi', {
   inputs: ['siaf_anual'], title: 'Indicadores 2025 del SIAF',
-  description: 'Recaudado, PIM, % de ejecución, autonomía, canon y predial de 2025, con su variación frente a 2024.',
+  description: 'Recaudado, PIM, % de ejecución (recaudado ÷ PIM), ingresos propios, autonomía, dependencia de transferencias, canon y predial de 2025, con su valor o su variación frente a 2024.',
   fn: (anual) => {
     const a = anual.find((r) => +r.anio === 2025), b = anual.find((r) => +r.anio === 2024);
     if (!a || !b) return [];
     const v = (r, k) => +r[k];
     return [{
       recaudado: Math.round(v(a, 'recaudado_mill')), pim: Math.round(v(a, 'pim_mill')),
-      ejecucion_pct: r1(100 * v(a, 'recaudado_mill') / v(a, 'pim_mill')),
       var_recaudado_pct: r1(100 * (v(a, 'recaudado_mill') / v(b, 'recaudado_mill') - 1)),
+      ejecucion_pct: r1(100 * v(a, 'recaudado_mill') / v(a, 'pim_mill')),
       propios: Math.round(v(a, 'propios_mill')),
       autonomia_pct: r1(100 * v(a, 'propios_mill') / v(a, 'recaudado_mill')),
       canon_pct: r1(100 * v(a, 'canon_mill') / v(a, 'recaudado_mill')),
       predial: Math.round(v(a, 'predial_mill')),
       var_predial_pct: r1(100 * (v(a, 'predial_mill') / v(b, 'predial_mill') - 1)),
+      autonomia_ant_pct: r1(100 * v(b, 'propios_mill') / v(b, 'recaudado_mill')),
+      dependencia_pct: r1(100 * v(a, 'transferencias_mill') / v(a, 'recaudado_mill')),
+      dependencia_ant_pct: r1(100 * v(b, 'transferencias_mill') / v(b, 'recaudado_mill')),
+      var_propios_pct: r1(100 * (v(a, 'propios_mill') / v(b, 'propios_mill') - 1)),
     }];
   },
 });
 
-dash.calc('categoria_pct', {
-  inputs: ['siaf_categoria'], title: 'Recaudado por categoría I–IV (% del año)',
-  description: 'Participación de cada categoría en el recaudado de cada año.',
-  fn: (categorias) => {
-    const tot = d3.rollup(categorias, (g) => d3.sum(g, (r) => +r.recaudado_mill), (r) => +r.anio);
-    return categorias.map((r) => ({ anio: +r.anio, categoria: r.categoria, pct: r1(100 * (+r.recaudado_mill) / tot.get(+r.anio)) }));
+dash.calc('serie_nacional', {
+  inputs: ['siaf_anual', 'renamu_anual'], title: 'Cruces nacionales SIAF × RENAMU por año',
+  description: 'Por año del dato, 2019–2025: PIM y recaudado (SIAF), gasto total declarado (RENAMU), cobertura del gasto (recaudado SIAF ÷ gasto RENAMU), ejecución del gasto (gasto RENAMU ÷ PIM SIAF), canon convertido en inversión (gasto de capital RENAMU ÷ canon SIAF) gasto corriente cubierto con ingresos propios (propios SIAF ÷ gasto corriente RENAMU) y autonomía fiscal (propios ÷ recaudado, SIAF).',
+  fn: (siaf, renamu) => {
+    const s = new Map(siaf.map((r) => [+r.anio, r]));
+    return renamu.filter((r) => +r.anio >= 2019 && +r.anio <= 2025 && s.has(+r.anio)).map((r) => {
+      const a = s.get(+r.anio);
+      return {
+        anio: +r.anio,
+        pim_mill: r0(+a.pim_mill), recaudado_mill: r0(+a.recaudado_mill), gasto_mill: r0(+r.gas_total_mill),
+        cobertura_pct: r1(100 * (+a.recaudado_mill) / (+r.gas_total_mill)),
+        ejecucion_gasto_pct: r1(100 * (+r.gas_total_mill) / (+a.pim_mill)),
+        canon_inversion_pct: r1(100 * (+r.gas_capital_mill) / (+a.canon_mill)),
+        propios_gcorr_pct: r1(100 * (+a.propios_mill) / (+r.gas_corrientes_mill)),
+        autonomia_pct: r1(100 * (+a.propios_mill) / (+a.recaudado_mill)),
+      };
+    }).sort((x, y) => x.anio - y.anio);
   },
 });
 
-dash.calc('estacionalidad', {
-  inputs: ['siaf_mensual'], title: 'Promedio mensual 2009–2025',
-  description: 'Recaudado y predial promedio de cada mes, años 2009 a 2025.',
-  fn: (mensual) => {
-    const rows = mensual.filter((r) => +r.anio <= 2025);
-    return d3.range(1, 13).map((m) => {
-      const g = rows.filter((r) => +r.mes === m);
-      return { mes: m, recaudado_mill: r1(d3.mean(g, (r) => +r.recaudado_mill)), predial_mill: r1(d3.mean(g, (r) => +r.predial_mill)) };
-    });
-  },
+dash.calc('depto_cruces', {
+  inputs: ['municipios_2024'], title: 'Cruces SIAF ÷ RENAMU por departamento, 2024',
+  description: 'Por departamento: Σ recaudado ÷ Σ PIM, Σ recaudado ÷ Σ personal, Σ ingresos propios ÷ Σ personal, Σ recaudado ÷ Σ gasto declarado y Σ personal ÷ Σ recaudado × 1 000 000, solo con municipalidades que tienen las dos partes.',
+  fn: (municipios) => Array.from(d3.group(municipios, (r) => r.cod_depto)).map(([cod, g]) => {
+    const conP = g.filter((r) => pos(r.personal_total) && num(r.recaudado) !== null);
+    const conG = g.filter((r) => pos(r.gas_total) && num(r.recaudado) !== null);
+    const sum = (h, k) => d3.sum(h, (r) => num(r[k]) || 0);
+    return {
+      cod, departamento: corto(g[0].departamento),
+      rec_trab: r0(sum(conP, 'recaudado') / sum(conP, 'personal_total')),
+      prop_trab: r0(sum(conP, 'propios') / sum(conP, 'personal_total')),
+      cobertura_pct: r1(100 * sum(conG, 'recaudado') / sum(conG, 'gas_total')),
+      pers_mill: r1(1e6 * sum(conP, 'personal_total') / sum(conP, 'recaudado')),
+      ejecucion_pct: r1(100 * sum(g.filter((r) => pos(r.pim)), 'recaudado') / sum(g.filter((r) => pos(r.pim)), 'pim')),
+    };
+  }),
 });
 
-dash.calc('departamento_metricas', {
-  inputs: ['siaf_departamento'], title: 'Métricas por departamento y año',
-  description: 'Por departamento (2 primeros dígitos del ubigeo) y año: % de ejecución, % de autonomía, % del canon, recaudado y predial.',
-  fn: (departamentos) => departamentos.map((r) => ({
-    anio: +r.anio, cod: r.cod, departamento: r.departamento,
-    ejecucion_pct: r1(100 * (+r.recaudado_mill) / (+r.pim_mill)),
-    autonomia_pct: r1(100 * (+r.propios_mill || 0) / (+r.recaudado_mill)),
-    canon_pct: r1(100 * (+r.canon_mill || 0) / (+r.recaudado_mill)),
-    recaudado_mill: r1(+r.recaudado_mill), predial_mill: r1(+r.predial_mill || 0),
-  })),
+dash.calc('deficit_kpi', {
+  inputs: ['municipios_2024'], title: 'Municipalidades que gastan más de lo que recaudan',
+  description: '% de municipalidades con cobertura del gasto (recaudado SIAF ÷ gasto declarado RENAMU) menor que 100 %, 2024.',
+  fn: (municipios) => { const c = municipios.map(IND.cobertura).filter((v) => v !== null); return [{ pct_bajo_100: r1(100 * c.filter((v) => v < 100).length / c.length), municipalidades: c.length }]; },
 });
 
-dash.calc('mezcla', {
-  inputs: ['siaf_rubro'], title: 'Recaudado por fuente (% del año)',
-  description: 'Rubros agrupados: propios (08 + 09), FONCOMUN (07), canon y regalías (18), donaciones y transferencias (13), crédito (19).',
-  fn: (rubros) => {
-    const grupo = { '08': 'Propios', '09': 'Propios', '07': 'FONCOMUN', '18': 'Canon y regalías', '13': 'Donaciones y transferencias', '19': 'Crédito' };
+dash.calc('deficit_clasif', {
+  inputs: ['municipios_2024'], title: 'Cobertura del gasto < 100 %, por clasificación A–G',
+  description: '% de municipalidades de cada clasificación A–G (SISMEPRE) cuyo recaudado (SIAF) es menor que su gasto declarado (RENAMU), 2024.',
+  fn: (municipios) => GRUPOS.map((c) => {
+    const v = municipios.filter((r) => grupoDe(r) === c).map(IND.cobertura).filter((x) => x !== null);
+    return { clasificacion: c, pct_bajo_100: v.length ? r1(100 * v.filter((x) => x < 100).length / v.length) : null, municipalidades: v.length };
+  }).filter((r) => r.municipalidades > 0),
+});
+
+dash.calc('composicion_clasif', {
+  inputs: ['municipios_2024'], title: 'De dónde viene el dinero, por clasificación A–G',
+  description: '% del recaudado 2024 (SIAF) de cada clasificación A–G (SISMEPRE) por fuente: propios (rubros 08 + 09), FONCOMUN (07), canon y regalías (18), donaciones y transferencias (13), crédito (19) y otros.',
+  fn: (municipios) => {
+    const F = { Propios: 'propios', FONCOMUN: 'foncomun', 'Canon y regalías': 'canon', 'Donaciones y transferencias': 'donaciones', 'Crédito': 'credito' };
     const out = [];
-    d3.group(rubros, (r) => +r.anio).forEach((g, anio) => {
-      const tot = d3.sum(g, (r) => +r.recaudado_mill);
-      d3.rollup(g, (h) => d3.sum(h, (r) => +r.recaudado_mill), (r) => grupo[r.rubro] || 'Otros')
-        .forEach((v, fuente) => out.push({ anio, fuente, pct: r1(100 * v / tot) }));
+    GRUPOS.forEach((c) => {
+      const g = municipios.filter((r) => grupoDe(r) === c); const tot = d3.sum(g, (r) => num(r.recaudado) || 0); if (!(tot > 0)) return;
+      let suma = 0;
+      Object.entries(F).forEach(([fuente, k]) => { const v = 100 * d3.sum(g, (r) => num(r[k]) || 0) / tot; suma += v; out.push({ clasificacion: c === 'Sin clasificación' ? 'Sin clasif.' : c, fuente, pct: r1(v) }); });
+      out.push({ clasificacion: c === 'Sin clasificación' ? 'Sin clasif.' : c, fuente: 'Otros', pct: r1(Math.max(0, 100 - suma)) });
     });
     return out;
   },
 });
 
-dash.calc('autonomia_clasif', {
-  inputs: ['municipios_2024'], title: 'Autonomía por clasificación A–G, 2024',
-  description: 'Promedio simple de (ingresos propios ÷ recaudado) por municipalidad, según su clasificación del Programa de Incentivos.',
+dash.calc('autonomia_kpi', {
+  inputs: ['municipios_2024'], title: 'Gasto corriente cubierto con lo propio: mediana',
+  description: 'Mediana por municipalidad de ingresos propios (SIAF) ÷ gasto corriente declarado (RENAMU, gasto total − gasto de capital), 2024.',
+  fn: (municipios) => [{ mediana_propios_gcorr_pct: r1(mediana(municipios.map(IND.prop_gcorr))), municipalidades: n(municipios, IND.prop_gcorr) }],
+});
+
+dash.calc('gcorr_clasif', {
+  inputs: ['municipios_2024'], title: 'Gasto corriente cubierto con ingresos propios, por clasificación A–G',
+  description: 'Mediana por clasificación A–G (SISMEPRE) de ingresos propios (SIAF) ÷ gasto corriente declarado (RENAMU: gasto total − gasto de capital), 2024.',
+  fn: (municipios) => porGrupo(municipios, [['gcorr_pct', IND.prop_gcorr, r1]]),
+});
+
+dash.calc('rentas_clasif', {
+  inputs: ['municipios_2024'], title: 'Ingresos propios por trabajador con y sin personal de rentas',
+  description: 'Mediana de ingresos propios (SIAF) ÷ personal total (RENAMU) de las municipalidades con y sin personal exclusivo de rentas (RENAMU P32), por clasificación A–G (SISMEPRE), 2024. Grupos de menos de 5 municipalidades: null.',
+  fn: (municipios) => GRUPOS.map((c) => {
+    const g = municipios.filter((r) => grupoDe(r) === c && IND.prop_trab(r) !== null);
+    const con = g.filter((r) => num(r.tiene_personal_rentas) === 1), sin = g.filter((r) => num(r.tiene_personal_rentas) === 0);
+    return { clasificacion: c, con_rentas: con.length >= 5 ? r0(mediana(con.map(IND.prop_trab))) : null, sin_rentas: sin.length >= 5 ? r0(mediana(sin.map(IND.prop_trab))) : null, n_con: con.length, n_sin: sin.length };
+  }).filter((r) => r.n_con + r.n_sin > 0),
+});
+
+dash.calc('aut_vs_grupo', {
+  inputs: ['municipios_2024'], title: 'Autonomía frente a la mediana de su grupo A–G',
+  description: '% de municipalidades de cada departamento cuya autonomía (SIAF) supera la mediana de su clasificación A–G (SISMEPRE), 2024.',
   fn: (municipios) => {
-    const ok = municipios.filter((r) => num(r.recaudado) > 0);
-    return [...CLASIF, 'Sin clasificación'].map((c) => {
-      const g = ok.filter((r) => (r.clasificacion_pi || 'Sin clasificación') === c);
-      return { clasificacion: c, autonomia_pct: r1(100 * d3.mean(g, (r) => (num(r.propios) || 0) / num(r.recaudado))), municipalidades: g.length };
-    }).filter((r) => r.municipalidades > 0);
+    const med = new Map(GRUPOS.map((c) => [c, mediana(municipios.filter((r) => grupoDe(r) === c).map(IND.autonomia))]));
+    return Array.from(d3.group(municipios.filter((r) => IND.autonomia(r) !== null), (r) => r.departamento)).map(([d, g]) => ({
+      departamento: corto(d), pct_sobre_grupo: r1(100 * g.filter((r) => IND.autonomia(r) > med.get(grupoDe(r))).length / g.length), municipalidades: g.length,
+    })).sort((a, b) => b.pct_sobre_grupo - a.pct_sobre_grupo);
   },
 });
 
-dash.calc('autonomia_anual', {
-  inputs: ['siaf_anual'], title: 'Autonomía y canon por año',
-  description: '% del recaudado que son ingresos propios (rubros 08 y 09) y % que viene del canon y regalías (rubro 18), 2009–2025.',
-  fn: (anual) => anual.filter((r) => +r.anio <= 2025).map((r) => ({
-    anio: +r.anio, autonomia_pct: r1(100 * (+r.propios_mill) / (+r.recaudado_mill)), canon_pct: r1(100 * (+r.canon_mill) / (+r.recaudado_mill)),
-  })),
-});
-
-dash.calc('autonomia_depto', {
-  inputs: ['siaf_departamento'], title: 'Autonomía por departamento, 2009 y 2025',
-  description: 'Ingresos propios ÷ recaudado de las municipalidades de cada departamento, en 2009 y en 2025.',
-  fn: (departamentos) => {
-    const aut = (r) => r1(100 * (+r.propios_mill || 0) / (+r.recaudado_mill));
-    const a = new Map(departamentos.filter((r) => +r.anio === 2009).map((r) => [r.cod, aut(r)]));
-    return departamentos.filter((r) => +r.anio === 2025).map((r) => ({ departamento: r.departamento.replace('PROVINCIA CONSTITUCIONAL DEL ', ''), aut_2009: a.get(r.cod) ?? null, aut_2025: aut(r) }))
-      .sort((x, y) => y.aut_2025 - x.aut_2025);
-  },
-});
-
-dash.calc('cobertura', {
-  inputs: ['renamu_anual'], title: 'Cobertura del gasto e inversión (RENAMU)',
-  description: 'Ingresos ÷ gastos declarados, y gasto de capital ÷ gasto total, por año del dato.',
-  fn: (renamu) => renamu.filter((r) => +r.anio >= 2020).map((r) => ({
-    anio: +r.anio, cobertura_pct: r1(100 * (+r.ing_total_mill) / (+r.gas_total_mill)), inversion_pct: r1(100 * (+r.gas_capital_mill) / (+r.gas_total_mill)),
-  })),
+dash.calc('canon_trab_depto', {
+  inputs: ['municipios_2024'], title: 'Canon por trabajador por departamento',
+  description: 'Mediana de canon y regalías (SIAF, rubro 18) ÷ personal total (RENAMU), por departamento, 2024, en miles de soles.',
+  fn: (municipios) => Array.from(d3.group(municipios, (r) => r.departamento)).map(([d, g]) => ({ departamento: corto(d), miles: r1(mediana(g.map(IND.canon_trab)) / 1000), municipalidades: n(g, IND.canon_trab) }))
+    .sort((a, b) => b.miles - a.miles),
 });
 
 dash.calc('capacidad_kpi', {
   inputs: ['municipios_2024'], title: 'Capacidad institucional, 2024',
-  description: 'Personal total, % con personal exclusivo de rentas, % con pago en línea y mediana de ingresos propios por trabajador.',
+  description: 'RENAMU: personal total, % con personal exclusivo de rentas y % con pago en línea. Combinadas: medianas de ingresos propios por trabajador (SIAF ÷ RENAMU), de personal por cada S/ 1 millón recaudado (RENAMU ÷ SIAF) y de predios por trabajador de rentas (SISMEPRE ÷ RENAMU).',
   fn: (municipios) => [{
     personal_total: d3.sum(municipios, (r) => num(r.personal_total) || 0),
     pct_con_rentas: r1(100 * d3.mean(municipios, (r) => num(r.tiene_personal_rentas) || 0)),
     pct_pago_en_linea: r1(100 * d3.mean(municipios, (r) => num(r.pago_en_linea) || 0)),
-    mediana_propios_por_trabajador: Math.round(mediana(municipios.filter((r) => num(r.personal_total) > 0).map((r) => (num(r.propios) || 0) / num(r.personal_total)))),
+    mediana_propios_por_trabajador: r0(mediana(municipios.map(IND.prop_trab))),
+    mediana_personal_por_millon: r1(mediana(municipios.map(IND.pers_mill))),
+    mediana_predios_rentas: r0(mediana(municipios.map(IND.predios_rentas))),
   }],
 });
 
-dash.calc('productividad_clasif', {
-  inputs: ['municipios_2024'], title: 'Ingresos propios por trabajador, por clasificación',
-  description: 'Mediana de (ingresos propios ÷ personal total) por clasificación A–G, 2024.',
-  fn: (municipios) => [...CLASIF, 'Sin clasificación'].map((c) => {
-    const g = municipios.filter((r) => (r.clasificacion_pi || 'Sin clasificación') === c && num(r.personal_total) > 0);
-    return { clasificacion: c, soles_por_trabajador: Math.round(mediana(g.map((r) => (num(r.propios) || 0) / num(r.personal_total))) || 0), municipalidades: g.length };
-  }).filter((r) => r.municipalidades > 0),
+dash.calc('capacidad_clasif', {
+  inputs: ['municipios_2024'], title: 'Capacidad por clasificación A–G',
+  description: 'Medianas por clasificación A–G, 2024: ingresos propios por trabajador (SIAF ÷ RENAMU), personal por cada S/ 1 millón recaudado (RENAMU ÷ SIAF) y predios afectos por trabajador de rentas (SISMEPRE ÷ RENAMU).',
+  fn: (municipios) => porGrupo(municipios, [['prop_trab', IND.prop_trab, r0], ['pers_mill', IND.pers_mill, r1], ['predios_rentas', IND.predios_rentas, r0]]),
 });
 
-dash.calc('equipamiento_clasif', {
-  inputs: ['municipios_2024'], title: 'Computadoras con internet por cada 10 trabajadores',
-  description: 'Mediana de (computadoras con internet ÷ personal total × 10) por clasificación A–G, 2024.',
-  fn: (municipios) => [...CLASIF, 'Sin clasificación'].map((c) => {
-    const g = municipios.filter((r) => (r.clasificacion_pi || 'Sin clasificación') === c && num(r.personal_total) > 0 && num(r.compus_internet) !== null);
-    return { clasificacion: c, compus_por_10: r1(mediana(g.map((r) => 10 * num(r.compus_internet) / num(r.personal_total))) || 0), municipalidades: g.length };
-  }).filter((r) => r.municipalidades > 0),
-});
-
-dash.calc('gestion_clasif', {
-  inputs: ['municipios_2024'], title: 'Herramientas de gestión por clasificación',
-  description: '% de municipalidades con personal exclusivo de rentas, pago en línea y oficina ambiental, por clasificación A–G, 2024.',
-  fn: (municipios) => [...CLASIF, 'Sin clasificación'].map((c) => {
-    const g = municipios.filter((r) => (r.clasificacion_pi || 'Sin clasificación') === c);
-    const p = (k) => r1(100 * d3.mean(g, (r) => num(r[k]) || 0));
-    return { clasificacion: c, pct_rentas: p('tiene_personal_rentas'), pct_pago_linea: p('pago_en_linea'), pct_oficina_ambiental: p('oficina_ambiental'), municipalidades: g.length };
-  }).filter((r) => r.municipalidades > 0),
-});
-
-dash.calc('peso_predial', {
-  inputs: ['municipios_2024'], title: 'Peso del predial en los ingresos propios',
-  description: 'Mediana de (predial ÷ ingresos propios) por municipalidad con ingresos propios, por clasificación A–G, 2024.',
-  fn: (municipios) => [...CLASIF, 'Sin clasificación'].map((c) => {
-    const g = municipios.filter((r) => (r.clasificacion_pi || 'Sin clasificación') === c && num(r.propios) > 0);
-    return { clasificacion: c, peso_pct: r1(100 * (mediana(g.map((r) => (num(r.predial) || 0) / num(r.propios))) || 0)), municipalidades: g.length };
-  }).filter((r) => r.municipalidades > 0),
-});
-
-dash.calc('predial_rentas', {
-  inputs: ['municipios_2024'], title: 'Predial con y sin personal de rentas',
-  description: 'Mediana del predial recaudado por municipalidad (miles de soles), según tenga o no personal exclusivo de rentas, por clasificación A–G, 2024.',
-  fn: (municipios) => CLASIF.map((c) => {
-    const g = municipios.filter((r) => r.clasificacion_pi === c);
-    const med = (t) => mediana(g.filter((r) => num(r.tiene_personal_rentas) === t).map((r) => (num(r.predial) || 0) / 1000));
-    const con = med(1), sin = med(0);
-    return { clasificacion: c, con_rentas_miles: con === null ? null : r1(con), sin_rentas_miles: sin === null ? null : r1(sin) };
+dash.calc('digital_tipo', {
+  inputs: ['municipios_2024'], title: 'Ingresos propios por trabajador con y sin pago en línea',
+  description: 'Mediana de ingresos propios ÷ personal (SIAF ÷ RENAMU) según acepten o no pago en línea (RENAMU P31_3), por tipo de municipalidad, 2024.',
+  fn: (municipios) => ['PROVINCIAL', 'DISTRITAL', 'Todas'].map((t) => {
+    const g = municipios.filter((r) => t === 'Todas' || r.tipo === t);
+    const con = g.filter((r) => num(r.pago_en_linea) === 1), sin = g.filter((r) => num(r.pago_en_linea) === 0);
+    return { tipo: t === 'Todas' ? 'Todas' : t === 'PROVINCIAL' ? 'Provinciales' : 'Distritales', con_linea: r0(mediana(con.map(IND.prop_trab))), sin_linea: r0(mediana(sin.map(IND.prop_trab))), n_con: n(con, IND.prop_trab), n_sin: n(sin, IND.prop_trab) };
   }),
 });
 
+dash.calc('esat_kpi', {
+  inputs: ['municipios_2024'], title: 'Predial: cobranza y deuda (medianas)',
+  description: 'Municipalidades con emisión en el ESAT 2024 (contexto, SISMEPRE); medianas de tasa de cobranza (predial SIAF ÷ emisión ESAT) y de deuda en meses (saldo ESAT ÷ predial SIAF × 12).',
+  fn: (municipios) => [{
+    con_esat: municipios.filter((r) => pos(r.esat_emision)).length,
+    mediana_cobranza_pct: r1(mediana(municipios.map(IND.cobranza))),
+    mediana_deuda_meses: r1(mediana(municipios.map(IND.deuda_meses))),
+  }],
+});
+
+dash.calc('predial_clasif', {
+  inputs: ['municipios_2024'], title: 'Gestión del predial por clasificación A–G',
+  description: 'Medianas por clasificación A–G, 2024: tasa de cobranza (SIAF ÷ SISMEPRE), deuda en meses (SISMEPRE ÷ SIAF × 12) y predial por trabajador de rentas en miles de soles (SIAF ÷ RENAMU).',
+  fn: (municipios) => porGrupo(municipios, [['cobranza_pct', IND.cobranza, r1], ['deuda_meses', IND.deuda_meses, r1], ['pred_rentas_miles', (r) => (IND.pred_rentas(r) === null ? null : IND.pred_rentas(r) / 1000), r1]])
+    .filter((r) => r.n_cobranza_pct + r.n_deuda_meses + r.n_pred_rentas_miles > 0),
+});
+
+dash.calc('coactiva_clasif', {
+  inputs: ['municipios_2024'], title: 'Tasa de cobranza con y sin área coactiva',
+  description: 'Mediana de la tasa de cobranza (predial SIAF ÷ emisión ESAT) de las municipalidades con área de ejecución coactiva (RENAMU P33A = 1 o 2) y sin ella (P33A = 3), por clasificación A–G, 2024. Grupos de menos de 5 municipalidades no se muestran.',
+  fn: (municipios) => CLASIF.map((c) => {
+    const g = municipios.filter((r) => r.clasificacion_pi === c && IND.cobranza(r) !== null);
+    const con = g.filter((r) => num(r.area_coactiva) === 1), sin = g.filter((r) => num(r.area_coactiva) === 0);
+    return { clasificacion: c, con_coactiva_pct: con.length >= 5 ? r1(mediana(con.map(IND.cobranza))) : null, sin_coactiva_pct: sin.length >= 5 ? r1(mediana(sin.map(IND.cobranza))) : null, n_con: con.length, n_sin: sin.length };
+  }).filter((r) => r.n_con + r.n_sin > 0),
+});
+
 dash.calc('servicios_kpi', {
-  inputs: ['municipios_2024'], title: 'Servicios, 2024',
-  description: '% con serenazgo, efectivos de serenazgo, % con relleno sanitario y beneficiarios del Vaso de Leche (RENAMU 2025).',
+  inputs: ['municipios_2024'], title: 'Servicios, 2024 (contexto)',
+  description: 'Contexto (RENAMU 2025, describe 2024): % con serenazgo, efectivos de serenazgo, % con relleno sanitario y beneficiarios del Vaso de Leche.',
   fn: (municipios) => [{
     pct_serenazgo: r1(100 * d3.mean(municipios, (r) => num(r.tiene_serenazgo) || 0)),
     serenos: d3.sum(municipios, (r) => num(r.serenos) || 0),
@@ -540,139 +596,120 @@ dash.calc('servicios_kpi', {
   }],
 });
 
+dash.calc('servicios_unidad_kpi', {
+  inputs: ['municipios_2024'], title: 'Cobro por unidad de servicio (medianas)',
+  description: 'Medianas nacionales 2024: arbitrio de serenazgo (SIAF) por sereno (RENAMU), arbitrio de limpieza (SIAF) por tonelada recogida (RENAMU) y derecho de licencia de construcción (SIAF) por licencia de edificación (RENAMU).',
+  fn: (municipios) => [{
+    mediana_por_sereno: r0(mediana(municipios.map(IND.por_sereno))), n_sereno: n(municipios, IND.por_sereno),
+    mediana_por_tonelada: r1(mediana(municipios.map(IND.por_tonelada))), n_tonelada: n(municipios, IND.por_tonelada),
+    mediana_por_licencia: r0(mediana(municipios.map(IND.por_licencia))), n_licencia: n(municipios, IND.por_licencia),
+  }],
+});
+
+dash.calc('servicios_clasif', {
+  inputs: ['municipios_2024'], title: 'Cobro por unidad de servicio, por clasificación A–G',
+  description: 'Medianas por clasificación A–G, 2024: arbitrio de serenazgo por sereno, arbitrio de limpieza por tonelada y derecho de licencia de construcción por licencia (SIAF ÷ RENAMU).',
+  fn: (municipios) => porGrupo(municipios, [['por_sereno', IND.por_sereno, r0], ['por_tonelada', IND.por_tonelada, r1], ['por_licencia', IND.por_licencia, r0]]),
+});
+
 dash.calc('servicios_quintil', {
   inputs: ['municipios_2024'], title: 'Servicios por quintil de ingresos propios',
-  description: 'Municipalidades ordenadas por ingresos propios 2024 y divididas en 5 grupos iguales; % de cada grupo con serenazgo, relleno sanitario y oficina ambiental.',
+  description: 'Municipalidades ordenadas por ingresos propios 2024 (SIAF) y divididas en 5 grupos iguales; % de cada grupo con serenazgo, relleno sanitario y oficina ambiental (RENAMU).',
   fn: (municipios) => {
     const s = municipios.filter((r) => num(r.recaudado) !== null).sort((a, b) => (num(a.propios) || 0) - (num(b.propios) || 0));
-    const n = s.length;
+    const t = s.length;
     return d3.range(5).map((q) => {
-      const g = s.slice(Math.floor(q * n / 5), Math.floor((q + 1) * n / 5));
+      const g = s.slice(Math.floor(q * t / 5), Math.floor((q + 1) * t / 5));
       const p = (k) => r1(100 * d3.mean(g.filter((r) => num(r[k]) !== null), (r) => num(r[k])));
       return { quintil: 'Q' + (q + 1), pct_serenazgo: p('tiene_serenazgo'), pct_relleno: p('relleno_sanitario'), pct_oficina_ambiental: p('oficina_ambiental'), municipalidades: g.length };
     });
   },
 });
 
-dash.calc('residuos_clasif', {
-  inputs: ['municipios_2024'], title: 'Destino de los residuos por clasificación',
-  description: '% de municipalidades con relleno sanitario y % promedio de lo recogido que va a botadero, por clasificación A–G, 2024.',
-  fn: (municipios) => [...CLASIF, 'Sin clasificación'].map((c) => {
-    const g = municipios.filter((r) => (r.clasificacion_pi || 'Sin clasificación') === c);
-    const rel = g.filter((r) => num(r.relleno_sanitario) !== null), bot = g.filter((r) => num(r.pct_botadero) !== null);
-    return { clasificacion: c, pct_relleno: r1(100 * d3.mean(rel, (r) => num(r.relleno_sanitario))), pct_botadero: bot.length ? r1(d3.mean(bot, (r) => num(r.pct_botadero))) : null, municipalidades: g.length };
-  }).filter((r) => r.municipalidades > 0),
-});
-
-dash.calc('serenazgo_clasif', {
-  inputs: ['municipios_2024'], title: 'Serenazgo por clasificación',
-  description: 'Entre las municipalidades con serenazgo: mediana de efectivos y unidades operativas (autos y motos) por cada 10 serenos, por clasificación A–G, 2024.',
-  fn: (municipios) => [...CLASIF, 'Sin clasificación'].map((c) => {
-    const g = municipios.filter((r) => (r.clasificacion_pi || 'Sin clasificación') === c && num(r.tiene_serenazgo) === 1 && num(r.serenos) > 0);
-    const u = g.filter((r) => num(r.unidades_serenazgo_operativas) !== null);
-    return { clasificacion: c, mediana_serenos: Math.round(mediana(g.map((r) => num(r.serenos))) || 0),
-      unidades_por_10: u.length ? r1(10 * d3.sum(u, (r) => num(r.unidades_serenazgo_operativas)) / d3.sum(u, (r) => num(r.serenos))) : null, municipalidades: g.length };
-  }).filter((r) => r.municipalidades > 0),
-});
-
-dash.calc('vaso_depto', {
-  inputs: ['municipios_2024'], title: 'Vaso de Leche por departamento',
-  description: 'Beneficiarios del Vaso de Leche por departamento, en miles, 2024 (RENAMU 2025).',
-  fn: (municipios) => Array.from(d3.rollup(municipios, (g) => d3.sum(g, (r) => num(r.vaso_leche_benef) || 0), (r) => r.departamento))
-    .map(([departamento, v]) => ({ departamento: departamento.replace('PROVINCIA CONSTITUCIONAL DEL ', ''), miles: r1(v / 1000) }))
-    .sort((a, b) => b.miles - a.miles),
-});
-
-const grupoDe = (r) => r.clasificacion_pi || 'Sin clasificación';
 const pctl = (v, vals) => { const g = vals.filter((x) => x !== null && isFinite(x)); if (v === null || !g.length) return null;
   return r1(100 * (g.filter((x) => x < v).length + 0.5 * g.filter((x) => x === v).length) / g.length); };
 const elegida = (municipios) => { const u = (dash.params().ubigeo || '').toString(); return municipios.find((r) => r.ubigeo === u) || null; };
+const delGrupo = (municipios, m) => municipios.filter((r) => grupoDe(r) === grupoDe(m));
 
 dash.calc('ficha', {
   inputs: ['municipios_2024'], title: 'Ficha de la municipalidad elegida (2024)',
-  description: 'Valores de la municipalidad elegida y la mediana de su grupo (misma clasificación A–G): recaudado, % de ejecución, % de autonomía, personal e ingresos propios por trabajador.',
+  description: 'Métricas combinadas de la municipalidad elegida y la mediana de su grupo (misma clasificación A–G): recaudado y propios por trabajador, gasto corriente cubierto con lo propio, tasa de cobranza y deuda en meses.',
   fn: (municipios) => {
     const m = elegida(municipios); if (!m) return [];
-    const g = municipios.filter((r) => grupoDe(r) === grupoDe(m));
-    const ind = {
-      recaudado_miles: (r) => (num(r.recaudado) === null ? null : num(r.recaudado) / 1000),
-      ejecucion_pct: (r) => (num(r.pim) > 0 ? 100 * num(r.recaudado) / num(r.pim) : null),
-      autonomia_pct: (r) => (num(r.recaudado) > 0 ? 100 * (num(r.propios) || 0) / num(r.recaudado) : null),
-      personal: (r) => num(r.personal_total),
-      propios_por_trabajador: (r) => (num(r.personal_total) > 0 ? (num(r.propios) || 0) / num(r.personal_total) : null),
-    };
+    const g = delGrupo(municipios, m);
     const fila = { ubigeo: m.ubigeo, nombre: m.nombre, tipo: m.tipo, grupo: grupoDe(m), n_grupo: g.length };
-    Object.entries(ind).forEach(([k, f]) => {
-      const v = f(m), med = mediana(g.map(f));
-      const red = k.endsWith('_pct') ? r1 : Math.round;
-      fila[k] = v === null ? null : red(v); fila['g_' + k] = med === null ? null : red(med);
+    [['rec_trab', r0], ['prop_trab', r0], ['prop_gcorr', r1], ['cobranza', r1], ['deuda_meses', r1]].forEach(([k, red]) => {
+      fila[k] = red(IND[k](m)); fila['g_' + k] = red(mediana(g.map(IND[k])));
     });
     return [fila];
   },
 });
 
-dash.calc('ficha_serie', {
-  inputs: ['siaf_municipio_anual'], title: 'Serie anual de la municipalidad elegida',
-  description: 'PIM, recaudado e ingresos propios por año (miles de soles), 2009–2025.',
-  fn: (serie) => { const u = (dash.params().ubigeo || '').toString();
-    return serie.filter((r) => r.ubigeo === u).map((r) => ({ anio: +r.anio, pim_miles: +r.pim_miles, recaudado_miles: +r.recaudado_miles, propios_miles: +r.propios_miles || 0 })); },
-});
-
-dash.calc('ficha_fuentes', {
-  inputs: ['municipios_2024'], title: 'Fuentes del dinero: municipalidad vs. grupo',
-  description: '% del recaudado 2024 por fuente (propios, FONCOMUN, canon, donaciones y transferencias, crédito, otros) de la municipalidad y promedio de su grupo.',
-  fn: (municipios) => {
-    const m = elegida(municipios); if (!m) return [];
-    const F = { Propios: 'propios', FONCOMUN: 'foncomun', 'Canon y regalías': 'canon', 'Donaciones y transferencias': 'donaciones', 'Crédito': 'credito' };
-    const partes = (r) => { const tot = num(r.recaudado); if (!(tot > 0)) return null; const o = {}; let suma = 0;
-      Object.entries(F).forEach(([n, k]) => { o[n] = 100 * (num(r[k]) || 0) / tot; suma += o[n]; }); o.Otros = Math.max(0, 100 - suma); return o; };
-    const pm = partes(m); if (!pm) return [];
-    const g = municipios.filter((r) => grupoDe(r) === grupoDe(m)).map(partes).filter(Boolean);
-    const out = [];
-    Object.keys(pm).forEach((n) => {
-      out.push({ quien: 'Esta municipalidad', fuente: n, pct: r1(pm[n]) });
-      out.push({ quien: 'Promedio del grupo', fuente: n, pct: r1(d3.mean(g, (o) => o[n])) });
-    });
-    return out;
-  },
-});
-
 dash.calc('ficha_percentiles', {
   inputs: ['municipios_2024'], title: 'Posición de la municipalidad en su grupo',
-  description: 'Percentil de la municipalidad elegida dentro de su grupo A–G en seis indicadores de 2024 (50 = mediana).',
+  description: 'Percentil de la municipalidad elegida dentro de su grupo A–G en seis métricas combinadas de 2024 (50 = mediana). Solo las que tienen las dos partes de la fórmula.',
   fn: (municipios) => {
     const m = elegida(municipios); if (!m) return [];
-    const g = municipios.filter((r) => grupoDe(r) === grupoDe(m));
-    const IND = [
-      ['% de autonomía fiscal', (r) => (num(r.recaudado) > 0 ? 100 * (num(r.propios) || 0) / num(r.recaudado) : null)],
-      ['% de ejecución', (r) => (num(r.pim) > 0 ? 100 * num(r.recaudado) / num(r.pim) : null)],
-      ['Ingresos propios por trabajador', (r) => (num(r.personal_total) > 0 ? (num(r.propios) || 0) / num(r.personal_total) : null)],
-      ['Predial recaudado', (r) => num(r.predial) || 0],
-      ['Computadoras por cada 10 trabajadores', (r) => (num(r.personal_total) > 0 && num(r.compus_internet) !== null ? 10 * num(r.compus_internet) / num(r.personal_total) : null)],
-      ['Efectivos de serenazgo', (r) => num(r.serenos) || 0],
-    ];
-    return IND.map(([indicador, f]) => ({ indicador, percentil: pctl(f(m), g.map(f)) })).filter((r) => r.percentil !== null);
+    const g = delGrupo(municipios, m);
+    return [
+      ['Ingresos propios por trabajador', IND.prop_trab], ['Cobertura del gasto', IND.cobertura], ['Tasa de cobranza del predial', IND.cobranza],
+      ['Predial por trabajador de rentas', IND.pred_rentas], ['Arbitrio de serenazgo por sereno', IND.por_sereno], ['Arbitrio de limpieza por tonelada', IND.por_tonelada],
+    ].map(([indicador, f]) => ({ indicador, percentil: pctl(f(m), g.map(f)) })).filter((r) => r.percentil !== null);
   },
 });
 
-dash.calc('ficha_servicios', {
-  inputs: ['municipios_2024'], title: 'Servicios de la municipalidad vs. su grupo',
-  description: 'Servicios y herramientas de gestión de la municipalidad elegida (RENAMU 2025, describe 2024) y % de su grupo que los tiene.',
+dash.calc('ficha_cobertura', {
+  inputs: ['municipios_2024'], title: 'Cuánto cubre con su dinero: municipalidad vs. grupo',
+  description: 'Cobertura del gasto (recaudado SIAF ÷ gasto RENAMU), gasto corriente cubierto con lo propio (propios SIAF ÷ gasto corriente RENAMU) y tasa de cobranza (predial SIAF ÷ emisión ESAT): la municipalidad y la mediana de su grupo.',
   fn: (municipios) => {
     const m = elegida(municipios); if (!m) return [];
-    const g = municipios.filter((r) => grupoDe(r) === grupoDe(m));
-    const pg = (k) => r1(100 * d3.mean(g.filter((r) => num(r[k]) !== null), (r) => num(r[k])));
-    const si = (v) => (v === 1 ? 'Sí' : v === 0 ? 'No' : '—');
-    const fmt = (v) => (v === null ? '—' : Math.round(v).toLocaleString('es-PE'));
+    const g = delGrupo(municipios, m);
+    return [['Cobertura del gasto', IND.cobertura], ['Corriente con lo propio', IND.prop_gcorr], ['Cobranza predial', IND.cobranza]]
+      .map(([indicador, f]) => ({ indicador, municipalidad: r1(f(m)), grupo: r1(mediana(g.map(f))) }));
+  },
+});
+
+dash.calc('ficha_unidades', {
+  inputs: ['municipios_2024'], title: 'Cobro por unidad: municipalidad vs. grupo',
+  description: 'Arbitrio de serenazgo por sereno, arbitrio de limpieza por tonelada, derecho por licencia de edificación, predial por trabajador de rentas y predios por trabajador de rentas: la municipalidad y la mediana de su grupo.',
+  fn: (municipios) => {
+    const m = elegida(municipios); if (!m) return [];
+    const g = delGrupo(municipios, m);
     return [
-      { indicador: 'Serenazgo', valor: num(m.tiene_serenazgo) === 1 ? `Sí, ${fmt(num(m.serenos))} efectivos` : si(num(m.tiene_serenazgo)), grupo: pg('tiene_serenazgo') },
-      { indicador: 'Relleno sanitario', valor: si(num(m.relleno_sanitario)), grupo: pg('relleno_sanitario') },
-      { indicador: 'Personal exclusivo de rentas', valor: num(m.tiene_personal_rentas) === 1 ? `Sí, ${fmt(num(m.personal_rentas))} personas` : si(num(m.tiene_personal_rentas)), grupo: pg('tiene_personal_rentas') },
-      { indicador: 'Pago en línea', valor: si(num(m.pago_en_linea)), grupo: pg('pago_en_linea') },
-      { indicador: 'Oficina ambiental', valor: si(num(m.oficina_ambiental)), grupo: pg('oficina_ambiental') },
-      { indicador: 'Residuos recogidos (kg por día)', valor: fmt(num(m.residuos_kg_dia)), grupo: null },
-      { indicador: 'Beneficiarios del Vaso de Leche', valor: fmt(num(m.vaso_leche_benef)), grupo: null },
+      ['Arbitrio de serenazgo por sereno (S/)', IND.por_sereno], ['Arbitrio de limpieza por tonelada (S/)', IND.por_tonelada],
+      ['Derecho por licencia de edificación (S/)', IND.por_licencia], ['Predial por trabajador de rentas (S/)', IND.pred_rentas],
+      ['Predios por trabajador de rentas', IND.predios_rentas],
+    ].map(([indicador, f]) => ({ indicador, valor: r0(f(m)), grupo: r0(mediana(g.map(f))) }));
+  },
+});
+
+dash.calc('cobertura_fuentes', {
+  inputs: ['municipios_2024'], title: 'Cobertura entre fuentes, 2024',
+  description: '% de las municipalidades del SIAF 2024 con personal (RENAMU), gasto declarado (RENAMU), clasificación A–G y emisión y saldo del ESAT (SISMEPRE), arbitrio de serenazgo con serenos y arbitrio de limpieza con residuos.',
+  fn: (municipios) => {
+    const t = municipios.length;
+    const p = (f) => r1(100 * municipios.filter(f).length / t);
+    return [
+      { dato: 'RENAMU: personal', pct: p((r) => num(r.personal_total) !== null) },
+      { dato: 'RENAMU: gasto declarado', pct: p((r) => pos(r.gas_total) !== null) },
+      { dato: 'SISMEPRE: clasificación A–G', pct: p((r) => !!r.clasificacion_pi) },
+      { dato: 'SISMEPRE: emisión del predial', pct: p((r) => pos(r.esat_emision) !== null) },
+      { dato: 'SISMEPRE: saldo por cobrar', pct: p((r) => num(r.esat_saldo) !== null) },
+      { dato: 'Serenazgo: arbitrio y serenos', pct: p((r) => IND.por_sereno(r) !== null) },
+      { dato: 'Limpieza: arbitrio y residuos', pct: p((r) => IND.por_tonelada(r) !== null) },
     ];
+  },
+});
+
+dash.calc('control_fuentes', {
+  inputs: ['siaf_anual', 'renamu_anual'], title: 'Control RENAMU vs. SIAF',
+  description: 'Por año del dato: ingreso total declarado al RENAMU, recaudado del SIAF (millones de soles) y diferencia en %.',
+  fn: (siaf, renamu) => {
+    const s = new Map(siaf.map((r) => [+r.anio, r]));
+    return renamu.filter((r) => s.has(+r.anio) && +r.anio <= 2025).map((r) => ({
+      anio: +r.anio, renamu_mill: r0(+r.ing_total_mill), siaf_mill: r0(+s.get(+r.anio).recaudado_mill),
+      diferencia_pct: r1(100 * ((+r.ing_total_mill) / (+s.get(+r.anio).recaudado_mill) - 1)),
+    })).sort((a, b) => a.anio - b.anio);
   },
 });
 
@@ -691,6 +728,8 @@ dash.calc('recorrido', {
   },
 });
 </script>
+
+
 
 <script>
 // ---------- Gráficos ----------
@@ -744,12 +783,12 @@ dash.calc('recorrido', {
   }
 
   // Columnas agrupadas: rows [{x, ...}], series [{key, label}]
-  function columnas(el, { rows, x, series, fmt, xfmt = (v) => v, h = 240, aria, etiquetas = true, max }) {
+  function columnas(el, { rows, x, series, fmt, xfmt = (v) => v, h = 240, aria, etiquetas = true, max, ref }) {
     el.replaceChildren();
     leyenda(el, series.map((s) => s.label));
     const { svg, w } = lienzo(el, h, aria);
     const top = 18, bottom = 24;
-    const ymax = max ?? d3.max(rows, (r) => d3.max(series, (s) => r[s.key] ?? 0)) * 1.08;
+    const ymax = max ?? Math.max(ref ?? 0, d3.max(rows, (r) => d3.max(series, (s) => r[s.key] ?? 0))) * 1.08;
     const y = d3.scaleLinear().domain([0, ymax || 1]).nice().range([h - bottom, top]);
     const ax = ejeY(svg, y, fmt, 4);
     const left = ax.ancho;
@@ -772,6 +811,7 @@ dash.calc('recorrido', {
           .attr('x', (r) => x0(r[x]) + x0.bandwidth() / 2).attr('y', (r) => y(r[s.key]) - 4).text((r) => fmt(r[s.key]));
       }
     });
+    if (ref !== undefined) svg.append('line').attr('x1', left).attr('x2', w).attr('y1', y(ref)).attr('y2', y(ref)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-width', 1.5).attr('stroke-dasharray', '4 3');
   }
 
   // Líneas: rows [{x(num), ...}], series [{key,label}]; el último x se marca como parcial si parcial=true
@@ -811,7 +851,7 @@ dash.calc('recorrido', {
   }
 
   // Barras horizontales con etiqueta de valor
-  function barrasH(el, { rows, label, key, fmt, aria, alto = 22, max }) {
+  function barrasH(el, { rows, label, key, fmt, aria, alto = 22, max, ref }) {
     el.replaceChildren();
     const h = rows.length * alto + 10;
     const { svg, w } = lienzo(el, h, aria);
@@ -828,6 +868,7 @@ dash.calc('recorrido', {
       .on('pointermove', (ev, r) => { const [px, py] = d3.pointer(ev, el); t.show([r[label], fmt(r[key])], px, py); })
       .on('pointerleave', () => t.hide());
     svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'v-val').attr('x', (r) => x(r[key]) + 4).attr('y', (r) => y(r[label]) + y.bandwidth() / 2).attr('dy', '0.35em').text((r) => fmt(r[key]));
+    if (ref !== undefined) svg.append('line').attr('x1', x(ref)).attr('x2', x(ref)).attr('y1', 0).attr('y2', h).style('stroke', 'var(--cds-chart-reference)').attr('stroke-width', 1.5).attr('stroke-dasharray', '4 3');
   }
 
   // Pesas (dumbbell): dos valores por fila
@@ -908,70 +949,68 @@ dash.calc('recorrido', {
     dash.draw(nombre, (el) => {
       const d = dash.data(fuente);
       if (d.status !== 'ok' || !d.data || !d.data[fila]) { el.textContent = '—'; return; }
-      el.textContent = FMT[tipo](d.data[fila][campo]);
+      const v = d.data[fila][campo]; el.textContent = v === null || v === undefined || v === '' ? '—' : FMT[tipo](v);
     });
   }
-  [['t1-rec', 'recaudado', 'entero'], ['t1-eje', 'ejecucion_pct', 'dec'], ['t1-var', 'var_recaudado_pct', 'signo'],
-   ['k1-rec', 'recaudado', 'entero'], ['k1-pim', 'pim', 'entero'], ['k1-eje', 'ejecucion_pct', 'dec'], ['k1-var', 'var_recaudado_pct', 'signo'],
-   ['t2-aut', 'autonomia_pct', 'dec'], ['t2-can', 'canon_pct', 'dec'], ['k2-pro', 'propios', 'entero'], ['k2-aut', 'autonomia_pct', 'dec'], ['k2-can', 'canon_pct', 'dec'],
-   ['t4-pre', 'predial', 'entero'], ['t4-var', 'var_predial_pct', 'signo'], ['k4-pre', 'predial', 'entero'], ['k4-var', 'var_predial_pct', 'signo'],
+
+  const seguro = (fn) => (v) => (v === null || v === undefined || v === '' || !isFinite(v) ? '—' : fn(+v));
+  [['k1-rec', 'recaudado', 'entero'], ['k1-eje', 'ejecucion_pct', 'dec'], ['t1-eje', 'ejecucion_pct', 'dec'], ['k1-var', 'var_recaudado_pct', 'signo'],
+   ['k2-aut', 'autonomia_pct', 'dec'], ['k2-aut-ant', 'autonomia_ant_pct', 'dec'], ['t2-aut', 'autonomia_pct', 'dec'], ['k2-dep', 'dependencia_pct', 'dec'], ['k2-dep-ant', 'dependencia_ant_pct', 'dec'],
+   ['k2-cre', 'var_propios_pct', 'signo'], ['k2-cre-rec', 'var_recaudado_pct', 'signo'],
+   ['k4-pre', 'predial', 'entero'], ['k4-var', 'var_predial_pct', 'signo'],
   ].forEach(([n, c, t]) => cifra(n, 'kpi', c, t));
-  [['t3-per', 'personal_total', 'entero'], ['t3-ren', 'pct_con_rentas', 'dec'], ['t3-pxt', 'mediana_propios_por_trabajador', 'entero'],
-   ['k3-per', 'personal_total', 'entero'], ['k3-ren', 'pct_con_rentas', 'dec'], ['k3-lin', 'pct_pago_en_linea', 'dec'], ['k3-pxt', 'mediana_propios_por_trabajador', 'entero'],
+  [['t3-pxt', 'mediana_propios_por_trabajador', 'entero'], ['t3-ren', 'pct_con_rentas', 'dec'], ['t3-lin', 'pct_pago_en_linea', 'dec'],
+   ['k3-pxt', 'mediana_propios_por_trabajador', 'entero'], ['k3-pm', 'mediana_personal_por_millon', 'dec'], ['k3-ren', 'pct_con_rentas', 'dec'], ['k3-lin', 'pct_pago_en_linea', 'dec'],
   ].forEach(([n, c, t]) => cifra(n, 'capacidad_kpi', c, t));
-  [['t5-ser', 'pct_serenazgo', 'dec'], ['t5-rel', 'pct_relleno', 'dec'], ['k5-ser', 'pct_serenazgo', 'dec'], ['k5-sns', 'serenos', 'entero'], ['k5-rel', 'pct_relleno', 'dec'], ['k5-vas', 'vaso_leche', 'entero']]
-    .forEach(([n, c, t]) => cifra(n, 'servicios_kpi', c, t));
+  [['t4-cob', 'mediana_cobranza_pct', 'dec'], ['t4-deu', 'mediana_deuda_meses', 'dec'], ['k4-esat', 'con_esat', 'entero']].forEach(([n, c, t]) => cifra(n, 'esat_kpi', c, t));
+  [['k5-ser', 'pct_serenazgo', 'dec'], ['k5-sns', 'serenos', 'entero'], ['k5-rel', 'pct_relleno', 'dec'], ['k5-vas', 'vaso_leche', 'entero']].forEach(([n, c, t]) => cifra(n, 'servicios_kpi', c, t));
+  [['t5-ser', 'mediana_por_sereno', 'entero'], ['t5-lim', 'mediana_por_tonelada', 'dec']].forEach(([n, c, t]) => cifra(n, 'servicios_unidad_kpi', c, t));
+  cifra('t2-gcorr-med', 'autonomia_kpi', 'mediana_propios_gcorr_pct', 'dec');
   [['t6-bro', 0], ['t6-fue', 1], ['t6-sil', 2]].forEach(([n, f]) => cifra(n, 'recorrido', 'filas', 'entero', f));
+  const cifraDonde = (nombre, fuente, campo, anio) => dash.draw(nombre, (el) => {
+    const d = dash.data(fuente); const r = d.status === 'ok' && d.data ? d.data.find((x) => x.anio === anio) : null;
+    el.textContent = r && r[campo] !== null ? f1(r[campo]) : '—';
+  });
+  cifraDonde('t1-cob', 'serie_nacional', 'cobertura_pct', 2025);
+  cifraDonde('k1-cob', 'serie_nacional', 'cobertura_pct', 2025);
+  cifra('t1-def', 'deficit_kpi', 'pct_bajo_100', 'dec');
+  cifraDonde('t2-gcorr', 'serie_nacional', 'propios_gcorr_pct', 2025);
+  cifraDonde('k2-gc', 'serie_nacional', 'propios_gcorr_pct', 2025);
 
   // ---------- Dibujos ----------
   const conDatos = (el, fuente, fn) => { const d = dash.data(fuente); if (d.status !== 'ok' || !d.data || !d.data.length) { vacio(el, d.status); return; } fn(d.data); };
-  const mill = (v) => f0(v);
-  const pct = (v) => f1(v) + ' %';
+  const pct = seguro((v) => f1(v) + ' %');
+  const soles = seguro((v) => 'S/ ' + f0(v));
+  const xc = (c) => (c === 'Sin clasificación' ? 'Sin clasif.' : c);
+  const conN = (rows, key) => rows.filter((r) => r[key] !== null && r[key] !== undefined);
 
-  dash.draw('ch-evolucion', (el) => conDatos(el, 'siaf_anual', (rows) => lineas(el, {
-    rows: rows.map((r) => ({ anio: +r.anio, pia: +r.pia_mill, pim: +r.pim_mill, rec: +r.recaudado_mill })), x: 'anio', parcial: true,
-    series: [{ key: 'pim', label: 'PIM' }, { key: 'rec', label: 'Recaudado' }, { key: 'pia', label: 'PIA' }], fmt: mill,
-    aria: 'Líneas de PIA, PIM y recaudado municipal por año, 2020 a 2026, en millones de soles',
-  })));
-  dash.draw('ch-categoria', (el) => conDatos(el, 'categoria_pct', (rows) => apiladas(el, {
-    rows: rows.filter((r) => r.anio <= 2025), x: 'anio', grupo: 'categoria', orden: ['I. Corrientes', 'III. Transferencias', 'IV. Financiamiento', 'II. Capital'],
-    aria: 'Columnas apiladas al 100 % con la composición del recaudado por categoría, 2020 a 2025',
-  })));
-  dash.draw('ch-estacionalidad', (el) => conDatos(el, 'estacionalidad', (rows) => columnas(el, {
-    rows, x: 'mes', series: [{ key: 'recaudado_mill', label: 'Recaudado' }], fmt: mill, etiquetas: false,
-    xfmt: (m) => ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'][m - 1],
-    aria: 'Columnas del recaudado municipal promedio por mes, 2020 a 2025',
-  })));
+  // 1 · Panorama
   const METRICAS = {
-    ejecucion_pct: { nombre: '% de ejecución', fmt: pct }, autonomia_pct: { nombre: '% de autonomía', fmt: pct },
-    canon_pct: { nombre: '% del canon', fmt: pct }, recaudado_mill: { nombre: 'Recaudado (S/ mill.)', fmt: mill }, predial_mill: { nombre: 'Predial (S/ mill.)', fmt: f1 },
+    cobertura_pct: { nombre: 'Cobertura del gasto', fmt: pct }, ejecucion_pct: { nombre: '% de ejecución del ingreso', fmt: pct },
+    rec_trab: { nombre: 'Recaudado por trabajador', fmt: soles },
   };
-  const eleccion = () => {
-    const m = document.getElementById('sel-metrica'), a = document.getElementById('sel-anio');
-    return { metrica: (m && METRICAS[m.value]) ? m.value : 'ejecucion_pct', anio: a ? +a.value : 2025 };
-  };
+  const eleccion = () => { const m = document.getElementById('sel-metrica'); return (m && METRICAS[m.value]) ? m.value : 'cobertura_pct'; };
   const colorReal = (el, css) => { const t = document.createElement('span'); t.style.color = css; el.append(t); const c = getComputedStyle(t).color; t.remove(); return c; };
   dash.draw('ch-mapa', (el) => {
-    const g = dash.data('geo_departamentos'), d = dash.data('departamento_metricas');
+    const g = dash.data('geo_departamentos'), d = dash.data('depto_cruces');
     if (g.status !== 'ok' || d.status !== 'ok' || !g.data || !g.data.features) { vacio(el, g.status === 'error' || d.status === 'error' ? 'error' : ''); return; }
-    const { metrica, anio } = eleccion();
-    const valores = new Map(d.data.filter((r) => r.anio === anio).map((r) => [r.cod, r]));
+    const metrica = eleccion();
+    const valores = new Map(d.data.map((r) => [r.cod, r]));
     el.replaceChildren();
     const w = Math.max(260, el.clientWidth || 360), h = Math.round(w * 1.25);
     const proy = d3.geoIdentity().reflectY(true).fitSize([w, h - 30], g.data);
     const ruta = d3.geoPath(proy);
     const svg = d3.select(el).append('svg').attr('width', '100%').attr('height', h).attr('viewBox', `0 0 ${w} ${h}`).attr('role', 'img')
-      .attr('aria-label', `Mapa del Perú por departamento: ${METRICAS[metrica].nombre}, ${anio}`);
-    const vs = Array.from(valores.values()).map((r) => r[metrica]);
-    const ext = d3.extent(vs);
+      .attr('aria-label', `Mapa del Perú por departamento: ${METRICAS[metrica].nombre}, 2024`);
+    const ext = d3.extent(d.data, (r) => r[metrica]);
     const bajo = colorReal(el, 'var(--color-border-line)'), alto = colorReal(el, dash.colors[0]);
     const escala = d3.scaleLinear().domain(ext).range([0.12, 1]);
     const color = (v) => d3.interpolateRgb(bajo, alto)(escala(v));
     const t = tip(el);
     svg.append('g').selectAll('path').data(g.data.features).join('path').attr('d', ruta)
-      .style('fill', (f) => { const r = valores.get(f.properties.cod); return r ? color(r[metrica]) : 'var(--color-border-line)'; })
+      .style('fill', (f) => { const r = valores.get(f.properties.cod); return r && r[metrica] !== null ? color(r[metrica]) : 'var(--color-border-line)'; })
       .on('pointermove', (ev, f) => { const r = valores.get(f.properties.cod); const [px, py] = d3.pointer(ev, el);
-        t.show([f.properties.departamento, r ? `${METRICAS[metrica].nombre}: ${METRICAS[metrica].fmt(r[metrica])}` : 'Sin dato', `Año ${anio}`], px, py); })
+        t.show([f.properties.departamento, r ? `${METRICAS[metrica].nombre}: ${METRICAS[metrica].fmt(r[metrica])}` : 'Sin dato', 'Año 2024'], px, py); })
       .on('pointerleave', () => t.hide());
     const esc = document.createElement('div'); esc.className = 'v-escala';
     const a = document.createElement('span'); a.textContent = METRICAS[metrica].fmt(ext[0]);
@@ -979,107 +1018,120 @@ dash.calc('recorrido', {
     const b = document.createElement('span'); b.textContent = METRICAS[metrica].fmt(ext[1]);
     esc.append(a, barra, b); el.append(esc);
   });
-  dash.draw('ch-depto-rank', (el) => conDatos(el, 'departamento_metricas', (rows) => {
-    const { metrica, anio } = eleccion();
-    const filas = rows.filter((r) => r.anio === anio).map((r) => ({ departamento: r.departamento, v: r[metrica] })).sort((x, y) => y.v - x.v);
-    barrasH(el, { rows: filas, label: 'departamento', key: 'v', fmt: METRICAS[metrica].fmt, alto: 17,
-      aria: `Ranking de departamentos por ${METRICAS[metrica].nombre} en ${anio}` });
+  dash.draw('ch-depto-rank', (el) => conDatos(el, 'depto_cruces', (rows) => {
+    const metrica = eleccion();
+    const filas = conN(rows, metrica).map((r) => ({ departamento: r.departamento, v: r[metrica] })).sort((x, y) => y.v - x.v);
+    barrasH(el, { rows: filas, label: 'departamento', key: 'v', fmt: METRICAS[metrica].fmt, alto: 17, aria: `Ranking de departamentos por ${METRICAS[metrica].nombre} en 2024` });
   }));
-
-  dash.draw('ch-mezcla', (el) => conDatos(el, 'mezcla', (rows) => apiladas(el, {
-    rows: rows.filter((r) => r.anio <= 2025), x: 'anio', grupo: 'fuente', orden: ['Propios', 'FONCOMUN', 'Canon y regalías', 'Donaciones y transferencias', 'Crédito', 'Otros'].filter((g) => rows.some((r) => r.fuente === g)),
-    aria: 'Columnas apiladas al 100 % del recaudado por fuente de financiamiento, 2020 a 2025',
+  dash.draw('ch-evolucion', (el) => conDatos(el, 'serie_nacional', (rows) => lineas(el, {
+    rows, x: 'anio', series: [{ key: 'pim_mill', label: 'PIM (SIAF)' }, { key: 'recaudado_mill', label: 'Recaudado (SIAF)' }, { key: 'gasto_mill', label: 'Gasto declarado (RENAMU)' }], fmt: seguro(f0),
+    aria: 'Líneas del PIM, el recaudado y el gasto declarado de las municipalidades, 2019 a 2025, en millones de soles',
   })));
-  dash.draw('ch-aut-clasif', (el) => conDatos(el, 'autonomia_clasif', (rows) => columnas(el, {
-    rows, x: 'clasificacion', series: [{ key: 'autonomia_pct', label: 'Autonomía' }], fmt: pct, xfmt: (c) => (c === 'Sin clasificación' ? 'Sin clasif.' : c),
-    aria: 'Columnas de la autonomía fiscal promedio por clasificación A a G en 2024',
+  dash.draw('ch-deficit', (el) => conDatos(el, 'deficit_clasif', (rows) => columnas(el, {
+    rows, x: 'clasificacion', xfmt: xc, series: [{ key: 'pct_bajo_100', label: 'Gastan más de lo que recaudan' }], fmt: pct, max: 100,
+    aria: 'Columnas del porcentaje de municipalidades con cobertura del gasto menor que 100 %, por clasificación A a G',
   })));
-  dash.draw('k2-cob', (el) => {
-    const d = dash.data('cobertura'); const r = d.status === 'ok' ? (d.data || []).find((x) => x.anio === 2025) : null;
-    el.textContent = r ? f1(r.cobertura_pct) : '—';
-  });
-  dash.draw('ch-aut-evolucion', (el) => conDatos(el, 'autonomia_anual', (rows) => lineas(el, {
-    rows, x: 'anio', series: [{ key: 'autonomia_pct', label: 'Autonomía (propios)' }, { key: 'canon_pct', label: 'Canon y regalías' }], fmt: pct,
-    aria: 'Líneas del porcentaje de autonomía fiscal y del porcentaje del canon en el recaudado municipal, 2009 a 2025',
-  })));
-  dash.draw('ch-aut-depto', (el) => conDatos(el, 'autonomia_depto', (rows) => pesas(el, {
-    rows, label: 'departamento', a: 'aut_2009', b: 'aut_2025', la: '2009', lb: '2025', fmt: (v) => (v === null ? '—' : f1(v) + ' %'),
-    aria: 'Gráfico de pesas con la autonomía fiscal de cada departamento en 2009 y en 2025',
+  dash.draw('ch-composicion', (el) => conDatos(el, 'composicion_clasif', (rows) => apiladas(el, {
+    rows, x: 'clasificacion', grupo: 'fuente', orden: ['Propios', 'FONCOMUN', 'Canon y regalías', 'Donaciones y transferencias', 'Crédito', 'Otros'],
+    aria: 'Columnas apiladas al 100 % del recaudado por fuente, por clasificación A a G',
   })));
 
-  dash.draw('ch-dispersion', (el) => conDatos(el, 'municipios_2024', (rows) => dispersion(el, {
-    rows: rows.map((r) => ({ ubigeo: r.ubigeo, departamento: r.departamento, tipo: r.tipo, personal: num(r.personal_total), propios: num(r.propios) }))
-      .filter((r) => r.personal > 0 && r.propios > 0),
-    x: 'personal', y: 'propios', grupo: 'tipo', grupos: ['DISTRITAL', 'PROVINCIAL'], xlab: 'Personal total →', ylab: '↑ Ingresos propios (S/)',
-    aria: 'Dispersión del personal total frente a los ingresos propios de cada municipalidad en 2024, escala logarítmica',
+  // 2 · Autonomía
+  dash.draw('ch-autonomia', (el) => conDatos(el, 'serie_nacional', (rows) => lineas(el, {
+    rows, x: 'anio', series: [{ key: 'autonomia_pct', label: 'Autonomía fiscal (propios ÷ recaudado)' }, { key: 'propios_gcorr_pct', label: 'Gasto corriente cubierto con propios' }], fmt: pct,
+    aria: 'Líneas de la autonomía fiscal y del gasto corriente cubierto con ingresos propios, 2019 a 2025',
   })));
-  dash.draw('ch-productividad', (el) => conDatos(el, 'productividad_clasif', (rows) => columnas(el, {
-    rows, x: 'clasificacion', series: [{ key: 'soles_por_trabajador', label: 'S/ por trabajador' }], fmt: f0, xfmt: (c) => (c === 'Sin clasificación' ? 'Sin clasif.' : c),
+  dash.draw('ch-gcorr-clasif', (el) => conDatos(el, 'gcorr_clasif', (rows) => columnas(el, {
+    rows: conN(rows, 'gcorr_pct'), x: 'clasificacion', xfmt: xc, series: [{ key: 'gcorr_pct', label: 'Gasto corriente cubierto' }], fmt: pct, ref: 100,
+    aria: 'Columnas de la mediana del gasto corriente cubierto con ingresos propios por clasificación A a G, con la meta de 100 %',
+  })));
+  dash.draw('ch-aut-grupo', (el) => conDatos(el, 'aut_vs_grupo', (rows) => barrasH(el, {
+    rows, label: 'departamento', key: 'pct_sobre_grupo', fmt: pct, max: 100, alto: 17, ref: 50,
+    aria: 'Barras del porcentaje de municipalidades de cada departamento con autonomía mayor que la mediana de su clasificación, con referencia en 50 %',
+  })));
+  dash.draw('ch-canon-inversion', (el) => conDatos(el, 'serie_nacional', (rows) => columnas(el, {
+    rows: conN(rows, 'canon_inversion_pct'), x: 'anio', series: [{ key: 'canon_inversion_pct', label: 'Canon convertido en inversión' }], fmt: pct, ref: 100,
+    aria: 'Columnas del gasto de capital entre el canon recibido por año, 2019 a 2025, con la meta de 100 %',
+  })));
+
+  // 3 · Capacidad
+  dash.draw('ch-productividad', (el) => conDatos(el, 'capacidad_clasif', (rows) => columnas(el, {
+    rows, x: 'clasificacion', xfmt: xc, series: [{ key: 'prop_trab', label: 'S/ por trabajador' }], fmt: seguro(f0),
     aria: 'Columnas de la mediana de ingresos propios por trabajador por clasificación A a G',
   })));
-
-  dash.draw('ch-equipamiento', (el) => conDatos(el, 'equipamiento_clasif', (rows) => columnas(el, {
-    rows, x: 'clasificacion', series: [{ key: 'compus_por_10', label: 'Computadoras por cada 10 trabajadores' }], fmt: f1, xfmt: (c) => (c === 'Sin clasificación' ? 'Sin clasif.' : c),
-    aria: 'Columnas de la mediana de computadoras con internet por cada 10 trabajadores, por clasificación A a G',
+  dash.draw('ch-rentas-clasif', (el) => conDatos(el, 'rentas_clasif', (rows) => columnas(el, {
+    rows, x: 'clasificacion', xfmt: xc, series: [{ key: 'con_rentas', label: 'Con personal de rentas' }, { key: 'sin_rentas', label: 'Sin personal de rentas' }], fmt: seguro(f0),
+    aria: 'Columnas agrupadas de ingresos propios por trabajador con y sin personal de rentas, por clasificación A a G',
   })));
-  dash.draw('ch-gestion', (el) => conDatos(el, 'gestion_clasif', (rows) => columnas(el, {
-    rows, x: 'clasificacion', series: [{ key: 'pct_rentas', label: 'Personal de rentas' }, { key: 'pct_pago_linea', label: 'Pago en línea' }, { key: 'pct_oficina_ambiental', label: 'Oficina ambiental' }],
-    fmt: pct, max: 100, xfmt: (c) => (c === 'Sin clasificación' ? 'Sin clasif.' : c),
-    aria: 'Columnas agrupadas del porcentaje de municipalidades con personal de rentas, pago en línea y oficina ambiental, por clasificación A a G',
+  dash.draw('ch-digital', (el) => conDatos(el, 'digital_tipo', (rows) => columnas(el, {
+    rows, x: 'tipo', series: [{ key: 'con_linea', label: 'Con pago en línea' }, { key: 'sin_linea', label: 'Sin pago en línea' }], fmt: seguro(f0),
+    aria: 'Columnas agrupadas de ingresos propios por trabajador con y sin pago en línea, por tipo de municipalidad',
   })));
-  dash.draw('ch-peso-predial', (el) => conDatos(el, 'peso_predial', (rows) => columnas(el, {
-    rows, x: 'clasificacion', series: [{ key: 'peso_pct', label: 'Predial ÷ ingresos propios' }], fmt: pct, xfmt: (c) => (c === 'Sin clasificación' ? 'Sin clasif.' : c),
-    aria: 'Columnas de la mediana del peso del predial en los ingresos propios, por clasificación A a G',
-  })));
-  dash.draw('ch-residuos', (el) => conDatos(el, 'residuos_clasif', (rows) => columnas(el, {
-    rows, x: 'clasificacion', series: [{ key: 'pct_relleno', label: 'Con relleno sanitario' }, { key: 'pct_botadero', label: 'Promedio que va a botadero' }],
-    fmt: pct, max: 100, xfmt: (c) => (c === 'Sin clasificación' ? 'Sin clasif.' : c),
-    aria: 'Columnas agrupadas del porcentaje con relleno sanitario y del porcentaje promedio a botadero, por clasificación A a G',
-  })));
-  dash.draw('ch-serenazgo', (el) => conDatos(el, 'serenazgo_clasif', (rows) => {
-    columnas(el, { rows, x: 'clasificacion', series: [{ key: 'mediana_serenos', label: 'Efectivos (mediana)' }], fmt: f0, xfmt: (c) => (c === 'Sin clasificación' ? 'Sin clasif.' : c),
-      aria: 'Columnas de la mediana de efectivos de serenazgo por clasificación A a G' });
-    d3.select(el).selectAll('path').filter(function () { return this.parentNode && this.parentNode.style.fill; })
-      .on('pointermove', function (ev, r) { const [px, py] = d3.pointer(ev, el); const t = el.querySelector('.v-tip');
-        if (!t) return; t.replaceChildren(...[String(r.clasificacion), `Efectivos (mediana): ${f0(r.mediana_serenos)}`, `Unidades operativas por cada 10 serenos: ${r.unidades_por_10 === null ? '—' : f1(r.unidades_por_10)}`, `Municipalidades: ${r.municipalidades}`]
-          .map((l, i) => { const d = document.createElement('div'); d.textContent = l; if (i === 0) d.className = 'v-tip-h'; return d; }));
-        t.hidden = false; t.style.left = Math.max(0, Math.min(px + 12, el.clientWidth - t.offsetWidth)) + 'px'; t.style.top = Math.max(0, py - 36) + 'px'; });
+  dash.draw('ch-predios-rentas', (el) => conDatos(el, 'capacidad_clasif', (rows) => {
+    const k = dash.data('capacidad_kpi'); const ref = k.status === 'ok' && k.data && k.data[0] && k.data[0].mediana_predios_rentas !== null ? k.data[0].mediana_predios_rentas : undefined;
+    columnas(el, {
+      rows: conN(rows, 'predios_rentas'), x: 'clasificacion', xfmt: xc, series: [{ key: 'predios_rentas', label: 'Predios por trabajador de rentas' }], fmt: seguro(f0), ref,
+      aria: 'Columnas de la mediana de predios afectos por trabajador de rentas por clasificación A a G, con la mediana nacional como referencia',
+    });
   }));
-  dash.draw('ch-vaso', (el) => conDatos(el, 'vaso_depto', (rows) => barrasH(el, {
-    rows, label: 'departamento', key: 'miles', fmt: f1, alto: 17, aria: 'Barras de beneficiarios del Vaso de Leche por departamento, en miles',
+
+  // 4 · Predial
+  dash.draw('ch-cobranza', (el) => conDatos(el, 'predial_clasif', (rows) => columnas(el, {
+    rows: conN(rows, 'cobranza_pct'), x: 'clasificacion', xfmt: xc, series: [{ key: 'cobranza_pct', label: 'Tasa de cobranza' }], fmt: pct,
+    aria: 'Columnas de la tasa de cobranza mediana del predial por clasificación A a G',
   })));
-  dash.draw('ch-predial-anual', (el) => conDatos(el, 'siaf_anual', (rows) => lineas(el, {
-    rows: rows.map((r) => ({ anio: +r.anio, predial: +r.predial_mill })), x: 'anio', parcial: true,
-    series: [{ key: 'predial', label: 'Predial' }], fmt: mill, aria: 'Línea del impuesto predial recaudado por año, 2020 a 2026',
+  dash.draw('ch-deuda', (el) => conDatos(el, 'predial_clasif', (rows) => columnas(el, {
+    rows: conN(rows, 'deuda_meses'), x: 'clasificacion', xfmt: xc, series: [{ key: 'deuda_meses', label: 'Meses de cobranza' }], fmt: seguro(f1),
+    aria: 'Columnas de la deuda del predial en meses de cobranza por clasificación A a G',
   })));
-  dash.draw('ch-predial-mes', (el) => conDatos(el, 'estacionalidad', (rows) => columnas(el, {
-    rows, x: 'mes', series: [{ key: 'predial_mill', label: 'Predial' }], fmt: mill, etiquetas: false,
-    xfmt: (m) => ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'][m - 1],
-    aria: 'Columnas del predial promedio por mes, 2020 a 2025',
+  dash.draw('ch-predial-rentas', (el) => conDatos(el, 'predial_clasif', (rows) => columnas(el, {
+    rows: conN(rows, 'pred_rentas_miles'), x: 'clasificacion', xfmt: xc, series: [{ key: 'pred_rentas_miles', label: 'Miles de S/ por trabajador de rentas' }], fmt: seguro(f1),
+    aria: 'Columnas del predial mediano por trabajador de rentas por clasificación A a G',
   })));
-  dash.draw('ch-predial-rentas', (el) => conDatos(el, 'predial_rentas', (rows) => columnas(el, {
-    rows, x: 'clasificacion', series: [{ key: 'con_rentas_miles', label: 'Con personal de rentas' }, { key: 'sin_rentas_miles', label: 'Sin personal de rentas' }], fmt: f1,
-    aria: 'Columnas agrupadas de la mediana del predial por municipalidad, con y sin personal de rentas, por clasificación A a G',
+  dash.draw('ch-coactiva', (el) => conDatos(el, 'coactiva_clasif', (rows) => columnas(el, {
+    rows, x: 'clasificacion', series: [{ key: 'con_coactiva_pct', label: 'Con área coactiva' }, { key: 'sin_coactiva_pct', label: 'Sin área coactiva' }], fmt: pct,
+    aria: 'Columnas agrupadas de la tasa de cobranza con y sin área coactiva, por clasificación A a G',
   })));
 
+  // 5 · Servicios
+  dash.draw('ch-sereno', (el) => conDatos(el, 'servicios_clasif', (rows) => columnas(el, {
+    rows: conN(rows, 'por_sereno'), x: 'clasificacion', xfmt: xc, series: [{ key: 'por_sereno', label: 'S/ por sereno' }], fmt: seguro(f0),
+    aria: 'Columnas del arbitrio de serenazgo mediano por sereno por clasificación A a G',
+  })));
+  dash.draw('ch-tonelada', (el) => conDatos(el, 'servicios_clasif', (rows) => columnas(el, {
+    rows: conN(rows, 'por_tonelada'), x: 'clasificacion', xfmt: xc, series: [{ key: 'por_tonelada', label: 'S/ por tonelada' }], fmt: seguro(f1),
+    aria: 'Columnas del arbitrio de limpieza mediano por tonelada por clasificación A a G',
+  })));
   dash.draw('ch-quintil', (el) => conDatos(el, 'servicios_quintil', (rows) => columnas(el, {
     rows, x: 'quintil', series: [{ key: 'pct_serenazgo', label: 'Con serenazgo' }, { key: 'pct_relleno', label: 'Con relleno sanitario' }, { key: 'pct_oficina_ambiental', label: 'Con oficina ambiental' }],
     fmt: pct, max: 100, aria: 'Columnas agrupadas del porcentaje de municipalidades con serenazgo, relleno sanitario y oficina ambiental por quintil de ingresos propios',
   })));
+  dash.draw('ch-licencia', (el) => conDatos(el, 'servicios_clasif', (rows) => columnas(el, {
+    rows: conN(rows, 'por_licencia'), x: 'clasificacion', xfmt: xc, series: [{ key: 'por_licencia', label: 'S/ por licencia' }], fmt: seguro(f0),
+    aria: 'Columnas del derecho de licencia de construcción mediano por licencia otorgada por clasificación A a G',
+  })));
 
+  // Anexo
+  dash.draw('ch-cobertura-fuentes', (el) => conDatos(el, 'cobertura_fuentes', (rows) => barrasH(el, {
+    rows, label: 'dato', key: 'pct', fmt: pct, max: 100, alto: 26, aria: 'Barras del porcentaje de municipalidades del SIAF con cada dato de las otras fuentes',
+  })));
+  dash.draw('ch-control', (el) => conDatos(el, 'control_fuentes', (rows) => lineas(el, {
+    rows, x: 'anio', series: [{ key: 'siaf_mill', label: 'Recaudado (SIAF)' }, { key: 'renamu_mill', label: 'Ingreso declarado (RENAMU)' }], fmt: seguro(f0),
+    aria: 'Líneas del recaudado del SIAF y del ingreso declarado al RENAMU por año',
+  })));
   dash.draw('ch-recorrido', (el) => conDatos(el, 'recorrido', (rows) => barrasH(el, {
     rows, label: 'etapa', key: 'filas', fmt: f0, alto: 34, aria: 'Barras con las filas del SIAF en Bronze, fuera de alcance y en Silver',
   })));
 
-  // ---------- Ficha por municipalidad ----------
+  // ---------- 6 · Ficha por municipalidad ----------
   const fichaCifra = (nombre, campo, tipo) => dash.draw(nombre, (el) => {
     const d = dash.data('ficha'); const r = d.status === 'ok' && d.data ? d.data[0] : null;
     el.textContent = !r || r[campo] === null || r[campo] === undefined ? '—' : (tipo === 'txt' ? String(r[campo]) : FMT[tipo](r[campo]));
   });
   [['f-nombre', 'nombre', 'txt'], ['f-tipo', 'tipo', 'txt'], ['f-clasif', 'grupo', 'txt'], ['f-ngrupo', 'n_grupo', 'entero'],
-   ['kf-rec', 'recaudado_miles', 'entero'], ['kf-rec-g', 'g_recaudado_miles', 'entero'], ['kf-eje', 'ejecucion_pct', 'dec'], ['kf-eje-g', 'g_ejecucion_pct', 'dec'],
-   ['kf-aut', 'autonomia_pct', 'dec'], ['kf-aut-g', 'g_autonomia_pct', 'dec'], ['kf-per', 'personal', 'entero'], ['kf-per-g', 'g_personal', 'entero'],
-   ['kf-pxt', 'propios_por_trabajador', 'entero'], ['kf-pxt-g', 'g_propios_por_trabajador', 'entero']].forEach(([n, c, t]) => fichaCifra(n, c, t));
+   ['kf-rt', 'rec_trab', 'entero'], ['kf-rt-g', 'g_rec_trab', 'entero'], ['kf-pt', 'prop_trab', 'entero'], ['kf-pt-g', 'g_prop_trab', 'entero'],
+   ['kf-gc', 'prop_gcorr', 'dec'], ['kf-gc-g', 'g_prop_gcorr', 'dec'], ['kf-co', 'cobranza', 'dec'], ['kf-co-g', 'g_cobranza', 'dec'],
+   ['kf-de', 'deuda_meses', 'dec'], ['kf-de-g', 'g_deuda_meses', 'dec']].forEach(([n, c, t]) => fichaCifra(n, c, t));
 
   dash.draw('sel-depto', (sel) => {
     const d = dash.data('municipios_2024'); if (d.status !== 'ok') { sel.replaceChildren(); return; }
@@ -1099,29 +1151,26 @@ dash.calc('recorrido', {
     sel.value = (dash.params().ubigeo || '').toString();
     sel.onchange = () => dash.setParams({ ubigeo: sel.value });
   });
-  dash.draw('ch-f-serie', (el) => conDatos(el, 'ficha_serie', (rows) => lineas(el, {
-    rows, x: 'anio', series: [{ key: 'pim_miles', label: 'PIM' }, { key: 'recaudado_miles', label: 'Recaudado' }, { key: 'propios_miles', label: 'Ingresos propios' }], fmt: f0,
-    aria: 'Líneas del PIM, el recaudado y los ingresos propios de la municipalidad elegida, 2009 a 2025, en miles de soles',
-  })));
-  dash.draw('ch-f-fuentes', (el) => conDatos(el, 'ficha_fuentes', (rows) => apiladas(el, {
-    rows, x: 'quien', grupo: 'fuente', orden: ['Propios', 'FONCOMUN', 'Canon y regalías', 'Donaciones y transferencias', 'Crédito', 'Otros'], h: 230,
-    aria: 'Columnas apiladas al 100 % con las fuentes del recaudado de la municipalidad y del promedio de su grupo',
-  })));
   dash.draw('ch-f-posicion', (el) => conDatos(el, 'ficha_percentiles', (rows) => barrasH(el, {
     rows, label: 'indicador', key: 'percentil', fmt: (v) => 'P' + f0(v), max: 100, alto: 30,
-    aria: 'Barras con el percentil de la municipalidad dentro de su grupo en seis indicadores',
+    aria: 'Barras con el percentil de la municipalidad dentro de su grupo en las métricas combinadas',
   })));
-  dash.draw('tb-f-servicios', (tb) => {
-    const d = dash.data('ficha_servicios'); tb.replaceChildren();
-    if (d.status !== 'ok') return;
-    d.data.forEach((r) => tb.append(fila([[r.indicador], [r.valor], [r.grupo === null ? '—' : f1(r.grupo) + ' % lo tiene', 'n']], encodeURIComponent(r.indicador))));
-  });
+  dash.draw('ch-f-cobertura', (el) => conDatos(el, 'ficha_cobertura', (rows) => columnas(el, {
+    rows, x: 'indicador', series: [{ key: 'municipalidad', label: 'Esta municipalidad' }, { key: 'grupo', label: 'Mediana del grupo' }], fmt: pct,
+    aria: 'Columnas agrupadas de cobertura del gasto, gasto corriente cubierto con lo propio y tasa de cobranza, municipalidad frente a su grupo',
+  })));
 
   function fila(celdas, key) {
     const tr = document.createElement('tr'); if (key) tr.dataset.key = key;
     celdas.forEach(([txt, cls]) => { const td = document.createElement('td'); if (cls) td.className = cls; if (txt instanceof Node) td.append(txt); else td.textContent = txt; tr.append(td); });
     return tr;
   }
+  dash.draw('tb-f-unidades', (tb) => {
+    const d = dash.data('ficha_unidades'); tb.replaceChildren();
+    if (d.status !== 'ok' || !d.data) return;
+    const v = seguro(f0);
+    d.data.forEach((r) => tb.append(fila([[r.indicador], [v(r.valor), 'n'], [v(r.grupo), 'n']], encodeURIComponent(r.indicador))));
+  });
   dash.draw('tb-volumenes', (tb) => {
     const d = dash.data('calidad_volumenes'); tb.replaceChildren();
     if (d.status !== 'ok') return;
