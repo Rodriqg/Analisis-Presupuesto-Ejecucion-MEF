@@ -252,6 +252,26 @@ reglas_calidad:
     accion: detener
     fase_alta: 1
 
+  - id: SLV-F1-009
+    dimension: consistencia
+    capa: silver
+    fuente: F1
+    descripcion: "siaf_municipal: conceptos coherentes en el total del año de cada municipalidad (una parte no supera al todo y ningún concepto es negativo); los casos suelen ser extornos sin compensar"
+    regla: "ingresos_propios <= ingreso_anio AND canon <= ingreso_anio AND predial <= ingresos_propios AND arbitrios <= ingresos_propios AND concepto >= 0"
+    severidad: media
+    accion: registrar
+    fase_alta: 2
+
+  - id: SLV-F1-010
+    dimension: exactitud
+    capa: silver
+    fuente: F1
+    descripcion: "siaf_municipal: cuadre con siaf_ingreso. Por año y mes, ingreso del año + endeudamiento + saldos de balance = todo el recaudado; y cada concepto suma lo mismo en las dos tablas"
+    regla: "sum(ingreso_anio) + sum(genérica 8) + sum(genérica 9) = sum(siaf_ingreso.monto_recaudado)"
+    severidad: critica
+    accion: detener
+    fase_alta: 2
+
   - id: SLV-F2-001
     dimension: validez
     capa: silver
@@ -332,6 +352,56 @@ reglas_calidad:
     accion: registrar
     fase_alta: 1
 
+  - id: SLV-F2-005
+    dimension: unicidad
+    capa: silver
+    fuente: F2
+    descripcion: "Una respuesta por municipalidad, aplicación y pregunta; si hay varias se toma la de mayor RESPUESTA_ID (la última registrada)"
+    regla: "count(*) = 1 por SEC_EJEC + ANO_APLICACION + PREGUNTA_ID"
+    severidad: media
+    accion: registrar
+    fase_alta: 2
+
+  - id: SLV-F2-006
+    dimension: completitud
+    capa: silver
+    fuente: F2
+    descripcion: "Recaudación del ESAT con los 12 meses del año (si faltan meses, el año queda incompleto)"
+    regla: "meses_informados = 12"
+    severidad: media
+    accion: registrar
+    fase_alta: 2
+
+  - id: SLV-F2-007
+    dimension: exactitud
+    capa: silver
+    fuente: F2
+    descripcion: "Valores atípicos: saldo o emisión final del ESAT mayor a 10 veces la emisión inicial y a S/ 1 millón; respuesta numérica mayor a 100 veces la mediana de su variable y año"
+    regla: "(x > 10 * emision_monto AND x > 1e6) para x en saldo_total, emision_final_monto; valor_numero > 100 * mediana(variable, anio_dato)"
+    severidad: media
+    accion: registrar
+    fase_alta: 2
+
+  - id: SLV-F2-008
+    dimension: validez
+    capa: silver
+    fuente: F2
+    descripcion: "Valores válidos: montos y cantidades numéricos y no negativos; respuestas sí/no en S o N; opción dentro del catálogo"
+    regla: "_no_convertidos = 0 AND montos >= 0 AND valor_texto válido"
+    severidad: media
+    accion: registrar
+    fase_alta: 2
+
+  - id: SLV-F2-009
+    dimension: validez
+    capa: silver
+    fuente: F2
+    descripcion: "Llave completa y numérica (SEC_EJEC, año, periodo y, según la tabla, formulario, año y mes estadístico o pregunta)"
+    regla: "columnas de la llave NOT NULL tras el tipado"
+    severidad: critica
+    accion: cuarentena
+    fase_alta: 2
+
   - id: SLV-F3-003
     dimension: validez
     capa: silver
@@ -376,8 +446,8 @@ reglas_calidad:
     dimension: validez
     capa: silver
     fuente: F3
-    descripcion: "RENAMU finanzas: los montos son numéricos (coma o punto decimal) y no negativos"
-    regla: "monto IS NULL OR (cast(monto) IS NOT NULL AND monto >= 0)"
+    descripcion: "RENAMU: montos y conteos numéricos (coma o punto decimal) y no negativos"
+    regla: "valor IS NULL OR (cast(valor) IS NOT NULL AND valor >= 0)"
     severidad: media
     accion: registrar
     fase_alta: 2
@@ -391,3 +461,66 @@ reglas_calidad:
     severidad: media
     accion: registrar
     fase_alta: 2
+
+  - id: SLV-F3-008
+    dimension: completitud
+    capa: silver
+    fuente: F3
+    descripcion: "RENAMU: dato faltante. Variable nula sin explicación: vacío con el filtro en sí, o monto no informado. No cuentan las preguntas que aún no existían en la edición (desde)"
+    regla: "variable IS NULL AND edicion >= desde"
+    severidad: media
+    accion: registrar
+    fase_alta: 3
+
+  # ---------------------------------------------------------------------------
+  # Reglas de GOLD (06a_gold_modelo)
+  # ---------------------------------------------------------------------------
+  - id: GLD-TODAS-001
+    dimension: unicidad
+    capa: gold
+    fuente: todas
+    descripcion: "Llave única en cada tabla del modelo: ubigeo en dim_municipalidad, anio en dim_anio, mes en dim_mes, id_perfil en dim_perfil, ubigeo + anio en cada hecho (+ mes en fact_siaf)"
+    regla: "count(*) = count(distinct llave)"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-TODAS-002
+    dimension: integridad
+    capa: gold
+    fuente: todas
+    descripcion: "Integridad referencial: cada ubigeo, anio, mes e id_perfil de los hechos existe en su dimensión"
+    regla: "fact.fk IN dim.pk"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-TODAS-003
+    dimension: consistencia
+    capa: gold
+    fuente: todas
+    descripcion: "Perfil único: cada municipalidad × año tiene un solo id_perfil, y los 5 hechos usan el mismo"
+    regla: "fact.id_perfil = fact_municipalidad_anio.id_perfil"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-TODAS-004
+    dimension: exactitud
+    capa: gold
+    fuente: todas
+    descripcion: "Cuadre con Silver: cada hecho tiene las mismas filas que su tabla Silver (en el período) y cada medida suma lo mismo; el cuestionario tiene tantos valores no nulos como respuestas en Silver"
+    regla: "filas(gold) = filas(silver) AND sum(gold.medida) = sum(silver.medida)"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-TODAS-005
+    dimension: completitud
+    capa: gold
+    fuente: todas
+    descripcion: "Cobertura: toda municipalidad × año que aparece en alguna fuente está en fact_municipalidad_anio, con sus marcas en_<fuente>"
+    regla: "union(fuentes.ubigeo, anio) = fact_municipalidad_anio.(ubigeo, anio)"
+    severidad: critica
+    accion: detener
+    fase_alta: 3

@@ -9,6 +9,7 @@ __pycache__/
 data/bronze/*/
 data/silver/*/
 data/gold/*/
+data/gold/*.parquet
 data/quarantine/*
 data/auditoria/*
 !data/**/.gitkeep

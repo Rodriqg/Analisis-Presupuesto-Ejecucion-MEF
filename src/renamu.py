@@ -98,7 +98,11 @@ def cargar_mapeo(ruta_yaml: Path) -> dict:
 
 # --- Estructura del diccionario (módulos y secciones), leída del texto: funciona en todas las ediciones 2009–2026 ---
 
-RE_CODIGO_LINEA = re.compile(r"(?<![A-Za-z0-9_])((?:VFI_)?[A-Z]{1,4}\d{1,3}[A-Z0-9_]*)\s+(.*)")
+# Un código por coincidencia, en cualquier parte de la línea: el texto del PDF trae códigos solos ("P16_2"),
+# pegados a la descripción ("Tipo de VíaP04_1", "informanteVFI") o varios en una línea. Delante solo se admite
+# una minúscula o un espacio, para no tomar trozos de otra palabra en mayúsculas ("CUADRO_C12").
+RE_CODIGO = re.compile(r"VFI_[A-Z]{1,4}\d{1,3}[A-Z0-9_]*|(?<![A-Z0-9_])(?:[A-Z]{1,3}\d{1,3}[A-Z]?(?:_[A-Z0-9]+)*|VFI(?![A-Za-z0-9_]))")
+GLOBALES = {"AÑO", "IDMUNICI", "CCDD", "CCPP", "CCDI", "UBIGEO", "DEPARTAMENTO", "PROVINCIA", "DISTRITO", "TIPOMUNI"}
 _NO_TITULO = re.compile(r"^(TABLA|CUADRO|Nº|N°|DESCRIPCI|PREGUNTA|CAMPO|NOMBRE|REGISTRO NACIONAL|FORMULARIO|DICCIONARIO|DEL CAMPO|A CAMPO)")
 
 
@@ -155,13 +159,18 @@ def estructura_diccionario(pdfs) -> pd.DataFrame:
                         else:
                             seccion = s
                         continue
-                    m = RE_CODIGO_LINEA.search(s)
-                    if m:
-                        actual = {"campo": m.group(1).upper(), "nro_pregunta": nro_pregunta(m.group(1)), "modulo": modulo,
+                    ms = list(RE_CODIGO.finditer(s))
+                    w = s.split()
+                    if modulo == "VARIABLES GLOBALES" and w and w[0].upper() in GLOBALES:
+                        ms = [re.match(re.escape(w[0]), s)] + ms
+                    for k, m in enumerate(ms):
+                        fin = ms[k + 1].start() if k + 1 < len(ms) else len(s)
+                        actual = {"campo": m.group(0).upper(), "nro_pregunta": nro_pregunta(m.group(0)), "modulo": modulo,
                                   "seccion": seccion, "seccion_canonica": seccion_canonica(modulo, seccion),
-                                  "texto": m.group(2), "texto_extra": s[: m.start()].strip(), "pagina": i, "pdf": Path(pdf).name}
+                                  "texto": s[m.end():fin].strip(), "texto_extra": s[: m.start()].strip() if k == 0 else "",
+                                  "pagina": i, "pdf": Path(pdf).name}
                         filas.append(actual)
-                    elif actual is not None and s and not _NO_TITULO.match(s):
+                    if not ms and actual is not None and s and not _NO_TITULO.match(s):
                         actual["texto_extra"] = (actual["texto_extra"] + " " + s).strip()
     df = pd.DataFrame(filas)
     return df.drop_duplicates("campo").reset_index(drop=True) if not df.empty else df

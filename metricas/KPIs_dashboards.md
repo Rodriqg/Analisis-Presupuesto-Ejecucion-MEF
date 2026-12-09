@@ -10,27 +10,30 @@ Proyecto de inteligencia de negocios sobre las municipalidades del Perú (1 891 
 
 | Fuente | Entidad | Qué aporta |
 | --- | --- | --- |
-| **SIAF** — Presupuesto y ejecución de ingresos | MEF | Recaudado de cada municipalidad por año, rubro y genérica |
-| **RENAMU** — Registro Nacional de Municipalidades | INEI | Encuesta anual: personal, tipo de municipalidad (provincial o distrital) y gasto declarado (corriente y de capital) |
+| **SIAF** — Presupuesto y ejecución de ingresos | MEF | Recaudado de cada municipalidad por mes, rubro y genérica |
+| **RENAMU** — Registro Nacional de Municipalidades | INEI | Encuesta anual: tipo de municipalidad (provincial o distrital), personal (planilla, locación y rentas), servicios, canales digitales, licencias y gasto corriente declarado |
 | **SISMEPRE** — Seguimiento de la meta del impuesto predial | MEF | Clasificación A–G, municipalidades con meta del predial y cuestionario de gestión tributaria (prácticas de la oficina de rentas) |
 
 - **Cruce:** municipalidad (`ubigeo`) + año; el SISMEPRE se une por `sec_ejec` → `ubigeo`.
+- **Año en curso (2026):** llega hasta noviembre. Las tarjetas de contexto lo comparan con el **mismo período del año anterior** (enero–noviembre 2025), no con el año completo. El SIAF va por mes en el modelo para poder hacerlo.
 - **Período:** 2020–2025 (año del dato). La edición *N* del RENAMU describe el año *N − 1*. El cuestionario del SISMEPRE existe desde 2022, así que los KPIs que lo usan van de 2022 a 2025.
 
 ## Definiciones
 
 | Término | Definición |
 | --- | --- |
-| **Ingreso del año** | Recaudado del SIAF sin los saldos de balance (genérica 9), que son dinero de años anteriores no gastado |
+| **Ingreso del año** | Recaudado del SIAF sin los saldos de balance (genérica 9), que son dinero de años anteriores no gastado, ni el endeudamiento (genérica 8), que son préstamos que se devuelven (decisión 2026-12-08; antes solo se quitaban los saldos) |
 | **Ingresos propios** | Rubros 08 (impuestos municipales) + 09 (recursos directamente recaudados), sin saldos de balance |
 | **Canon** | Rubro 18 (canon, sobrecanon y regalías), sin saldos de balance |
 | **Canon disponible** | Todo el rubro 18 del año, incluido el saldo que llega del año anterior |
 | **Gasto corriente** | Gastos corrientes declarados al RENAMU: planilla, bienes y servicios, mantenimiento. Sin inversión ni servicio de la deuda |
 | **Clasificación A–G** | A provinciales de ciudad principal · B provinciales no principales · C Lima Metropolitana · D otras ciudades principales · E distritos ≥ 60 % urbanos · F distritos 30–60 % urbanos · G distritos < 30 % urbanos |
-| **Meta del predial** | Municipalidades con meta del impuesto predial en el SISMEPRE (656 en 2024) |
+| **Meta del predial** | Municipalidades en la lista oficial de la meta del impuesto predial del MEF (SISMEPRE, `entidad_estado`): 1 131 en 2024 |
 | **Mediana del grupo** | Valor de la municipalidad típica de una misma clasificación A–G |
 | **Predial** | Impuesto predial recaudado en el SIAF (predial y predial por regularización tributaria), sin saldos de balance |
 | **Equipo de rentas** | Personal que trabaja solo en la administración tributaria municipal (RENAMU, `P32_1_T`) |
+| **Personal en planilla** | Trabajadores con vínculo laboral al 31 de diciembre: D.L. 276 (nombrados y contratados), D.L. 728 y CAS (RENAMU, `P19D_T`) |
+| **Personal por locación** | Personas contratadas por locación u orden de servicios, sin vínculo laboral, al 31 de diciembre (RENAMU, `P19A_1_T`). Se paga como bienes y servicios, no como planilla |
 | **Prácticas tributarias** | 6 preguntas de sí o no del cuestionario del SISMEPRE: usa el catastro en la gestión del predial · usa un indicador de morosidad · tiene una estrategia de cobranza · segmenta la deuda · tiene un procedimiento de fiscalización aprobado · ofrece pago por internet |
 
 ---
@@ -49,7 +52,7 @@ Proyecto de inteligencia de negocios sobre las municipalidades del Perú (1 891 
 | Tarjeta | Autonomía fiscal | 1.1 (total) |
 | Tarjeta | Cobertura del gasto corriente | 1.2 (total) |
 | Gráfico 1 · Evolución financiera | Líneas 2020–2025: autonomía, cobertura y dependencia del canon | 1.1, 1.2, 1.3 |
-| Gráfico 2 · Comparación entre grupos | Barras con selector: clasificación (1.1), tamaño de planilla (1.2), meta del predial (1.3) | 1.1, 1.2, 1.3 |
+| Gráfico 2 · Comparación entre grupos | Barras con selector: clasificación (1.1), tamaño de personal (1.2, con un segundo selector: planilla / planilla + locación), meta del predial (1.3) | 1.1, 1.2, 1.3 |
 | Gráfico 3 · Desempeño territorial | Mapa coroplético + ranking por departamento | 1.4 |
 | Gráfico 4 · Canon no arrastrado | Columnas por año (agregado nacional) | 1.5 |
 
@@ -59,19 +62,19 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 
 | KPI | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Ingreso del año (millones S/) | 24 303 | 32 070 | 35 342 | 31 439 | 31 767 | 34 102 |
-| 1.1 Autonomía fiscal | 20,7 % | 20,9 % | 20,5 % | 24,7 % | 27,4 % | 28,3 % |
+| Ingreso del año (millones S/) | 17 143 | 24 376 | 31 641 | 29 704 | 29 984 | 31 598 |
+| 1.1 Autonomía fiscal | 29,3 % | 27,5 % | 22,9 % | 26,2 % | 29,0 % | 30,5 % |
 | 1.2 Cobertura del gasto corriente | 32,5 % | 42,1 % | 43,3 % | 44,3 % | 46,3 % | 48,0 % |
-| 1.3 Dependencia del canon | 25,1 % | 27,6 % | 40,3 % | 37,8 % | 35,7 % | 35,6 % |
+| 1.3 Dependencia del canon | 35,6 % | 36,3 % | 45,1 % | 40,0 % | 37,8 % | 38,5 % |
 | 1.5 Canon no arrastrado al año siguiente | 58,9 % | 57,7 % | 63,7 % | 63,1 % | 69,6 % | 73,0 % |
 
 ### Contexto · Ingreso del año
-- **Fórmula:** Σ recaudado sin saldos de balance; debajo, (ingreso *t* − ingreso *t − 1*) ÷ ingreso *t − 1*.
+- **Fórmula:** Σ recaudado sin saldos de balance ni endeudamiento; debajo, (ingreso *t* − ingreso *t − 1*) ÷ ingreso *t − 1*. Para el año en curso, la variación se calcula contra los mismos meses del año anterior.
 - **Origen:** SIAF.
-- **Granularidad / Frecuencia:** municipalidad × año / anual.
+- **Granularidad / Frecuencia:** municipalidad × año × mes / mensual (se muestra el total del año o el acumulado al último mes).
 - **Meta:** no tiene; da la escala del dashboard.
 - **Visual:** tarjeta.
-- **Lectura:** S/ 34 102 millones en 2025, +7,4 % frente a 2024.
+- **Lectura:** S/ 31 598 millones en 2025, +5,4 % frente a 2024. En 2026 (enero–noviembre), S/ 34 826 millones: +17,8 % frente a enero–noviembre 2025 (S/ 29 557 millones), sobre todo por el canon.
 
 ### 1.1 Autonomía fiscal por clasificación
 - **Fórmula:** Σ ingresos propios ÷ Σ ingreso del año, por clasificación A–G.
@@ -80,15 +83,16 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 - **Meta:** ≥ el año anterior.
 - **Visual:** tarjeta · gráfico 1 · gráfico 2 (vista "clasificación").
 - **Interpretación:** de cada sol que entra en el año, cuánto genera la propia municipalidad.
-- **Lectura:** 28,3 % en 2025 (27,4 % en 2024): cumple la meta. Por clasificación (2025): C 79 % · A 36 % · D 23 % · E 17 % · B 9 % · F 9 % · G 4,5 % · sin clasificación 3,6 %.
+- **Lectura:** 30,5 % en 2025 (29,0 % en 2024): cumple la meta. Sin el endeudamiento, 2020 ya no aparece como el año menos autónomo (29,3 %); el más bajo es 2022 (22,9 %), por el pico del canon. Por clasificación (2025, *por recalcular sin endeudamiento*): C 79 % · A 36 % · D 23 % · E 17 % · B 9 % · F 9 % · G 4,5 % · sin clasificación 3,6 %.
 - **Acción (hipótesis):** comparar cada municipalidad con su grupo y no con Lima; priorizar la asistencia técnica en recaudación en B, F y G.
 
 ### 1.2 Cobertura del gasto corriente por tamaño de planilla
-- **Fórmula:** ingresos propios ÷ gasto corriente. Total: Σ ÷ Σ. Por tramo de personal (menos de 50, 50–149, 150–499, 500 o más trabajadores): mediana.
-- **Origen:** SIAF + RENAMU (gasto corriente y personal total).
+- **Fórmula:** ingresos propios ÷ gasto corriente. Total: Σ ÷ Σ. Por tramo de personal (menos de 50, 50–149, 150–499, 500 o más trabajadores): mediana. El tramo se calcula con el **personal en planilla** o con **planilla + locación**, según el selector.
+- **Origen:** SIAF + RENAMU (gasto corriente `C97_1`, personal en planilla `P19D_T` y por locación `P19A_1_T`).
 - **Granularidad / Frecuencia:** municipalidad × año / anual.
 - **Meta:** 100 % (paga su operación con lo que genera); en el corto plazo, subir respecto al año anterior.
-- **Visual:** tarjeta · gráfico 1 · gráfico 2 (vista "planilla").
+- **Visual:** tarjeta · gráfico 1 · gráfico 2 (vista "planilla", con el selector planilla / planilla + locación).
+- **Nota (personal):** la locación es el 42 % del personal municipal (2024). Con ella, unas 300 municipalidades suben de tramo: las de menos de 50 trabajadores pasan de 1 334 a 1 033. Las medianas por tramo con locación se recalculan en Gold.
 - **Interpretación:** qué proporción del gasto corriente registrado equivale a los ingresos propios que genera la municipalidad. Es una comparación de montos: no indica qué ingresos financian cada gasto ni simula qué pasaría sin transferencias.
 - **Lectura:** 48,0 % en 2025, subiendo cada año desde 2020 (32,5 %). La municipalidad típica cubre solo el 9,9 % y apenas el 2 % llega al 100 % (2024). Por tramo (mediana, 2024): menos de 50 trabajadores 6,5 % (1 256 municipalidades) · 50–149 16 % · 150–499 26 % · 500 o más 49 %.
 - **Acción (hipótesis):** no financiar más planilla con transferencias en las municipalidades pequeñas.
@@ -100,7 +104,7 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 - **Meta:** ≤ el año anterior.
 - **Visual:** gráfico 1 · gráfico 2 (vista "meta predial").
 - **Interpretación:** qué parte del dinero depende del precio de los minerales y el petróleo.
-- **Lectura:** 35,6 % en 2025, con pico en 2022 (40,3 %). En 2024, las municipalidades sin meta del predial (1 235) dependen del canon el 56 % y las que tienen meta (656) el 28 %; su autonomía es de 6 % frente a 36 %. Es una asociación: la meta del predial se asigna sobre todo a las más urbanas.
+- **Lectura:** 38,5 % en 2025, con pico en 2022 (45,1 %). *Corte por meta por recalcular en Gold: los valores siguientes usaban como meta "tener emisión en el ESAT" (656 municipalidades); con la lista oficial son 1 131 en 2024.* En 2024, las municipalidades sin meta del predial (1 235) dependen del canon el 56 % y las que tienen meta (656) el 28 %; su autonomía es de 6 % frente a 36 %. Es una asociación: la meta del predial se asigna sobre todo a las más urbanas.
 - **Acción (hipótesis):** en las que dependen del canon y no tienen meta del predial, crear reservas para años de canon bajo y empezar a gestionar el predial.
 
 ### 1.4 Municipalidades sobre su grupo, por departamento
@@ -110,7 +114,7 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 - **Meta:** ≥ 50 % (igual que sus pares).
 - **Visual:** gráfico 3.
 - **Interpretación:** si las municipalidades de un departamento rinden más o menos que las de su mismo tipo; no castiga a los departamentos con muchas municipalidades rurales.
-- **Lectura (2024):** Madre de Dios 82 % · Callao 71 % · Arequipa 69 % · Lima 68 % arriba; Loreto 13 % · Pasco 31 % · Cusco 33 % · Moquegua 33 % abajo. Cusco y Moquegua reciben mucho canon, pero generan poco propio.
+- **Lectura (2024, por recalcular sin endeudamiento):** Madre de Dios 82 % · Callao 71 % · Arequipa 69 % · Lima 68 % arriba; Loreto 13 % · Pasco 31 % · Cusco 33 % · Moquegua 33 % abajo. Cusco y Moquegua reciben mucho canon, pero generan poco propio.
 - **Acción (hipótesis):** replicar las prácticas de rentas y cobranza de Madre de Dios y Arequipa en Loreto y Pasco; en Cusco y Moquegua, usar el canon para fortalecer la recaudación propia.
 
 ### 1.5 Canon no arrastrado al año siguiente
@@ -164,12 +168,12 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 | 2.4 Participación del predial | 34 % de los ingresos propios | D 45 % · G 20 % |
 
 ### Contexto · Predial recaudado
-- **Fórmula:** Σ predial recaudado; debajo, (predial *t* − predial *t − 1*) ÷ predial *t − 1*.
+- **Fórmula:** Σ predial recaudado; debajo, (predial *t* − predial *t − 1*) ÷ predial *t − 1*. Para el año en curso, contra los mismos meses del año anterior.
 - **Origen:** SIAF.
-- **Granularidad / Frecuencia:** municipalidad × año / anual.
+- **Granularidad / Frecuencia:** municipalidad × año × mes / mensual (total del año o acumulado al último mes).
 - **Meta:** no tiene; da la escala del dashboard.
 - **Visual:** tarjeta.
-- **Lectura:** S/ 3 148 millones en 2025, +7,4 % frente a 2024; creció 80 % desde 2020 (S/ 1 748 millones).
+- **Lectura:** S/ 3 148 millones en 2025, +7,4 % frente a 2024; creció 80 % desde 2020 (S/ 1 748 millones). Es estacional: en 2025, febrero concentró el 19,5 % del año (vencimiento de la primera cuota) y marzo el 10,8 %. En 2026 (enero–noviembre), S/ 2 772 millones: −3,3 % frente a enero–noviembre 2025. Es preliminar, porque 307 municipalidades todavía no registran noviembre.
 
 ### 2.1 Recaudación predial por trabajador
 - **Fórmula:** mediana de (predial recaudado ÷ equipo de rentas) de cada municipalidad, por clasificación A–G. Solo entran las municipalidades con equipo de rentas y predial mayores que cero.
@@ -198,7 +202,7 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 - **Meta:** que la autonomía suba con el nivel de prácticas dentro de cada clasificación.
 - **Visual:** gráfico 3 (con el filtro A–G se ve dentro de cada grupo).
 - **Interpretación:** si las municipalidades que gestionan mejor sus tributos dependen menos de transferencias. Es una asociación, no una causa: las de más recursos también pueden adoptar más prácticas.
-- **Lectura (2024):** con 0–1 prácticas, la autonomía típica es de 8 %; con 2–3, de 15 %; con 4–6, de 32 %. Dentro de cada grupo la relación se mantiene: A 14 % → 22 % → 33 %; C 40 % → 63 % → 81 %; E 10 % → 13 % → 25 %; G 3 % → 4 % → 6 %. En B no hay diferencia clara.
+- **Lectura (2024, por recalcular sin endeudamiento):** con 0–1 prácticas, la autonomía típica es de 8 %; con 2–3, de 15 %; con 4–6, de 32 %. Dentro de cada grupo la relación se mantiene: A 14 % → 22 % → 33 %; C 40 % → 63 % → 81 %; E 10 % → 13 % → 25 %; G 3 % → 4 % → 6 %. En B no hay diferencia clara.
 - **Acción (hipótesis):** promover las prácticas tributarias como parte de la meta del predial, priorizando las municipalidades de los grupos E y A, donde la diferencia es mayor.
 
 ### 2.4 Participación del impuesto predial en los ingresos propios
@@ -371,17 +375,17 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 - **Lectura:** S/ 1 216 millones de predial sin pagar al cierre de 2024, en 620 municipalidades: S/ 1 067 millones en cobranza ordinaria y S/ 150 millones en coactiva.
 
 ### 4.1 Cobranza respecto a la emisión del año
-- **Fórmula:** Σ cobranza del año (ordinaria + coactiva) ÷ Σ emisión del predial, por clasificación A–G.
+- **Fórmula:** Σ cobranza del año (ordinaria + coactiva) ÷ Σ emisión del predial, por clasificación A–G. Solo municipalidades con los 12 meses de cobranza informados (`anio_completo`).
 - **Origen:** SISMEPRE (ESAT: emisión y recaudación del año) + clasificación A–G. Como corte adicional en el tooltip: con y sin pago en línea (RENAMU).
 - **Granularidad / Frecuencia:** clasificación × año / anual.
 - **Meta:** ≥ el año anterior; a largo plazo, cerca de 100 %.
 - **Visual:** tarjeta (total) · gráfico 1.
 - **Interpretación:** relación entre lo cobrado del predial del año y lo emitido. No es la deuda que queda: la diferencia también puede deberse a vencimientos posteriores, anulaciones, descargos o a una emisión que no se actualizó durante el año.
-- **Lectura (2024):** se cobró el 66 % de lo emitido (656 municipalidades). Lima (C) cobra el 81 %; las provinciales de ciudad principal (A), el 62 %; las provinciales no principales (B), el 56 %; las otras ciudades principales (D), el 55 %; y los distritos (E, F, G), apenas entre 31 % y 36 %. Las que tienen pago en línea cobran el 81 % y las que no, el 51 %; pero el pago en línea está casi solo en Lima (76 % de C lo tiene, frente a 0–11 % en los demás grupos), así que esa diferencia refleja sobre todo la clasificación.
+- **Lectura (2024, por recalcular con el año completo: 706 municipalidades):** se cobró el 66 % de lo emitido (656 municipalidades). Lima (C) cobra el 81 %; las provinciales de ciudad principal (A), el 62 %; las provinciales no principales (B), el 56 %; las otras ciudades principales (D), el 55 %; y los distritos (E, F, G), apenas entre 31 % y 36 %. Las que tienen pago en línea cobran el 81 % y las que no, el 51 %; pero el pago en línea está casi solo en Lima (76 % de C lo tiene, frente a 0–11 % en los demás grupos), así que esa diferencia refleja sobre todo la clasificación.
 - **Acción (hipótesis):** en los distritos (E, F, G), reforzar la emisión y entrega de cuponeras al inicio del año y los recordatorios antes del vencimiento.
 
 ### 4.2 Recuperación de la deuda atrasada según área coactiva
-- **Fórmula:** Σ cobranza de deuda de años anteriores (ordinaria + coactiva) ÷ Σ deuda por cobrar al cierre del año anterior, con y sin área de ejecución coactiva.
+- **Fórmula:** Σ cobranza de deuda de años anteriores (ordinaria + coactiva) ÷ Σ deuda por cobrar al cierre del año anterior, con y sin área de ejecución coactiva. Solo municipalidades con los 12 meses de cobranza informados (`anio_completo`); la lectura de abajo está por recalcular.
 - **Origen:** SISMEPRE (ESAT: recaudación de años anteriores y saldos) + RENAMU (área de ejecución coactiva).
 - **Granularidad / Frecuencia:** grupo (con o sin área) × año / anual.
 - **Meta:** ≥ el año anterior.
@@ -407,7 +411,7 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 - **Meta:** ≥ el año anterior.
 - **Visual:** gráfico 4.
 - **Interpretación:** si la municipalidad exige formalmente la deuda. Sin valores tributarios, la deuda no se puede cobrar por la vía coactiva y solo se espera el pago voluntario.
-- **Lectura (2024):** solo el 34 % emitió valores tributarios. Con un equipo de 0–1 personas, el 6 %; de 2–4, el 15 %; de 5–14, el 51 %; de 15 o más, el 89 %. Las que emiten valores (261) notificaron el 65 % del monto emitido (S/ 2 421 millones).
+- **Lectura (2024):** solo el 34 % emitió valores tributarios. Con un equipo de 0–1 personas, el 6 %; de 2–4, el 15 %; de 5–14, el 51 %; de 15 o más, el 89 %.
 - **Acción (hipótesis):** en las oficinas pequeñas, empezar por emitir órdenes de pago a los mayores deudores, que requieren poco personal y abren la puerta a la cobranza coactiva.
 
 ### Fuentes por KPI
@@ -460,9 +464,9 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 | 5.4 Recaudación de arbitrio de limpieza por tonelada | S/ 27 (mediana) | G S/ 7 · C S/ 130 |
 
 ### Contexto · Arbitrios recaudados
-- **Fórmula:** Σ arbitrio de limpieza pública + Σ arbitrio de serenazgo recaudados, sin saldos de balance; debajo, la variación frente al año anterior.
+- **Fórmula:** Σ arbitrio de limpieza pública + Σ arbitrio de serenazgo recaudados, sin saldos de balance; debajo, la variación frente al año anterior (para el año en curso, contra los mismos meses).
 - **Origen:** SIAF (clasificador de ingresos: arbitrios).
-- **Granularidad / Frecuencia:** municipalidad × año / anual.
+- **Granularidad / Frecuencia:** municipalidad × año × mes / mensual (total del año o acumulado al último mes).
 - **Meta:** no tiene; da la escala del dashboard.
 - **Visual:** tarjeta.
 - **Lectura:** S/ 1 447 millones en 2024: S/ 909 millones de limpieza pública y S/ 538 millones de serenazgo.
@@ -484,7 +488,7 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 - **Meta:** que la diferencia entre Q1 y Q5 se reduzca.
 - **Visual:** gráfico 2.
 - **Interpretación:** si las municipalidades que generan más recursos propios prestan más servicios. Es una asociación: las más autónomas también suelen ser las más urbanas.
-- **Lectura (2024):** del quintil menos autónomo (Q1) al más autónomo (Q5): serenazgo de 52 % a 82 %; relleno sanitario de 15 % a 35 %; oficina ambiental de 66 % a 90 %. El relleno sanitario es el que más depende de los recursos: solo sube en el quintil más alto.
+- **Lectura (2024, quintiles por recalcular sin endeudamiento):** del quintil menos autónomo (Q1) al más autónomo (Q5): serenazgo de 52 % a 82 %; relleno sanitario de 15 % a 35 %; oficina ambiental de 66 % a 90 %. El relleno sanitario es el que más depende de los recursos: solo sube en el quintil más alto.
 - **Acción (hipótesis):** en las municipalidades de Q1 y Q2, priorizar la disposición de residuos mediante rellenos sanitarios compartidos entre varias municipalidades (mancomunidades).
 
 ### 5.3 Recaudación de arbitrio de serenazgo por sereno
@@ -528,7 +532,7 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 
 | Término | Qué significa |
 | --- | --- |
-| **Canal digital** | Medio por el que el vecino hace trámites o paga sin ir a la municipalidad. Se cuentan tres (RENAMU): mesa de partes virtual, pago por página web y pago por aplicativo móvil |
+| **Canal digital** | Medio por el que el vecino hace trámites o paga sin ir a la municipalidad (RENAMU). Se cuentan los **2 comparables** en 2020–2025: mesa de partes virtual y pago por página web. El pago por billetera digital o aplicativo móvil (Yape, Plin…) se muestra aparte: solo se pregunta desde 2023, y antes figura como "No se preguntó" |
 | **Mesa de partes virtual** | Ventanilla en línea para presentar documentos y solicitudes |
 | **Sistema de recaudación del MEF (SRTM)** | Sistema informático gratuito que el MEF ofrece a las municipalidades para registrar contribuyentes, emitir y cobrar tributos |
 | **Licencia de edificación** | Permiso municipal para construir |
@@ -539,11 +543,11 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 
 | Zona | Visual | KPI |
 | --- | --- | --- |
-| Tarjeta | Personal municipal | Contexto |
+| Tarjeta | Personal municipal, con selector: planilla / locación / total | Contexto |
 | Tarjeta | % con al menos un canal digital | 6.1 (total) |
 | Tarjeta | % que usa el sistema de recaudación del MEF | 6.3 (total) |
-| Gráfico 1 · Atención digital | Columnas agrupadas por quintil de autonomía: mesa de partes virtual, pago web, pago por aplicativo | 6.1 |
-| Gráfico 2 · Canales y autonomía | Columnas por número de canales digitales (0, 1, 2–3) | 6.2 |
+| Gráfico 1 · Atención digital | Columnas agrupadas por quintil de autonomía: mesa de partes virtual, pago web y pago por billetera digital ("No se preguntó" en 2020–2022) | 6.1 |
+| Gráfico 2 · Canales y autonomía | Columnas por número de canales digitales comparables (0, 1, 2) | 6.2 |
 | Gráfico 3 · Sistema del MEF | Barras por clasificación A–G | 6.3 |
 | Gráfico 4 · Control de obras | Barras por clasificación A–G | 6.4 |
 
@@ -551,38 +555,38 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 
 | KPI | Total | Corte principal |
 | --- | --- | --- |
-| Personal municipal | 193 743 trabajadores | — |
-| 6.1 Digitalización de la atención según autonomía | 52 % con al menos un canal digital | Mesa de partes virtual: Q1 29 % · Q5 63 % |
-| 6.2 Autonomía fiscal según canales digitales | — | Sin canales 4 % · con 1, 7 % · con 2–3, 36 % |
+| Personal municipal | 193 743 en planilla · 140 765 por locación | Total 334 508 |
+| 6.1 Digitalización de la atención según autonomía | 50 % con al menos un canal digital | Mesa de partes virtual: Q1 29 % · Q5 63 % |
+| 6.2 Autonomía fiscal según canales digitales | — | Por recalcular con 2 canales (0, 1, 2) |
 | 6.3 Uso del sistema de recaudación del MEF por clasificación | 16 % | Provinciales 35 % · distritales 14 % |
-| 6.4 Verificación técnica de obras por clasificación | 58 % de las obras con licencia | A 51 % · F 69 % |
+| 6.4 Verificación técnica de obras por clasificación | 44 % de las licencias otorgadas | Por recalcular por clasificación |
 
 ### Contexto · Personal municipal
-- **Fórmula:** Σ trabajadores de todas las municipalidades (todas las modalidades de contratación); debajo, la variación frente al año anterior.
+- **Fórmula:** Σ personal de todas las municipalidades al 31 de diciembre, según el selector: en planilla (`P19D_T`), por locación (`P19A_1_T`) o total (planilla + locación); debajo, la variación frente al año anterior.
 - **Origen:** RENAMU.
 - **Granularidad / Frecuencia:** municipalidad × año / anual.
 - **Meta:** no tiene; da la escala del dashboard.
-- **Visual:** tarjeta.
-- **Lectura:** 193 743 trabajadores municipales en 2024.
+- **Visual:** tarjeta con selector.
+- **Lectura:** en 2024, 193 743 trabajadores en planilla y 140 765 por locación (334 508 en total). La locación es el 42 % del personal: en la municipalidad típica hay un locador por cada trabajador en planilla.
 
 ### 6.1 Digitalización de la atención según autonomía
-- **Fórmula:** (a) tarjeta: n.º de municipalidades con al menos un canal digital ÷ n.º de municipalidades; (b) gráfico: % de municipalidades con cada canal (mesa de partes virtual, pago web, pago por aplicativo), por quintil de autonomía fiscal.
+- **Fórmula:** (a) tarjeta: n.º de municipalidades con al menos uno de los 2 canales comparables (mesa de partes virtual o pago web) ÷ n.º de municipalidades; (b) gráfico: % de municipalidades con cada canal (mesa de partes virtual, pago web y pago por billetera digital), por quintil de autonomía fiscal. La billetera solo se pregunta desde 2023; antes figura como "No se preguntó".
 - **Origen:** RENAMU (canales digitales) + SIAF (autonomía fiscal).
 - **Granularidad / Frecuencia:** quintil × año / anual.
 - **Meta:** ≥ el año anterior; que la diferencia entre Q1 y Q5 se reduzca.
 - **Visual:** tarjeta · gráfico 1.
 - **Interpretación:** cuánto ha avanzado la atención en línea y si se concentra en las municipalidades con más recursos propios.
-- **Lectura (2024):** el 52 % tiene al menos un canal digital. Del quintil menos autónomo (Q1) al más autónomo (Q5): mesa de partes virtual de 29 % a 63 %; pago por aplicativo de 3 % a 21 %; pago web de 2 % a 14 %. Por clasificación, al menos un canal: C 98 % · A 89 % · D 81 % · B 79 % · F 55 % · G 48 % · E 47 %.
+- **Lectura (2024, quintiles por recalcular sin endeudamiento):** el 50 % tiene al menos un canal digital comparable (52 % si se suma la billetera). Del quintil menos autónomo (Q1) al más autónomo (Q5): mesa de partes virtual de 29 % a 63 %; pago por billetera de 3 % a 21 %; pago web de 2 % a 14 %. El corte por clasificación (al menos un canal) se recalcula con los 2 canales comparables.
 - **Acción (hipótesis):** en las municipalidades de Q1 y Q2, empezar por la mesa de partes virtual, que es el canal más extendido y el de menor costo de implementación.
 
 ### 6.2 Autonomía fiscal según canales digitales
-- **Fórmula:** mediana de la autonomía fiscal (propios ÷ ingreso del año) de las municipalidades, según cuántos canales digitales tienen (0, 1, 2–3).
+- **Fórmula:** mediana de la autonomía fiscal (propios ÷ ingreso del año) de las municipalidades, según cuántos de los 2 canales comparables tienen (0, 1, 2). La billetera no se cuenta: solo existe desde 2023 y movería a municipalidades de grupo sin que cambien.
 - **Origen:** SIAF (autonomía fiscal) + RENAMU (canales digitales) + SISMEPRE (clasificación A–G, en el filtro).
 - **Granularidad / Frecuencia:** n.º de canales × año / anual.
 - **Meta:** no tiene; es un KPI de diagnóstico.
 - **Visual:** gráfico 2.
 - **Interpretación:** si las municipalidades que ofrecen más canales digitales generan una mayor parte de sus ingresos. Es una asociación, no un efecto: las que tienen más canales suelen ser urbanas y más grandes. Se lee con el filtro A–G.
-- **Lectura (2024):** autonomía típica sin canales 4 %; con 1 canal, 7 %; con 2–3 canales, 36 %. La relación se mantiene dentro del grupo D (19 % → 19 % → 32 %) y del grupo E (7 % → 10 % → 25 %), pero no en F ni G.
+- **Lectura (2024):** por recalcular con los 2 canales comparables y sin endeudamiento. En 2024 hay 954 municipalidades sin canales, 878 con 1 y solo 59 con los 2, así que el grupo "2 canales" es chico. Con 3 canales, la autonomía típica era de 4 % (0), 7 % (1) y 36 % (2–3).
 - **Acción (hipótesis):** en los grupos D y E, acompañar la digitalización del pago con campañas para que los contribuyentes la usen.
 
 ### 6.3 Uso del sistema de recaudación del MEF por clasificación
@@ -596,14 +600,15 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 - **Acción (hipótesis):** en los grupos F y G, que entraron a la meta del predial en 2024, promover el sistema del MEF como alternativa a llevar el registro de contribuyentes en hojas de cálculo o en papel.
 
 ### 6.4 Verificación técnica de obras por clasificación
-- **Fórmula:** Σ obras con verificación técnica ÷ Σ obras con licencia de edificación, por clasificación A–G. Solo entran las municipalidades con obras con licencia en el año.
-- **Origen:** RENAMU (obras con licencia y obras verificadas) + SISMEPRE (clasificación A–G).
+- **Fórmula:** Σ obras con verificación técnica ÷ Σ licencias de edificación otorgadas en el año, por clasificación A–G. Solo entran las municipalidades que otorgaron al menos una licencia. Las licencias son la suma de los 11 tipos de la pregunta 35 (`P35A_1` … `P35A_11`).
+- **Origen:** RENAMU (licencias otorgadas `P35A_*` y obras verificadas `P36_2`) + SISMEPRE (clasificación A–G).
+- **Por qué no `P36_1`:** el total de obras con licencia (`P36_1`) solo lo responden las municipalidades que sí verificaron. Las que dieron licencias y no verificaron ninguna quedaban fuera del denominador (281 municipalidades y 10 571 licencias en 2024), y el KPI salía 14–17 puntos más alto.
 - **Granularidad / Frecuencia:** clasificación × año / anual.
 - **Meta:** ≥ el año anterior.
 - **Visual:** gráfico 4.
 - **Interpretación:** qué parte de las obras autorizadas inspecciona la municipalidad para comprobar que se construyen según la licencia. Mide el uso de una herramienta de control urbano; no indica la calidad de las inspecciones.
-- **Lectura (2024):** se verificó el 58 % de las 40 103 obras con licencia (865 municipalidades), y el 76 % de esas municipalidades verificó al menos una obra. Por clasificación la diferencia es pequeña: A 51 % · D 57 % · B 59 % · E 60 % · C 61 % · G 63 % · F 69 %. Es decir, el control de obras no depende tanto del tipo de municipalidad como la digitalización.
-- **Acción (hipótesis):** en las municipalidades que otorgan licencias y no verifican ninguna obra (24 %), programar al menos la verificación de las obras de mayor tamaño.
+- **Lectura (2024):** de las 52 876 licencias que otorgaron 1 072 municipalidades, se verificaron 23 277 obras: el **44 %**. Solo el 55 % de las municipalidades que dan licencias verificó al menos una obra. El corte por clasificación se recalcula con el nuevo denominador (con el anterior iba de A 51 % a F 69 %).
+- **Acción (hipótesis):** en las municipalidades que otorgan licencias y no verifican ninguna obra (45 %), programar al menos la verificación de las obras de mayor tamaño.
 
 ### Fuentes por KPI
 
@@ -662,7 +667,7 @@ Dashboard opcional. No analiza a las municipalidades: revisa si los datos que al
 - **Meta:** (a) 100 %; (b) ≥ el año anterior; (c) no tiene: depende del alcance de la meta del predial.
 - **Visual:** tarjeta (c) · gráfico 1.
 - **Interpretación:** (a) y (b) indican si faltan datos dentro del universo que cada fuente debería cubrir; (c) indica sobre cuántas municipalidades se calculan los KPIs que combinan las tres fuentes. Que el SISMEPRE no cubra a todas las municipalidades no significa que falten datos: muchas están fuera de su universo.
-- **Lectura (preliminar, 2024):** (a) el RENAMU cubre al 99–100 % de las municipalidades todos los años. (b) El SISMEPRE cubre al 61 % de las municipalidades con clasificación A–G (883 de 1 449): casi todas las de A, B, C y D, y entre 39 % y 65 % de los distritos E, F y G. (c) El 47 % de las municipalidades está en las tres fuentes (48 % en 2025; el ESAT no tiene datos de 2020). Se confirma al integrar las fuentes en Silver.
+- **Lectura (preliminar, 2024):** (a) el RENAMU cubre al 99–100 % de las municipalidades todos los años. (b) El SISMEPRE cubre al 61 % de las municipalidades con clasificación A–G (883 de 1 449): casi todas las de A, B, C y D, y entre 39 % y 65 % de los distritos E, F y G. (c) El 47 % de las municipalidades está en las tres fuentes (48 % en 2025; el ESAT de 2020 sale de la aplicación 2021). Se confirma al integrar las fuentes en Silver.
 - **Acción:** revisar los ubigeos y las unidades ejecutoras que no se emparejan, y definir en Silver qué municipalidades debían reportar al SISMEPRE cada año.
 
 ### A.2 Concordancia del predial entre el ESAT y el SIAF
@@ -692,7 +697,7 @@ Dashboard opcional. No analiza a las municipalidades: revisa si los datos que al
 - **Meta:** ≤ el año anterior.
 - **Visual:** tarjeta (total) · gráfico 3.
 - **Interpretación:** cuántos registros deben confirmarse con la fuente antes de calcular los KPIs. Ninguna de las dos condiciones es imposible: se puede cobrar más de lo emitido si la emisión inicial no se actualizó o hubo pagos adelantados, y la fiscalización puede detectar deuda de varios años mayor al predial de un año. Por eso se revisan, no se eliminan automáticamente.
-- **Lectura (2024):** 129 registros a revisar: 113 municipalidades cobran más del 100 % de lo emitido (probablemente porque la emisión inicial no se actualizó durante el año) y 16 declaran una deuda generada mayor a todo su predial (la mayor, 87 veces).
+- **Lectura (2024):** 129 registros a revisar: 113 municipalidades cobran más del 100 % de lo emitido (probablemente porque la emisión inicial no se actualizó durante el año; se puede comprobar con la emisión final del ESAT, formulario 3D, que existe desde 2023) y 16 declaran una deuda generada mayor a todo su predial (la mayor, 87 veces).
 - **Acción:** confirmar estos casos con la fuente; excluir solo los que resulten errores de registro y documentar la decisión.
 
 ### A.5 Respuesta al cuestionario del SISMEPRE
@@ -723,10 +728,10 @@ Dashboard opcional. No analiza a las municipalidades: revisa si los datos que al
 - El equipo de rentas que declaran el SISMEPRE y el RENAMU coincide (correlación 0,94 en 507 municipalidades); se usa el del RENAMU porque cubre a todas las municipalidades.
 - El cuestionario del SISMEPRE pregunta por el año anterior: los datos de fiscalización del año *t* salen de la aplicación *t + 1*. El de 2025 depende de la aplicación 2026, aún parcial.
 - La deuda generada por fiscalización tiene valores atípicos (hasta 87 veces el predial de la municipalidad); se excluyen los mayores a 100 % hasta validarlos en Silver.
-- El ESAT no tiene datos de 2020. La recuperación de la deuda atrasada (4.2) necesita el saldo del año anterior, por lo que los grupos F y G, que entraron a la meta del predial en 2024, aparecen recién desde 2025.
+- El ESAT de 2020 no viene en su propia aplicación: lo informa la aplicación 2021 como total anual (644 municipalidades). La recuperación de la deuda atrasada (4.2) necesita el saldo del año anterior, por lo que los grupos F y G, que entraron a la meta del predial en 2024, aparecen recién desde 2025.
 - En 113 municipalidades la cobranza del año supera el 100 % de la emisión, probablemente porque la emisión inicial no se actualizó durante el año; por eso la cobranza se calcula como total (Σ ÷ Σ). La recaudación del ESAT coincide con el predial del SIAF (S/ 2 766 frente a S/ 2 817 millones en 2024).
 - Los servicios del RENAMU (serenos, residuos recogidos) son declarados por cada municipalidad; los residuos se informan en kilos por día y se llevan a toneladas al año. No se dispone del costo de los servicios, por lo que no se puede medir cuánto de ese costo cubren los arbitrios.
-- Las preguntas de digitalización y herramientas de gestión del Dashboard 6 (canales digitales, sistema del MEF, obras con verificación técnica) se revisaron en la edición 2025 del RENAMU; falta confirmar que existan con el mismo código en las ediciones 2021–2026.
-- La meta del predial se identifica con las municipalidades que tienen emisión del predial en el SISMEPRE.
+- Los códigos del RENAMU que usan los KPIs se verificaron en las ediciones 2021–2026 (`data/silver/05a_silver_renamu_mapeo.ipynb`): tienen el mismo código y significado en todas. La excepción es el pago por billetera digital, que existe desde la edición 2024 (año 2023). Las preguntas de situación (canales, pago, área coactiva, sistema del MEF, oficina ambiental) se toman al levantar la encuesta y se asignan al año anterior.
+- La meta del predial es la lista oficial del MEF (`entidad_estado` del SISMEPRE): 745 municipalidades en 2020–2022, 681 en 2023, 1 131 en 2024 y 1 169 en 2025. Los cortes por meta calculados antes de Silver (656 en 2024) están por recalcular.
 - El canon no arrastrado (1.5) supone que el saldo de canon registrado en *t + 1* corresponde al canon disponible en *t*; depende de que la municipalidad incorpore su saldo al presupuesto. El valor de 2025 usa el saldo registrado en 2026, año aún parcial.
 - No hay población: las comparaciones se hacen entre municipalidades del mismo grupo, no por habitante.

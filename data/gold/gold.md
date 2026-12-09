@@ -1,305 +1,434 @@
-# Capa Gold: modelo estrella (propuesta para revisar)
+# Capa Gold
 
-| Tabla Silver | Filas | Grano | Estado |
-| --- | --- | --- | --- |
-| `siaf_ingreso` | 12 746 403 | año × mes × ejecutora × financiamiento × clasificador | Check |
-| `renamu_finanzas` | 29 841 | edición × municipalidad (año del dato 2009–2025, sin 2014) | Check |
-| SISMEPRE (`entidad_estado`, `esat_estadistica_atm`) | — | — | Pendiente |
+Gold junta las tablas de Silver en un **modelo estrella** para los dashboards. Las tres fuentes ya llegan de Silver con variables con nombre, porque cada una tiene su mapeo en Silver (`03a`, `04a`, `05a`). Por eso Gold solo **integra**: alinea el año, asigna el perfil de cada municipalidad en cada año y separa la auditoría.
+
+| Notebook | Qué hace | Estado |
+| --- | --- | --- |
+| `06a_gold_modelo` | Comprueba la llave entre fuentes; arma las 4 dimensiones y los 5 hechos del modelo analítico; cuadra con Silver | ✅ |
+| `06b_gold_auditoria` | Arma el modelo de auditoría: ejecuciones, reglas, volúmenes, verificaciones, cambios y alertas | Pendiente |
+| `07_gold_kpis` | Recalcula las lecturas de los KPIs y las compara con `metricas/KPIs_dashboards.md` | Pendiente |
+
+> El mapeo del SIAF, que al principio iba en Gold, se movió a Silver (`03a_silver_siaf_mapeo`) para que las tres fuentes sigan el mismo patrón.
 
 ---
 
-## 1. Vista general
+# Modelo (aprobado 2026-12-08)
 
-**Mermaid**:
+Son **dos modelos separados**, sin relación entre ellos:
+
+| Modelo | Para qué | Tablas |
+| --- | --- | --- |
+| **Analítico** | Los 6 dashboards y los KPIs A.1–A.5, que son sobre municipalidades | 4 dimensiones + 5 hechos |
+| **Auditoría del pipeline** | Cómo corrió cada capa: filas, reglas, cambios y alertas | 3 dimensiones + 4 hechos, con prefijo `aud_` |
+
+## 1. Modelo analítico
+
+**Estrella:** cada hecho se conecta directo a `dim_municipalidad`, `dim_anio` y `dim_perfil` (`ubigeo`, `anio`, `id_perfil`). **El SIAF va por mes** y se conecta además a `dim_mes`; las otras fuentes son anuales. No hay cadenas entre dimensiones ni relaciones de muchos a muchos.
 
 ```mermaid
 erDiagram
-    dim_anio ||--o{ fact_ingreso_mensual : "anio"
-    dim_mes ||--o{ fact_ingreso_mensual : "mes"
-    dim_municipalidad ||--o{ fact_ingreso_mensual : "ubigeo"
-    dim_financiamiento ||--o{ fact_ingreso_mensual : "id_financiamiento"
-    dim_clasificador_ingreso ||--o{ fact_ingreso_mensual : "id_clasificador"
-    dim_anio ||--o{ fact_renamu_finanzas : "anio"
-    dim_municipalidad ||--o{ fact_renamu_finanzas : "ubigeo"
-    dim_auditoria ||--o{ fact_ingreso_mensual : "id_auditoria"
-    dim_auditoria ||--o{ fact_renamu_finanzas : "id_auditoria"
+    dim_municipalidad ||--o{ fact_municipalidad_anio : "ubigeo"
+    dim_municipalidad ||--o{ fact_siaf : "ubigeo"
+    dim_municipalidad ||--o{ fact_renamu : "ubigeo"
+    dim_municipalidad ||--o{ fact_esat : "ubigeo"
+    dim_municipalidad ||--o{ fact_cuestionario : "ubigeo"
+    dim_anio ||--o{ fact_municipalidad_anio : "anio"
+    dim_anio ||--o{ fact_siaf : "anio"
+    dim_anio ||--o{ fact_renamu : "anio"
+    dim_anio ||--o{ fact_esat : "anio"
+    dim_anio ||--o{ fact_cuestionario : "anio"
+    dim_perfil ||--o{ fact_municipalidad_anio : "id_perfil"
+    dim_perfil ||--o{ fact_siaf : "id_perfil"
+    dim_perfil ||--o{ fact_renamu : "id_perfil"
+    dim_perfil ||--o{ fact_esat : "id_perfil"
+    dim_perfil ||--o{ fact_cuestionario : "id_perfil"
+    dim_mes ||--o{ fact_siaf : "mes"
 
-    fact_ingreso_mensual {
-        int anio FK
-        int mes FK
-        string ubigeo FK
-        int id_financiamiento FK
-        int id_clasificador FK
-        int id_auditoria FK
-        decimal monto_pia
-        decimal monto_pim
-        decimal monto_recaudado
-        string _alertas
-    }
-    fact_renamu_finanzas {
-        int anio FK "anio del dato"
-        string ubigeo FK
-        int id_auditoria FK
-        int edicion
-        double ing_total
-        double ing_corrientes
-        double ing_capital
-        double ing_transferencias
-        double ing_financiamiento
-        double gas_total
-        double gas_corrientes
-        double gas_capital
-        double gas_servicio_deuda
-    }
     dim_municipalidad {
-        string ubigeo PK
+        string ubigeo PK "6 digitos"
         string sec_ejec "1 a 1 con ubigeo"
-        string municipalidad_nombre "ultimo nombre"
+        string municipalidad "ultimo nombre del SIAF"
         string tipo_municipalidad "PROVINCIAL o DISTRITAL"
-        string cod_departamento "2 digitos"
+        string cod_departamento
         string departamento
-        string cod_provincia "4 digitos"
+        string cod_provincia
         string provincia
         string distrito
-        boolean es_capital_provincia
-        int anio_primer_registro
-        string clasificacion_pi "pendiente SISMEPRE"
+        string clasificacion "A-G o Sin clasificacion"
+        string clasificacion_nombre
+        int clasificacion_orden
     }
     dim_anio {
-        int anio PK
-        boolean anio_parcial
+        int anio PK "2020-2026"
+        string anio_etiqueta "2026 (ene-nov)"
+        bool anio_parcial
         int ultimo_mes_siaf
+        bool con_renamu
+        bool con_cuestionario
     }
     dim_mes {
-        int mes PK
+        int mes PK "1-12"
         string mes_nombre
+        string mes_abrev
         int trimestre
         int semestre
     }
-    dim_financiamiento {
-        int id_financiamiento PK
-        string fuente_financiamiento
-        string fuente_financiamiento_nombre
-        string rubro
-        string rubro_nombre
-        string tipo_recurso
-        string tipo_recurso_nombre
+    dim_perfil {
+        int id_perfil PK
+        string meta_predial "Si, No"
+        string tramo_equipo_rentas "0-1, 2-4, 5-14, 15+, Sin dato"
+        string tramo_planilla "menos de 50 ... 500+, Sin dato"
+        string tramo_planilla_locacion "idem"
+        string quintil_autonomia "Q1-Q5, Sin dato"
+        string nivel_practicas "0-1, 2-3, 4-6, Sin dato"
+        string canales_digitales "0, 1, 2, Sin dato"
     }
-    dim_clasificador_ingreso {
-        int id_clasificador PK
-        string generica
-        string generica_nombre
-        string subgenerica
-        string subgenerica_nombre
-        string subgenerica_det
-        string subgenerica_det_nombre
-        string especifica
-        string especifica_nombre
-        string especifica_det
-        string especifica_det_nombre
+    fact_municipalidad_anio {
+        string ubigeo FK
+        int anio FK
+        int id_perfil FK
+        bool en_siaf
+        bool en_renamu
+        bool en_esat
+        bool en_cuestionario
+        bool en_tres_fuentes "SIAF, RENAMU y ESAT"
+        bool con_alerta "alguna fuente con alerta"
     }
-    dim_auditoria {
-        int id_auditoria PK
-        string fuente
-        string archivo_origen
-        string sha256_origen
-        string fecha_descarga
-        string run_id_silver
-        string run_id_gold
-        timestamp fecha_proceso
+    fact_siaf {
+        string ubigeo FK
+        int anio FK
+        int mes FK
+        int id_perfil FK
+        double ingreso_anio
+        double ingresos_propios
+        double canon
+        double canon_disponible
+        double saldo_canon
+        double predial
+        double arbitrio_limpieza
+        double arbitrio_serenazgo
+        bool con_alerta
+    }
+    fact_renamu {
+        string ubigeo FK
+        int anio FK
+        int id_perfil FK
+        int personal_planilla
+        int personal_locacion
+        int personal_rentas
+        bool area_coactiva
+        bool usa_srtm
+        bool mesa_partes_virtual
+        bool pago_web
+        bool pago_billetera
+        int licencias_edificacion
+        int obras_verificadas
+        int residuos_kg_dia
+        double toneladas_residuos_anio
+        bool relleno_sanitario
+        bool serenazgo
+        int serenos
+        bool oficina_ambiental
+        double ing_corrientes
+        double gas_corrientes
+        bool con_alerta
+    }
+    fact_esat {
+        string ubigeo FK
+        int anio FK
+        int id_perfil FK
+        double emision_monto
+        int emision_predios
+        double recaudacion_actual_ordinaria
+        double recaudacion_actual_coactiva
+        double recaudacion_anterior_ordinaria
+        double recaudacion_anterior_coactiva
+        double saldo_ordinario
+        double saldo_coactivo
+        double saldo_anterior
+        double emision_final_monto
+        int meses_informados
+        bool anio_completo
+        bool con_alerta
+    }
+    fact_cuestionario {
+        string ubigeo FK
+        int anio FK
+        int id_perfil FK
+        int personal_atm
+        bool tiene_area_catastro
+        bool plan_catastral
+        bool usa_catastro
+        bool indicador_morosidad
+        bool proc_fiscalizacion
+        bool segmenta_deuda
+        bool estrategia_cobranza
+        bool pago_internet
+        int predios_fiscalizados
+        double deuda_fiscalizacion
+        int valores_emitidos_cantidad
+        int practicas_tributarias "0-6"
+        bool con_alerta
     }
 ```
 
-**Dos hechos y seis dimensiones.** Los dos hechos comparten `dim_anio`, `dim_municipalidad` y `dim_auditoria`, y eso es lo que permite cruzar el SIAF con el RENAMU en un mismo dashboard.
+### 1.1 Tablas
+
+| Tabla | Una fila por | Filas (aprox.) | Sale de |
+| --- | --- | --- | --- |
+| `dim_municipalidad` | municipalidad | 1 892 | `siaf_municipal`, `siaf_ingreso` (ubicación), `sismepre_entidad` (clasificación) |
+| `dim_anio` | año | 7 (2020–2026) | `siaf_municipal` + `config.yaml` |
+| `dim_mes` | mes | 12 | fija (solo para `fact_siaf`) |
+| `dim_perfil` | combinación de cortes que aparece | unos miles | calculada en `06a` |
+| `fact_municipalidad_anio` | municipalidad × año en que aparece en al menos una fuente | 13 221 | las cuatro fuentes |
+| `fact_siaf` | municipalidad × año × mes | 156 238 (13 220 municipalidades × año) | `siaf_municipal` (mensual) |
+| `fact_renamu` | municipalidad × año (2020–2025) | 11 313 | `renamu_municipal` |
+| `fact_esat` | municipalidad × año (2020–2026) | 5 366 | `sismepre_esat` |
+| `fact_cuestionario` | municipalidad × año (2022–2026) | 3 792 | `sismepre_cuestionario`, pasado de largo a ancho |
+
+### 1.2 Reglas del modelo
+
+**Cero, desconocido y no reportado:**
+
+| Caso | Cómo se ve |
+| --- | --- |
+| **No reportado**: la fuente no tiene a esa municipalidad ese año | no hay fila en el hecho, y `en_<fuente>` = falso en `fact_municipalidad_anio` |
+| **Desconocido o no se preguntó**: billetera antes de 2023, una respuesta faltante | fila con nulo en esa columna |
+| **Cero real**: no tiene personal de rentas, no cobra el arbitrio | 0 (Silver ya convierte "vacío con el filtro en no" a 0) |
+
+**Nunca se arrastran datos de un año a otro.** Si falta una fuente, el corte que depende de ella es **"Sin dato"**. Por ejemplo, en 2026 no hay RENAMU, así que el tramo del equipo de rentas es "Sin dato".
+
+**Asignación del perfil:**
+- `fact_municipalidad_anio` es el **único lugar donde se asigna** `id_perfil` a cada municipalidad × año. Los otros 4 hechos lo copian de ahí con la llave `ubigeo` + `anio`.
+- El `06a` comprueba que cada municipalidad × año tenga un solo perfil y que los 5 hechos coincidan.
+
+**Cortes de `dim_perfil`** (cada uno con su columna de orden para Power BI):
+
+| Corte | Valores | Se calcula con | KPIs |
+| --- | --- | --- | --- |
+| `meta_predial` | Sí · No | está en `sismepre_entidad` ese año | 1.3 · A.1 |
+| `tramo_equipo_rentas` | 0–1 · 2–4 · 5–14 · 15+ · Sin dato | `personal_rentas` (RENAMU) | 2.2 · 3.1 · 4.4 |
+| `tramo_planilla` | menos de 50 · 50–149 · 150–499 · 500+ · Sin dato | `personal_planilla` (RENAMU) | 1.2 |
+| `tramo_planilla_locacion` | igual | `personal_planilla + personal_locacion` | 1.2 (selector) |
+| `quintil_autonomia` | Q1 (menos autónomo) … Q5 · Sin dato | ingresos propios ÷ ingreso del año (SIAF). Quintiles dentro de cada año, solo con ingreso del año > 0 | 5.2 · 6.1 |
+| `nivel_practicas` | 0–1 · 2–3 · 4–6 · Sin dato | n.º de "sí" en las 6 prácticas. Si falta alguna respuesta, "Sin dato"; por eso 2026, que no tiene `pago_internet`, queda "Sin dato" | 2.3 |
+| `canales_digitales` | 0 · 1 · 2 · Sin dato | mesa de partes virtual + pago web (RENAMU) | 6.2 |
+
+**Otras decisiones:**
+- **El SIAF va por mes** (decisión 2026-12-09):
+  - permite comparar el año en curso con el mismo período del año anterior (2026 llega hasta noviembre);
+  - muestra la estacionalidad: el predial se paga sobre todo en febrero, y en Lima 2025 fueron S/ 28 millones ese mes, frente a S/ 3–10 millones los demás;
+  - los KPIs anuales suman los meses; el perfil y las alertas se calculan con el total del año.
+- **Clasificación A–G:** son columnas de `dim_municipalidad`, no una dimensión propia. Es una sola por municipalidad (`SLV-F2-002`: 0 cambios en 1 449). Una tabla aparte sería un copo de nieve.
+- **Los cocientes no se guardan** (autonomía, cobranza ÷ emisión, predial por trabajador…). Se calculan en Power BI:
+  - los totales, como Σ ÷ Σ;
+  - las medianas por municipalidad, recorriendo las filas. Por ejemplo, `MEDIANX(fact_municipalidad_anio, DIVIDE([Predial], [Personal rentas]))`.
+- **Alertas:** en los hechos solo va `con_alerta` (sí/no), para que un KPI pueda excluir los casos marcados. El detalle (qué regla, por qué) está en `aud_fact_alerta`.
+- **Cobertura (A.1, A.5):** se cuentan las filas de `fact_municipalidad_anio` con sus `en_*`. El universo del SISMEPRE (clasificación A–G) sale de `dim_municipalidad`.
+- **Derivadas que se guardan:**
+  - en el hecho de su fuente: `saldo_anterior` (ESAT, saldo del año anterior para el 4.2), `toneladas_residuos_anio` (RENAMU, kg/día × 365 ÷ 1 000) y `practicas_tributarias` (cuestionario);
+  - en `dim_perfil`: los grupos.
+
+### 1.3 Campos de los hechos y sus KPIs
+
+| Hecho | Campo | Unidad | KPIs |
+| --- | --- | --- | --- |
+| `fact_siaf` | `ingreso_anio` | S/ | contexto D1 · 1.1 · 1.3 · 2.3 · 5.2 · 6.1 · 6.2 |
+| | `ingresos_propios` | S/ | 1.1 · 1.2 · 1.4 · 2.3 · 2.4 · 5.2 · 6.1 · 6.2 |
+| | `canon` | S/ | 1.3 |
+| | `canon_disponible`, `saldo_canon` | S/ | 1.5 |
+| | `predial` | S/ | contexto D2 · 2.1 · 2.4 · 3.3 · 4.3 · A.2 · A.4 |
+| | `arbitrio_limpieza` | S/ | contexto D5 · 5.1 · 5.4 |
+| | `arbitrio_serenazgo` | S/ | contexto D5 · 5.1 · 5.3 |
+| `fact_renamu` | `personal_planilla`, `personal_locacion` | personas | 1.2 · contexto D6 |
+| | `personal_rentas` | personas | 2.1 · 3.4 · A.3 |
+| | `area_coactiva` | sí/no | 4.2 |
+| | `usa_srtm` | sí/no | 6.3 |
+| | `mesa_partes_virtual`, `pago_web` | sí/no | 4.1 (corte) · 6.1 · 6.2 |
+| | `pago_billetera` | sí/no (nulo antes de 2023) | 6.1 |
+| | `licencias_edificacion`, `obras_verificadas` | n.º | 6.4 |
+| | `residuos_kg_dia`, `toneladas_residuos_anio` | kg/día, t/año | 5.1 · 5.4 |
+| | `relleno_sanitario`, `oficina_ambiental` | sí/no | 5.2 |
+| | `serenazgo` | sí/no | 5.1 · 5.2 |
+| | `serenos` | personas | 5.3 |
+| | `ing_corrientes` | S/ | auditoría (frente al SIAF) |
+| | `gas_corrientes` | S/ | 1.2 |
+| `fact_esat` | `emision_monto`, `emision_predios` | S/, predios | contexto D4 · 3.2 · 4.1 |
+| | `recaudacion_actual_ordinaria`, `recaudacion_actual_coactiva` | S/ | 4.1 · A.2 · A.4 |
+| | `recaudacion_anterior_ordinaria`, `recaudacion_anterior_coactiva` | S/ | 4.2 |
+| | `saldo_ordinario`, `saldo_coactivo` | S/ | contexto D4 · 4.3 |
+| | `saldo_anterior` | S/ | 4.2 |
+| | `emision_final_monto` | S/ | A.4 |
+| | `meses_informados`, `anio_completo` | n.º, sí/no | filtro de 4.1 y 4.2 |
+| `fact_cuestionario` | `personal_atm` | personas | A.3 |
+| | `tiene_area_catastro`, `plan_catastral` | sí/no | 3.5 |
+| | `usa_catastro` | sí/no | 2.2 · 2.3 · 3.5 |
+| | `indicador_morosidad`, `proc_fiscalizacion`, `segmenta_deuda`, `estrategia_cobranza`, `pago_internet` | sí/no | 2.2 · 2.3 |
+| | `predios_fiscalizados` | predios | contexto D3 · 3.1 · 3.2 · 3.4 |
+| | `deuda_fiscalizacion` | S/ | 3.3 · A.4 |
+| | `valores_emitidos_cantidad` | n.º | 4.4 |
+| | `practicas_tributarias` | 0–6 | 2.2 · 2.3 |
 
 ---
 
-## 2. Dimensiones
-
-### `dim_municipalidad` — una fila por municipalidad (1 894)
-
-| Columna | Origen | Nota |
-| --- | --- | --- |
-| `ubigeo` (PK) | SIAF | 6 dígitos. Es la llave de todo el modelo |
-| `sec_ejec` | SIAF | Código de la ejecutora. Es **1 a 1 con `ubigeo` en todos los años** (verificado: 1 894 = 1 894 = 1 894 pares) |
-| `municipalidad_nombre` | SIAF | **El último nombre** de la ejecutora (decisión de Silver: NAZCA → NASCA, …) |
-| `tipo_municipalidad` | SIAF | PROVINCIAL / DISTRITAL (Lima = PROVINCIAL) |
-| `cod_departamento`, `cod_provincia` | SIAF | 2 y 4 primeros dígitos del `ubigeo`: jerarquía departamento → provincia → distrito y mapas |
-| `departamento`, `provincia`, `distrito` | SIAF | Nombres de la ubicación (los últimos) |
-| `es_capital_provincia` | SIAF | Verdadero si el `ubigeo` termina en `01`: el distrito capital lo gobierna la municipalidad provincial |
-| `anio_primer_registro` | SIAF | Primer año con datos. Sirve para ver los distritos creados después de 2009 (1 834 → 1 892) |
-| `clasificacion_pi` | SISMEPRE | **Pendiente.** Tipo A–G del Programa de Incentivos (desde 2019 no cambia) |
-
-> **¿Y una `dim_ubicacion`?** No hace falta: cada distrito tiene una sola municipalidad (1 894 `ubigeo` = 1 894 municipalidades), así que tendría las mismas filas y la misma llave. La ubicación va como columnas de esta dimensión.
-
-### `dim_anio` — una fila por año (2009–2026)
-
-| Columna | Nota |
-| --- | --- |
-| `anio` (PK) | |
-| `anio_parcial` | Verdadero en 2026 (llega hasta noviembre) |
-| `ultimo_mes_siaf` | 12, o el último mes con datos en el año parcial |
-| `tiene_renamu` | Falso en 2014 (ninguna edición lo trae) y en 2026 (aún no publicado) |
-
-### `dim_mes` — 12 filas
-
-`mes` (PK), `mes_nombre`, `trimestre`, `semestre`. Solo la usa el hecho del SIAF.
-
-### `dim_financiamiento` — de dónde viene el dinero
-
-Jerarquía: **fuente de financiamiento → rubro → tipo de recurso**. Clave sustituta `id_financiamiento`.
-
-| Fuente | Rubros (ejemplo, 2024, recaudado) |
-| --- | --- |
-| 2 Recursos directamente recaudados | 09 RDR (S/ 5,2 mil millones) |
-| 3 Operaciones oficiales de crédito | 19 Crédito (3,3) |
-| 4 Donaciones y transferencias | 13 Donaciones y transferencias (3,0) |
-| 5 Recursos determinados | 07 FONCOMUN (9,7) · 08 Impuestos municipales (5,3) · 18 Canon, sobrecanon y regalías (18,3) |
-
-Es la dimensión clave para separar **ingresos propios** (rubros 08 y 09) de **transferencias** (07, 13 y 18), una de las métricas que vendrán.
-
-### `dim_clasificador_ingreso` — en qué concepto entra el dinero
-
-Jerarquía del clasificador económico: **genérica → subgenérica → subgenérica detalle → específica → específica detalle**. Hay 432 combinaciones y una clave sustituta `id_clasificador`.
-
-- La genérica tiene 9 valores y nunca cambia de nombre (1 Impuestos, 3 Venta de bienes y servicios, 4 Donaciones y transferencias, 9 Saldos de balance, …).
-- Ejemplo: **impuesto predial** = `1.2.1.1.1` (S/ 2 224 millones en 2024) y `1.2.1.1.2` *Predial – regularización* (706).
-- 4 combinaciones cambiaron de nombre entre años: se usa el último, igual que con las municipalidades.
-
-### `dim_auditoria` — de dónde salió cada fila
-
-Una fila por **archivo de origen y carga** (~18 del SIAF y ~23 del RENAMU). Los hechos llevan solo `id_auditoria` en vez de repetir la traza como texto en cada fila (en el SIAF serían 12,7 millones de veces los mismos 18 valores).
-
-| Columna | Ejemplo |
-| --- | --- |
-| `id_auditoria` (PK) | 7 |
-| `fuente` | F1 |
-| `archivo_origen` | `data/bronze/siaf_ingreso/2015-Ingreso.csv` |
-| `sha256_origen` | `b23f…` |
-| `fecha_descarga` | 2026-11-20 |
-| `run_id_silver`, `run_id_gold` | `silver_siaf_2026…` |
-| `fecha_proceso` | fecha de la carga a Gold |
-
-Desde cualquier monto de un dashboard se puede llegar a "esto vino de tal archivo, descargado tal día".
-
----
-
-## 3. Hechos
-
-### `fact_ingreso_mensual` (SIAF)
-
-| | |
-| --- | --- |
-| **Grano** | año × mes × municipalidad × financiamiento × clasificador (el mismo de Silver) |
-| **Filas** | ~12,7 millones |
-| **Llaves** | `anio`, `mes`, `ubigeo`, `id_financiamiento`, `id_clasificador`, `id_auditoria` |
-| **Medidas** | `monto_pia`, `monto_pim`, `monto_recaudado` (soles, decimal) |
-| **Control** | `_alertas` (recaudado negativo, filas consolidadas) |
-
-Se reemplazan los ~20 textos de Silver por **dos claves enteras**. Así la tabla queda angosta y Power BI la carga sin problema.
-
-### `fact_renamu_finanzas` (RENAMU)
-
-| | |
-| --- | --- |
-| **Grano** | año del dato × municipalidad (anual) |
-| **Filas** | ~29 800 |
-| **Llaves** | `anio` (= `anio_dato`), `ubigeo`, `id_auditoria` |
-| **Medidas** | `ing_total`, `ing_corrientes`, `ing_capital`, `ing_transferencias`, `ing_financiamiento`, `gas_total`, `gas_corrientes`, `gas_capital`, `gas_servicio_deuda` |
-| **Atributo** | `edicion` |
-
-Es anual, así que no se une a `dim_mes`. Para comparar con el SIAF se usa el total anual del SIAF.
-
-> **Por decidir (boceto):** en Silver la tabla también trae tres columnas de control que todavía no se pasan a este hecho:
-> - `estado_ingresos` y `estado_gastos`: si la municipalidad entregó el cuadro (`INFORMO`, `NO_INFORMO` en 33 filas de 2009–2011, `SIN_RESPUESTA` en 1 de 2023). Separan "ingresó 0" de "no se sabe". En los datos, los dos estados coinciden siempre.
-> - `_alertas`: reglas de calidad que la fila no cumplió (`SLV-F3-005` total ≠ suma de categorías, 1 fila; `SLV-F3-006` montos negativos, 8; `SLV-F3-007` no informó, 34).
-
-### Pendiente: SISMEPRE
-
-Cuando esté en Silver:
-- `clasificacion_pi` se agrega como una columna de `dim_municipalidad`;
-- si se usa la estadística del predial (ESAT), entra como un tercer hecho anual, `fact_predial`, con las mismas llaves `anio` y `ubigeo`.
-
-No hay que rehacer nada de lo anterior.
-
----
-
-## 3b. Mini-modelo para el dashboard de calidad
-
-No usa los hechos de negocio: sale de las **bitácoras** y de `config.yaml`, que ya existen.
+## 2. Modelo de auditoría del pipeline (separado)
 
 ```mermaid
 erDiagram
-    dim_regla_calidad ||--o{ fact_verificacion : "regla"
-    dim_ejecucion ||--o{ fact_verificacion : "run_id"
-    dim_ejecucion ||--o{ fact_volumen : "run_id"
+    aud_dim_ejecucion ||--o{ aud_fact_volumen : "run_id"
+    aud_dim_ejecucion ||--o{ aud_fact_verificacion : "run_id"
+    aud_dim_ejecucion ||--o{ aud_fact_cambio : "run_id"
+    aud_dim_regla ||--o{ aud_fact_verificacion : "regla_id"
+    aud_dim_regla ||--o{ aud_fact_alerta : "regla_id"
+    aud_dim_fuente ||--o{ aud_fact_volumen : "fuente"
+    aud_dim_fuente ||--o{ aud_fact_alerta : "fuente"
 
-    dim_regla_calidad {
-        string regla PK "BRZ-TODAS-001, SLV-F1-004, ..."
+    aud_dim_ejecucion {
+        string run_id PK
+        string notebook "p. ej. 03b_silver_siaf"
+        string capa "bronze, silver, gold"
+        timestamp inicio_utc
+        timestamp fin_utc
+        double duracion_min
+        bool es_ultima "ultima corrida de ese notebook"
+    }
+    aud_dim_regla {
+        string regla_id PK "p. ej. SLV-F1-009"
         string capa
         string fuente
-        string dimension "completitud, validez, ..."
+        string dimension "completitud, validez..."
         string descripcion
         string severidad
         string accion "cuarentena, registrar, detener"
     }
-    dim_ejecucion {
-        string run_id PK
-        string notebook
-        string capa
-        timestamp inicio_utc
-        timestamp fin_utc
+    aud_dim_fuente {
+        string fuente PK "F1, F2, F3"
+        string nombre "SIAF, SISMEPRE, RENAMU"
+        string entidad "MEF, INEI"
     }
-    fact_verificacion {
+    aud_fact_volumen {
         string run_id FK
-        string regla FK
-        long filas_evaluadas
-        long filas_fallidas
-        string estado "OK, ALERTA, CUARENTENA, DETENIDO"
-    }
-    fact_volumen {
-        string run_id FK
+        string fuente FK
         string capa
-        string fuente
         string tabla
-        long archivos
-        long filas
-        long bytes
+        int archivos
+        bigint filas
+        double mb
         string fecha_datos
-        long filas_carga_cruda
-        long filas_fuera_de_alcance
-        long filas_cuarentena
+        bigint filas_carga_cruda
+        bigint filas_usadas
+        bigint filas_descartadas
+        bigint filas_cuarentena
+        bigint filas_fuera_de_alcance
+        bigint filas_consolidadas
+    }
+    aud_fact_verificacion {
+        string run_id FK
+        string regla_id FK
+        bigint filas_evaluadas
+        bigint filas_fallidas
+        double pct_fallidas
+        string estado "OK, ALERTA, CUARENTENA, DETENIDO"
+        string nota
+    }
+    aud_fact_cambio {
+        string run_id FK
+        string paso "p. ej. 4.3 espacios"
+        bigint valores_cambiados
+    }
+    aud_fact_alerta {
+        string fuente FK
+        string regla_id FK
+        string tabla "tabla Silver o Gold"
+        string ubigeo "sin relacion con el modelo analitico"
+        int anio
+        bigint filas "filas marcadas"
     }
 ```
 
-| Tabla | Sale de |
-| --- | --- |
-| `dim_regla_calidad` | `config.yaml → reglas_calidad` |
-| `dim_ejecucion` | Una línea por ejecución en cada `bitacora_ejecuciones.jsonl` |
-| `fact_verificacion` | El bloque `verificaciones` de las bitácoras (Bronze: `calidad`) |
-| `fact_volumen` | `data/auditoria/volumenes.parquet` (ya existe) |
-
-Responde: cuántas reglas fallan por capa y fuente, cómo bajan las filas de Bronze → Silver → Gold, qué se excluyó (fuera de alcance, cuarentena) y si la última carga está al día.
-
----
-
-## 4. Reglas del modelo
-
-- **Cada fila de un hecho tiene su dimensión.** Si un `ubigeo`, un `id_financiamiento`, un `id_clasificador` o un `id_auditoria` no existe en su dimensión, el notebook se detiene.
-- **Cuadre con Silver:** la suma de PIA, PIM y recaudado por año en `fact_ingreso_mensual` es igual a la de `siaf_ingreso`, y la suma de `ing_total` y `gas_total` en `fact_renamu_finanzas` es igual a la de `renamu_finanzas`.
-- **Nombres:** las dimensiones toman el último nombre. Los hechos no llevan nombres, solo claves.
-- **Bitácora:** cada tabla de Gold registra su bloque `volumenes` (capa `gold`) y aparece en `data/auditoria/volumenes.parquet` debajo de Silver.
-- **Notebooks:** `06_gold_dimensiones` y `07_gold_hechos`.
-
----
-
-## 5. Puntos para decidir antes de las métricas
-
-| # | Pregunta | Propuesta |
+| Tabla | Una fila por | Sale de |
 | --- | --- | --- |
-| 1 | ¿El hecho del SIAF queda **mensual** (12,7 millones) o también se arma un **agregado anual**? | Mensual como hecho principal. Un agregado anual (año × municipalidad × financiamiento × genérica) solo si Power BI se pone lento |
-| 2 | ¿El clasificador va en **una** dimensión con su jerarquía o se separa por niveles? | Una sola, con la jerarquía como columnas. Power BI arma el *drill-down* solo |
-| 3 | ¿El RENAMU va como **hecho propio** o como columnas en `dim_municipalidad`? | Hecho propio: cambia cada año, no es un atributo fijo |
-| 4 | ¿Los **distritos nuevos** aparecen todos los años en la dimensión? | Sí, una fila por municipalidad; los hechos solo tienen filas en los años en que existe |
-| 5 | ¿El dashboard de **calidad de datos** sale del modelo estrella? | De un mini-modelo propio (sección 3b), armado con las bitácoras |
-| 6 | ¿Hace falta el **mes** en algún dashboard? | Sí, para la estacionalidad de la recaudación. Si no, el hecho podría ser anual y mucho más chico |
+| `aud_dim_ejecucion` | corrida de un notebook | bitácoras `data/<capa>/bitacora_ejecuciones.jsonl` |
+| `aud_dim_regla` | regla de calidad | `config.yaml → reglas_calidad`, más las reglas de Gold del A.4 (cobranza > 100 % de la emisión, deuda generada > 100 % del predial) |
+| `aud_dim_fuente` | fuente | `config.yaml → fuentes` |
+| `aud_fact_volumen` | corrida × tabla | `data/auditoria/volumenes.parquet` (ya existe) |
+| `aud_fact_verificacion` | corrida × regla | bloque `verificaciones` de cada bitácora |
+| `aud_fact_cambio` | corrida × paso de limpieza | bloque `cambios_limpieza` de cada bitácora |
+| `aud_fact_alerta` | tabla × regla × municipalidad × año | `_alertas` de las tablas Silver y las alertas de Gold. En `siaf_ingreso`, las filas se cuentan por municipalidad × año |
+
+**Por qué va separado:**
+- describe corridas, no municipalidades;
+- si se conectara a `dim_anio` o `dim_municipalidad`, los filtros de los dashboards cambiarían los conteos del pipeline;
+- `aud_fact_alerta` guarda `ubigeo` y `anio` como texto: si algún día se quiere ver qué municipalidades tienen alertas, se puede relacionar sin tocar lo demás.
+
+**Dashboard de auditoría:**
+- A.1–A.5 salen del modelo analítico (cobertura, concordancias, registros a revisar);
+- el estado del pipeline (embudo de filas, reglas, cambios, alertas, historial de corridas) sale de este modelo.
+
+---
+
+## 06a — Resultado
+
+Un Parquet por tabla en `data/gold/` (7 MB). No van particionados porque son chicos y así Power BI los lee directo.
+
+| Tabla | Filas | Columnas |
+| --- | --- | --- |
+| `dim_municipalidad` | 1 892 | 12 |
+| `dim_anio` | 7 | 6 |
+| `dim_mes` | 12 | 5 |
+| `dim_perfil` | 919 | 15 |
+| `fact_municipalidad_anio` | 13 221 | 9 |
+| `fact_siaf` | 156 238 | 13 |
+| `fact_renamu` | 11 313 | 22 |
+| `fact_esat` | 5 366 | 16 |
+| `fact_cuestionario` | 3 792 | 17 |
+
+Cada tabla lleva `_run_id`.
+
+### 1–2. Carga y llave
+- En el SIAF, `sec_ejec` y `ubigeo` son 1 a 1: 1 892 municipalidades.
+- **Municipalidades por año:**
+
+  | Año | SIAF | RENAMU | Meta | ESAT | Cuestionario |
+  | --- | --- | --- | --- | --- | --- |
+  | 2020 | 1 874 | 1 874 | 745 | 644 | — |
+  | 2021 | 1 890 | 1 874 | 745 | 656 | — |
+  | 2022 | 1 890 | 1 891 | 745 | 625 | 589 |
+  | 2023 | 1 891 | 1 891 | 681 | 897 | 819 |
+  | 2024 | 1 891 | 1 891 | 1 131 | 953 | 887 |
+  | 2025 | 1 892 | 1 892 | 1 169 | 944 | 852 |
+  | 2026 | 1 892 | — | 1 354 | 647 | 645 |
+
+- **Única municipalidad × año sin pareja en el SIAF:** `130112` en 2022. Está en el RENAMU, pero no tiene montos del SIAF ese año. Entra a `fact_municipalidad_anio` con `en_siaf` = falso.
+- **El ESAT y el cuestionario traen municipalidades sin meta ese año** (261 en el ESAT 2023). Son las que entraron a la meta en 2024 e informaron sobre 2023. Se guardan igual; la meta sale de la lista de cada año.
+
+### 3. Dimensiones
+- **Clasificación:** A 74 · B 122 · C 42 · D 129 · E 378 · F 336 · G 368. Sin clasificación: 443 municipalidades que nunca estuvieron en la meta.
+- **Nombre y ubicación:** los del último mes del SIAF.
+- **2026:** "2026 (ene–nov)", sin RENAMU.
+
+### 4. Perfil
+- **919 perfiles.** Los "Sin dato" aparecen solo donde falta la fuente:
+  - en 2026, todos los cortes del RENAMU y el nivel de prácticas (el cuestionario 2026 no trae `pago_internet`);
+  - en 2021, las 16 municipalidades que no están en el RENAMU;
+  - el nivel de prácticas, en las municipalidades que no respondieron las 6 prácticas.
+- **Nivel de prácticas:** tiene valor en 406 municipalidades en 2022, 521 en 2023, 736 en 2024 y 765 en 2025.
+- **Quintiles de autonomía:** unos 378 por quintil cada año.
+
+### 5–6. Hechos y tabla normalizada
+- **Ninguna dimensión tiene nulos.** Los nulos de los hechos son datos desconocidos:
+  - `pago_billetera` en 2020–2022;
+  - la emisión final del ESAT antes de 2023 y el saldo de 2026;
+  - en el cuestionario, las filas que solo tienen datos del año anterior.
+- **`con_alerta`:** 80 municipalidades × año (17 del SIAF, 4 del RENAMU, 18 del ESAT y 41 del cuestionario). En `fact_siaf`, las 17 se marcan en todos sus meses: 193 filas.
+  - No cuenta `SLV-F2-006` (año incompleto del ESAT), que ya está en `anio_completo`.
+
+### 7. Reglas
+
+| Regla | Qué verifica | Resultado |
+| --- | --- | --- |
+| `GLD-TODAS-001` | Llave única en las 9 tablas | OK |
+| `GLD-TODAS-002` | Integridad referencial | OK |
+| `GLD-TODAS-003` | Un perfil por municipalidad × año en los 5 hechos | OK |
+| `GLD-TODAS-004` | Cuadre con Silver: filas y 42 medidas (montos, n.º de sí y las 35 013 respuestas) | OK, exacto |
+| `GLD-TODAS-005` | Cobertura y marcas `en_*` | OK |

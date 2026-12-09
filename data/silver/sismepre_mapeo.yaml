@@ -1,0 +1,180 @@
+# Mapeo del SISMEPRE a Silver
+# Fuente única de formularios, columnas y preguntas: 04a lo verifica y 04b lo usa.
+tabla: sismepre
+fuente: F2
+
+# Años de aplicación que se usan. El año del dato depende de cada formulario y de cada pregunta (ver abajo).
+aplicaciones: [2021, 2022, 2023, 2024, 2025, 2026]
+
+# Años del dato que pasan a Silver (2026 es parcial).
+anios_dato: [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+
+# Clasificación y meta: la aplicación t define el universo del año t; se usa el último periodo del año.
+# Meta del predial = la municipalidad está en la lista de entidad_estado ese año (lista oficial del MEF; 1 131 en 2024).
+# KPIs: clasificación A–G en casi todos los dashboards; meta en 1.3; universo en A.1.
+entidad:
+  aplicaciones: [2020, 2021, 2022, 2023, 2024, 2025, 2026]
+
+# ---------------------------------------------------------------------------------------------------
+# Formularios: se identifican por ABREVIATURA. El FORMULARIO_ID cambia (desde 2025, periodo 2, el 3A
+# pasa del 6 al 7) y el título no siempre coincide con la abreviatura (en 2021 el 3A se titula "2A").
+# ---------------------------------------------------------------------------------------------------
+formularios:
+  esat:
+    3A: emision_inicial          # emisión inicial del predial (montos y predios afectos)
+    3B: recaudacion              # recaudación del predial, mensual (año actual y años anteriores)
+    3C: saldos                   # saldos por cobrar del predial
+    3D: emision_final            # emisión final del predial (desde 2023): explica en A.4 la cobranza > 100 % de la emisión inicial
+  cuestionario: [2A, 2B, 2C, 2D, 2E, 2F]
+  fuera_de_alcance:
+    3E: "Contribuyentes con beneficio tributario (desde 2025)"
+    4A: "Arbitrios: tipos que recauda"
+    4B: "Arbitrios: emisión inicial. Reutiliza columnas del predial (NUM_EMISIONPREDIAL_*, MON_RECAUD*)"
+    4C: "Arbitrios: recaudación. Reutiliza columnas del predial (MON_SALDOPREDIAL_*)"
+    4D: "Arbitrios: emisión final"
+    4E: "Arbitrios: saldos por cobrar"
+
+# ---------------------------------------------------------------------------------------------------
+# ESAT (rentas_esat_estadistica_atm.csv): columnas que pasan a Silver y versión que se usa.
+# Cada aplicación informa el año en curso y varios anteriores, en uno o dos periodos; por eso el mismo
+# año del dato aparece varias veces. Se fija una versión por medida (t = año del dato).
+# ---------------------------------------------------------------------------------------------------
+esat:
+  columnas:
+    3A:
+      emision_monto: MON_EMISIONPREDIAL_AFECTO
+      emision_predios: NUM_EMISIONPREDIAL_AFECTO
+    3B:
+      recaudacion_actual_ordinaria: MON_RECAUDACTUAL_ORDIN
+      recaudacion_actual_coactiva: MON_RECAUDACTUAL_COAC
+      recaudacion_anterior_ordinaria: MON_RECAUDANTER_ORDI
+      recaudacion_anterior_coactiva: MON_RECAUDANTER_COAC
+    3C:
+      saldo_ordinario: MON_SALDOPREDIAL_ORD
+      saldo_coactivo: MON_SALDOPREDIAL_COAC
+    3D:
+      emision_final_monto: MON_EMISIONPREDIAL_INSO
+  version:
+    emision_inicial:
+      regla: "Aplicación t, periodo 1, año estadístico t"
+      excepcion: "Si falta (siempre en 2020, porque la aplicación 2020 no trae ESAT): aplicación t + 1, periodo 1"
+    recaudacion:
+      regla: "Aplicación t: suma de los meses 1–12 de los periodos 1 y 2 (el periodo 1 trae enero–abril/mayo y el periodo 2, el resto)"
+      completa: "Solo si la municipalidad informa los 12 meses; si no, se marca como año incompleto"
+      excepcion: "2020: aplicación 2021, mes 13 (total anual)"
+    saldo_cierre:
+      regla: "Aplicación t + 1, periodo 1, año estadístico t (se informa después del cierre del año)"
+      nota: "El saldo de t que trae la aplicación t (periodo 2) es anterior al cierre; en 2025 tiene un valor atípico (más de S/ 6 000 millones)"
+    emision_final:
+      regla: "Aplicación t, periodo 1 o 2 (el más reciente), año estadístico t; solo desde 2023"
+
+# ---------------------------------------------------------------------------------------------------
+# Cuestionario (rentas_preguntas.csv + rentas_respuestas.csv)
+# Cada aplicación se responde en un solo periodo. Las preguntas cambian de número e id cada año:
+# aquí se fija el PREGUNTA_ID de cada variable por año de aplicación.
+#
+# referencia:
+#   presente -> describe la situación del año de aplicación (año del dato = aplicación)
+#   anterior -> informa el año cerrado anterior (año del dato = aplicación − 1)
+# tipo:
+#   si_no    -> RESPUESTA_TEXTO = S / N
+#   entero / monto -> número. La columna depende del TIPO_CUESTIONARIO_ID de la pregunta en el catálogo
+#                     (1 -> RESPUESTA_ENTERO, 11 -> RESPUESTA_DECIMAL); un mismo monto cambia de columna entre años
+# ids: lista = sumar esas preguntas. null = la pregunta no existe ese año (o no se usa).
+# kpis: KPIs de metricas/KPIs_dashboards.md que usan la variable.
+# confianza baja = el texto no dice a qué año se refiere; se asume la referencia indicada.
+# ---------------------------------------------------------------------------------------------------
+cuestionario:
+  periodo: {2022: 1, 2023: 2, 2024: 2, 2025: 2, 2026: 1}
+
+  variables:
+    personal_atm:
+      texto: "Número de personas que laboran en exclusividad para la Administración Tributaria Municipal (al cierre de junio)"
+      kpis: "A.3"
+      tipo: entero
+      referencia: presente
+      ids: {2022: 11, 2023: 11, 2024: 11, 2025: 11, 2026: 11}
+
+    tiene_area_catastro:
+      texto: "La municipalidad cuenta con un área o unidad orgánica encargada del catastro urbano"
+      kpis: "3.5"
+      tipo: si_no
+      referencia: presente
+      ids: {2022: 15, 2023: 15, 2024: 15, 2025: 18, 2026: 21}
+
+    plan_catastral:
+      texto: "La municipalidad aprobó el Plan de Desarrollo Catastral del año"
+      kpis: "3.5"
+      tipo: si_no
+      referencia: presente
+      ids: {2022: 19, 2023: 19, 2024: 19, 2025: 23, 2026: 26}
+
+    usa_catastro:
+      texto: "Utiliza la información del catastro distrital en la gestión del impuesto predial"
+      kpis: "2.2 · 2.3 · 3.5"
+      tipo: si_no
+      referencia: presente
+      ids: {2022: 21, 2023: 21, 2024: 21, 2025: 27, 2026: 30}
+
+    indicador_morosidad:
+      texto: "Utiliza un indicador de morosidad (%) de la recaudación del impuesto predial"
+      kpis: "2.2 · 2.3"
+      tipo: si_no
+      referencia: presente
+      ids: {2022: 22, 2023: 22, 2024: 22, 2025: 29, 2026: 32}
+
+    proc_fiscalizacion:
+      texto: "Tiene aprobado un procedimiento de fiscalización tributaria"
+      kpis: "2.2 · 2.3"
+      tipo: si_no
+      referencia: presente
+      ids: {2022: 43, 2023: 55, 2024: 56, 2025: 63, 2026: 60}
+
+    segmenta_deuda:
+      texto: "Segmenta la deuda por impuesto predial"
+      kpis: "2.2 · 2.3"
+      tipo: si_no
+      referencia: presente
+      ids: {2022: 79, 2023: 110, 2024: 116, 2025: 132, 2026: 134}
+
+    estrategia_cobranza:
+      texto: "Cuenta con una estrategia (aprobada) de cobranza de la deuda por impuesto predial"
+      kpis: "2.2 · 2.3"
+      tipo: si_no
+      referencia: presente
+      ids: {2022: 80, 2023: 111, 2024: 120, 2025: 136, 2026: 138}
+      nota: "Desde 2024 se pide que la estrategia esté aprobada"
+
+    pago_internet:
+      texto: "Canal de pago del impuesto predial: internet"
+      kpis: "2.2 · 2.3"
+      tipo: si_no
+      referencia: presente
+      ids: {2022: 84, 2023: 115, 2024: 124, 2025: 142, 2026: null}
+      nota: "La aplicación 2026 no trae el formulario 2E (canales de pago)"
+
+    predios_fiscalizados:
+      texto: "Número de predios fiscalizados en el año anterior"
+      kpis: "contexto D3 · 3.1 · 3.2"
+      tipo: entero
+      referencia: anterior
+      ids: {2022: null, 2023: 81, 2024: 87, 2025: 102, 2026: 100}
+      nota: "2022 no se usa: daría el año 2021 (fuera del rango de los KPIs) y su texto no dice el año"
+
+    deuda_fiscalizacion:
+      texto: "Monto insoluto de deuda de impuesto predial generada por fiscalización en el año anterior"
+      kpis: "3.3 · A.4"
+      tipo: monto
+      referencia: anterior
+      ids: {2022: null, 2023: 80, 2024: 85, 2025: 100, 2026: [92, 94]}
+      confianza: {2023: baja}
+      nota: "2022 no se usa (año 2021, fuera de rango). 2023 sin año en el texto. 2026: deuda generada en 2025 por el año corriente (35.2) + años anteriores (35.4)"
+
+    valores_emitidos_cantidad:
+      texto: "Cantidad de valores tributarios (OP, RD, RM) emitidos en el año anterior"
+      kpis: "4.4"
+      tipo: entero
+      referencia: anterior
+      ids: {2022: null, 2023: 25, 2024: 26, 2025: 33, 2026: 36}
+      nota: "2022 solo pregunta si usa un indicador del número de valores emitidos"
+

@@ -51,9 +51,13 @@ consumo/      Power BI, Streamlit y modelo (leen solo de Gold)
 | — | `data/00_prueba_spark.ipynb` | Prueba del entorno | — |
 | Bronze | `data/bronze/01_bronze_descarga.ipynb` | Descarga las 3 fuentes; solo sobrescribe si el servidor publicó una versión nueva | `data/bronze/<fuente>/` + `manifest.json` |
 | Bronze | `data/bronze/02_bronze_perfilado.ipynb` | Exploración de los CSV (no modifica datos) | — |
-| Silver | `data/silver/03_siaf.ipynb` | SIAF: municipalidades del nivel M, limpieza y cuadre | `data/silver/siaf_ingreso/` (12,7 millones de filas) |
+| Silver | `data/silver/03a_silver_siaf_mapeo.ipynb` | SIAF: conceptos de los KPIs (predial, canon…) sobre el clasificador | `data/silver/siaf_mapeo.yaml` |
+| Silver | `data/silver/03b_silver_siaf.ipynb` | SIAF: municipalidades del nivel M, limpieza, cuadre y conceptos por municipalidad × año | `data/silver/siaf_ingreso/` (12,7 millones de filas) · `data/silver/siaf_municipal/` (156 238 filas, por mes) |
+| Silver | `data/silver/04a_silver_sismepre_mapeo.ipynb` | SISMEPRE: formularios, versiones del ESAT y preguntas | `data/silver/sismepre_mapeo.yaml` |
+| Silver | `data/silver/04b_silver_sismepre.ipynb` | SISMEPRE: meta, ESAT y cuestionario | `data/silver/sismepre_entidad/`, `sismepre_esat/`, `sismepre_cuestionario/` |
 | Silver | `data/silver/05a_silver_renamu_mapeo.ipynb` | RENAMU: selección de variables y códigos por edición | `data/silver/renamu_mapeo.yaml` |
-| Silver | `data/silver/05b_silver_renamu.ipynb` | RENAMU: finanzas municipales, limpieza y cuadre | `data/silver/renamu_finanzas/` (29 841 filas) |
+| Silver | `data/silver/05b_silver_renamu.ipynb` | RENAMU: variables de los KPIs (2021–2026), limpieza, reglas de calidad y cuadre | `data/silver/renamu_municipal/` (11 313 filas) |
+| Gold | `data/gold/06a_gold_modelo.ipynb` | Modelo estrella: 4 dimensiones y 5 hechos (SIAF por mes), perfil por municipalidad × año, reglas y cuadre con Silver | `data/gold/dim_*.parquet`, `data/gold/fact_*.parquet` |
 
 Cada notebook que descarga o transforma datos escribe una línea en la bitácora de su capa, y la auditoría las junta en `data/auditoria/volumenes.parquet` (filas, tamaño y fecha de los datos por capa y fuente).
 
@@ -77,8 +81,8 @@ spark = crear_sesion()
 | --- | --- |
 | 0 — Preparación | ✅ Cerrada (2026-11-20) |
 | 1 — Bronze: descarga y perfilado | ✅ Cerrada · `data/bronze/` (sobrescritura validada y bitácora por fuente, 2026-11-22) |
-| 2 — Silver | 🔄 SIAF ✅ · RENAMU ✅ · SISMEPRE pendiente (`data/silver/`) |
-| 3 — Gold | 🔄 Boceto del modelo estrella en `data/gold/gold.md`; las métricas se definen después |
+| 2 — Silver | ✅ SIAF · SISMEPRE · RENAMU (`data/silver/`); falta la corrida final desde cero |
+| 3 — Gold | 🔄 `06a_gold_modelo` ✅: estrella de 4 dimensiones y 5 hechos en `data/gold/*.parquet`; faltan `06b` (auditoría) y `07` (KPIs) |
 | 4 — Consumo (Power BI) | — |
 | 5 — Modelo predictivo (opcional) | — |
 

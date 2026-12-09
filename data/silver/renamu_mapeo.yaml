@@ -1,118 +1,56 @@
-# Mapeo del RENAMU a Silver 
-tabla: renamu_finanzas
+# Mapeo del RENAMU a Silver: las variables que usan los KPIs (metricas/KPIs_dashboards.md).
+# Fuente única de los códigos: 05a lo verifica y 05b lo usa.
+tabla: renamu_municipal
 fuente: F3
 
-# Identificación: todas las ediciones traen ccdd, ccpp y ccdi. El tipo cambia de nombre de columna según la
-# edición; se toma la primera que exista. Los nombres (departamento, provincia, distrito) no se cargan: en Gold
-# salen del SIAF por ubigeo.
+# La edición N describe el año N − 1. Desde 2021 cada edición trae un solo CSV.
+ediciones:
+  2021: {anio_dato: 2020, archivo: Base_Renamu_2021_vf.csv}
+  2022: {anio_dato: 2021, archivo: Base_RENAMU_2022_f.csv}
+  2023: {anio_dato: 2022, archivo: Base-Datos_2023_f.csv}
+  2024: {anio_dato: 2023, archivo: Base-Datos_2024_f.csv}
+  2025: {anio_dato: 2024, archivo: Base-Datos_2025_f_.csv}
+  2026: {anio_dato: 2025, archivo: Base_de_Datos_F01_RENAMU2026.csv}
+
+# Textos que el CSV usa como vacío (2025–2026 escriben "#¡NULO!"; 2023, un espacio). Montos con coma o punto decimal.
+nulos: ["", " ", "#¡NULO!"]
+
 identificacion:
   ubigeo: [CCDD, CCPP, CCDI]          # lpad 2 + lpad 2 + lpad 2
-  tipo_municipalidad: [TIPOMUNI, CATMUNI]
-  tipo_valores: {"1": PROVINCIAL, "2": DISTRITAL, "3": CENTRO POBLADO}   # 3 = catálogo del INEI; fuera de alcance (va en F02)
+  tipo_municipalidad: {codigo: TIPOMUNI, valores: {"1": PROVINCIAL, "2": DISTRITAL, "3": CENTRO POBLADO}}   # 3 = fuera de alcance
 
-# Variables universales (formato 2020–2026). Montos en soles.
+# tipo:
+#   opcion  pregunta de opción múltiple: "sí" = el número de la opción (`si`); 0 o vacío = no.
+#   sino    `si` / `"no"` (por defecto 1 = sí, 2 = no; la clave `"no"` va entre comillas: sin ellas YAML la lee como false).
+#           Vacío con el filtro en "no" = no.
+#   conteo  número. Vacío con el filtro en "no" (o saltado) = 0. Varios códigos = se suman.
+#   monto   soles. Vacío = nulo (no informó).
+# filtro: pregunta que decide si se responde; `responde` = valores con los que sí se responde (por defecto "1").
+#   En 05b, un vacío con el filtro en `responde` es un dato faltante (regla de calidad).
+# referencia: anio = flujo del año del dato · 31dic = al 31 de diciembre del año del dato ·
+#   situacion = al levantar la encuesta (inicio de la edición); se asigna al año del dato.
+# desde: primera edición que trae la pregunta; antes queda nulo ("no se preguntó").
 variables:
-  ingresos:
-    informo: "Municipalidad informante del cuadro de ingresos (1 = informó, 0 = no informó)"
-    total: "Total de ingresos ejecutados (I+II+III+IV)"
-    corrientes: "I. Ingresos corrientes"
-    capital: "II. Ingresos de capital"
-    transferencias: "III. Transferencias"
-    financiamiento: "IV. Financiamiento"
-  gastos:
-    informo: "Municipalidad informante del cuadro de gastos (1 = informó, 0 = no informó)"
-    total: "Total de gastos ejecutados (I+II+III)"
-    corrientes: "I. Gastos corrientes"
-    capital: "II. Gastos de capital"
-    servicio_deuda: "III. Servicio de la deuda"
-
-ediciones:
-  2009:
-    anio_dato: 2009
-    confianza: media
-    nota: "El PDF llama al cuadro de ingresos P103; el CSV usa P102 (mismos sufijos). No hay categoría III: las transferencias van dentro de los ingresos corrientes. La línea IV (P102_71) solo suma el endeudamiento; el saldo de balance (P102_74) va aparte, así que financiamiento = P102_71 + P102_74 (desde 2010 el saldo ya está dentro de la IV)."
-    ingresos: {archivo: C094.csv, informo: VFI_P102, total: P102_01, corrientes: P102_02, capital: P102_60, transferencias: null, financiamiento: [P102_71, P102_74]}
-    gastos:   {archivo: C095.csv, informo: VFI_P104, total: P104_01, corrientes: P104_02, capital: P104_08, servicio_deuda: P104_13}
-  2010:
-    anio_dato: 2010
-    confianza: alta
-    ingresos: {archivo: C094.csv, informo: VFI_P103, total: P103_01, corrientes: P103_02, capital: P103_33, transferencias: P103_36, financiamiento: P103_43}
-    gastos:   {archivo: C095.csv, informo: VFI_P104, total: P104_01, corrientes: P104_02, capital: P104_08, servicio_deuda: P104_13}
-  2011:
-    anio_dato: 2011
-    confianza: alta
-    ingresos: {archivo: C094.csv, informo: VFI_P103, total: P103_01, corrientes: P103_02, capital: P103_33, transferencias: P103_36, financiamiento: P103_43}
-    gastos:   {archivo: C095.csv, informo: VFI_P104, total: P104_01, corrientes: P104_02, capital: P104_08, servicio_deuda: P104_13}
-  2012:
-    anio_dato: 2012
-    confianza: media
-    nota: "El PDF llama al cuadro de gastos P114; el CSV usa P105."
-    ingresos: {archivo: C104.csv, informo: VFI_P113, total: P113_01, corrientes: P113_02, capital: P113_33, transferencias: P113_36, financiamiento: P113_43}
-    gastos:   {archivo: C105.csv, informo: VFI_P105, total: P105_01, corrientes: P105_02, capital: P105_08, servicio_deuda: P105_13}
-  2013:
-    anio_dato: 2013
-    confianza: media
-    nota: "El PDF de 2013 no trae el cuadro; se usa el diccionario de 2012 (mismo archivo y mismos códigos)."
-    ingresos: {archivo: C104.csv, informo: VFI_P113, total: P113_01, corrientes: P113_02, capital: P113_33, transferencias: P113_36, financiamiento: P113_43}
-    gastos:   {archivo: C105.csv, informo: VFI_P114, total: P114_01, corrientes: P114_02, capital: P114_08, servicio_deuda: P114_13}
-  2014:
-    existe: false
-    nota: "La edición no trae el cuadro de finanzas."
-  2015:
-    anio_dato: 2015
-    confianza: alta
-    ingresos: {archivo: C111.csv, informo: VFI_P118, total: P118, corrientes: P118_1, capital: P118_2, transferencias: P118_3, financiamiento: P118_4}
-    gastos:   {archivo: C112.csv, informo: VFI_P119, total: P119, corrientes: P119_1, capital: P119_2, servicio_deuda: P119_3}
-  2016:
-    existe: false
-    nota: "La edición no trae el cuadro de finanzas."
-  2017:
-    anio_dato: 2016
-    confianza: alta
-    ingresos: {archivo: C115.csv, informo: VFI_C115, total: C115, corrientes: C115_1, capital: C115_2, transferencias: C115_3, financiamiento: C115_4}
-    gastos:   {archivo: C116.csv, informo: VFI_C116, total: C116, corrientes: C116_1, capital: C116_2, servicio_deuda: C116_3}
-  2018:
-    anio_dato: 2017
-    confianza: alta
-    ingresos: {archivo: C06.csv, informo: VFI_C119, total: C119, corrientes: C119_1, capital: C119_2, transferencias: C119_3, financiamiento: C119_4}
-    gastos:   {archivo: C06.csv, informo: VFI_C120, total: C120, corrientes: C120_1, capital: C120_2, servicio_deuda: C120_3}
-  2019:
-    anio_dato: 2018
-    confianza: alta
-    ingresos: {archivo: C04.csv, informo: VFI_C100, total: C100, corrientes: C100_1, capital: C100_2, transferencias: C100_3, financiamiento: C100_4}
-    gastos:   {archivo: C04.csv, informo: VFI_C101, total: C101, corrientes: C101_1, capital: C101_2, servicio_deuda: C101_3}
-  2020:
-    anio_dato: 2019
-    confianza: alta
-    ingresos: {archivo: C04.csv, informo: VFI_C96, total: C96, corrientes: C96_1, capital: C96_2, transferencias: C96_3, financiamiento: C96_4}
-    gastos:   {archivo: C04.csv, informo: VFI_C97, total: C97, corrientes: C97_1, capital: C97_2, servicio_deuda: C97_3}
-  2021:
-    anio_dato: 2020
-    confianza: alta
-    ingresos: {archivo: Base_Renamu_2021_vf.csv, informo: VFI_C96, total: C96, corrientes: C96_1, capital: C96_2, transferencias: C96_3, financiamiento: C96_4}
-    gastos:   {archivo: Base_Renamu_2021_vf.csv, informo: VFI_C97, total: C97, corrientes: C97_1, capital: C97_2, servicio_deuda: C97_3}
-  2022:
-    anio_dato: 2021
-    confianza: alta
-    ingresos: {archivo: Base_RENAMU_2022_f.csv, informo: VFI_C96, total: C96, corrientes: C96_1, capital: C96_2, transferencias: C96_3, financiamiento: C96_4}
-    gastos:   {archivo: Base_RENAMU_2022_f.csv, informo: VFI_C97, total: C97, corrientes: C97_1, capital: C97_2, servicio_deuda: C97_3}
-  2023:
-    anio_dato: 2022
-    confianza: alta
-    ingresos: {archivo: Base-Datos_2023_f.csv, informo: VFI_C96, total: C96, corrientes: C96_1, capital: C96_2, transferencias: C96_3, financiamiento: C96_4}
-    gastos:   {archivo: Base-Datos_2023_f.csv, informo: VFI_C97, total: C97, corrientes: C97_1, capital: C97_2, servicio_deuda: C97_3}
-  2024:
-    anio_dato: 2023
-    confianza: alta
-    ingresos: {archivo: Base-Datos_2024_f.csv, informo: VFI_C96, total: C96, corrientes: C96_1, capital: C96_2, transferencias: C96_3, financiamiento: C96_4}
-    gastos:   {archivo: Base-Datos_2024_f.csv, informo: VFI_C97, total: C97, corrientes: C97_1, capital: C97_2, servicio_deuda: C97_3}
-  2025:
-    anio_dato: 2024
-    confianza: alta
-    ingresos: {archivo: Base-Datos_2025_f_.csv, informo: VFI_C96, total: C96, corrientes: C96_1, capital: C96_2, transferencias: C96_3, financiamiento: C96_4}
-    gastos:   {archivo: Base-Datos_2025_f_.csv, informo: VFI_C97, total: C97, corrientes: C97_1, capital: C97_2, servicio_deuda: C97_3}
-  2026:
-    anio_dato: 2025
-    confianza: alta
-    ingresos: {archivo: Base_de_Datos_F01_RENAMU2026.csv, informo: VFI_C96, total: C96, corrientes: C96_1, capital: C96_2, transferencias: C96_3, financiamiento: C96_4}
-    gastos:   {archivo: Base_de_Datos_F01_RENAMU2026.csv, informo: VFI_C97, total: C97, corrientes: C97_1, capital: C97_2, servicio_deuda: C97_3}
+  usa_srtm:              {codigo: P16_5,    tipo: opcion, si: "5", referencia: situacion, kpis: "6.3"}
+  personal_planilla:     {codigo: P19D_T,   tipo: conteo, filtro: P19,  referencia: 31dic, kpis: "1.2 · contexto D6"}
+  personal_locacion:     {codigo: P19A_1_T, tipo: conteo, filtro: P19A, referencia: 31dic, kpis: "1.2 · contexto D6"}
+  mesa_partes_virtual:   {codigo: P30_7,    tipo: opcion, si: "7", referencia: situacion, kpis: "6.1 · 6.2"}
+  pago_web:              {codigo: P31_3,    tipo: opcion, si: "3", referencia: situacion, kpis: "4.1 · 6.1 · 6.2"}
+  pago_billetera:        {codigo: P31_6,    tipo: opcion, si: "6", referencia: situacion, desde: 2024, kpis: "6.1"}
+  personal_rentas:       {codigo: P32_1_T,  tipo: conteo, filtro: P32,  referencia: 31dic, kpis: "2.1 · 2.2 · 3.1 · 3.4 · 4.4 · A.3"}
+  area_coactiva:         {codigo: P33A,     tipo: sino, si: ["1", "2"], "no": ["3"], referencia: situacion, kpis: "4.2"}
+  licencias_edificacion:
+    codigo:  [P35A_1, P35A_2, P35A_3, P35A_4, P35A_5, P35A_6, P35A_7, P35A_8, P35A_9, P35A_10, P35A_11]
+    filtro:  [P35_1,  P35_2,  P35_3,  P35_4,  P35_5,  P35_6,  P35_7,  P35_8,  P35_9,  P35_10,  P35_11]
+    tipo: conteo
+    referencia: anio
+    kpis: "6.4"
+    nota: "Suma de las licencias de edificación otorgadas por tipo. En 2023 hay además un salto del bloque completo (P35_i y P35A_i vacíos): también es 0."
+  obras_verificadas:     {codigo: P36_2,    tipo: conteo, filtro: P36,  referencia: anio, kpis: "6.4"}
+  residuos_kg_dia:       {codigo: P41_1,    tipo: conteo, filtro: P40_1, responde: ["1", "2", "3", "4"], referencia: anio, kpis: "5.1 · 5.4"}
+  relleno_sanitario:     {codigo: P44_1,    tipo: sino,   filtro: P40_1, responde: ["1", "2", "3", "4"], referencia: anio, kpis: "5.2"}
+  serenazgo:             {codigo: P69_1,    tipo: sino,   referencia: 31dic, kpis: "5.1 · 5.2"}
+  serenos:               {codigo: P69_1_T,  tipo: conteo, filtro: P69_1, referencia: 31dic, kpis: "5.3"}
+  oficina_ambiental:     {codigo: P96,      tipo: sino,   referencia: situacion, kpis: "5.2"}
+  ing_corrientes:        {codigo: C96_1,    tipo: monto,  referencia: anio, kpis: "auditoría (frente al SIAF)"}
+  gas_corrientes:        {codigo: C97_1,    tipo: monto,  referencia: anio, kpis: "1.2"}
