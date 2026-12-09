@@ -25,12 +25,15 @@ formularios:
     3B: recaudacion              # recaudación del predial, mensual (año actual y años anteriores)
     3C: saldos                   # saldos por cobrar del predial
     3D: emision_final            # emisión final del predial (desde 2023): explica en A.4 la cobranza > 100 % de la emisión inicial
+    4B: arbitrio_emision         # emisión inicial de arbitrios por tipo (desde la aplicación 2024); sin KPI hoy
+    4C: arbitrio_recaudacion     # recaudación mensual de arbitrios (2024 y enero–abril 2025); sin KPI hoy
   cuestionario: [2A, 2B, 2C, 2D, 2E, 2F]
-  fuera_de_alcance:
+  # Formularios que vienen vacíos en los datos abiertos: solo la llave, todas las columnas en cero (04a, 4.4).
+  # Sus filas se descartan como "formulario sin valores". Lo mismo pasa con un bloque aplicación × periodo
+  # de un formulario usado si no trae ningún valor (el 4C desde la aplicación 2025, periodo 2).
+  sin_valores:
     3E: "Contribuyentes con beneficio tributario (desde 2025)"
-    4A: "Arbitrios: tipos que recauda"
-    4B: "Arbitrios: emisión inicial. Reutiliza columnas del predial (NUM_EMISIONPREDIAL_*, MON_RECAUD*)"
-    4C: "Arbitrios: recaudación. Reutiliza columnas del predial (MON_SALDOPREDIAL_*)"
+    4A: "Arbitrios: tipos que recauda (solo trae una marca, no montos)"
     4D: "Arbitrios: emisión final"
     4E: "Arbitrios: saldos por cobrar"
 
@@ -54,6 +57,18 @@ esat:
       saldo_coactivo: MON_SALDOPREDIAL_COAC
     3D:
       emision_final_monto: MON_EMISIONPREDIAL_INSO
+    # Arbitrios: el formulario reutiliza columnas del predial. El tipo de cada columna se verificó contra el
+    # SIAF (04a, 4.4): la emisión de cada tipo coincide con lo recaudado de ese arbitrio en el SIAF.
+    4B:
+      arbitrio_emision_limpieza: MON_RECAUDACTUAL_ORDIN
+      arbitrio_emision_parques: MON_RECAUDACTUAL_COAC
+      arbitrio_emision_serenazgo: MON_RECAUDANTER_ORDI
+      arbitrio_predios_limpieza: NUM_EMISIONPREDIAL_AFECTO
+      arbitrio_predios_parques: NUM_EMISIONPREDIAL_CASA
+      arbitrio_predios_serenazgo: NUM_EMISIONPREDIAL_OTROS
+    4C:
+      arbitrio_recaudacion_ordinaria: MON_SALDOPREDIAL_ORD
+      arbitrio_recaudacion_coactiva: MON_SALDOPREDIAL_COAC
   version:
     emision_inicial:
       regla: "Aplicación t, periodo 1, año estadístico t"
@@ -67,6 +82,11 @@ esat:
       nota: "El saldo de t que trae la aplicación t (periodo 2) es anterior al cierre; en 2025 tiene un valor atípico (más de S/ 6 000 millones)"
     emision_final:
       regla: "Aplicación t, periodo 1 o 2 (el más reciente), año estadístico t; solo desde 2023"
+    arbitrio_emision:
+      regla: "Igual que la emisión inicial del predial: aplicación t, periodo 1; si falta, aplicación t + 1 (así entra 2023)"
+    arbitrio_recaudacion:
+      regla: "Igual que la recaudación del predial: aplicación t, meses 1–12; si un mes viene en los dos periodos, el más reciente"
+      nota: "Solo 2024 completo y 2025 enero–abril: desde la aplicación 2025, periodo 2, el formulario viene vacío"
 
 # ---------------------------------------------------------------------------------------------------
 # Cuestionario (rentas_preguntas.csv + rentas_respuestas.csv)
@@ -84,6 +104,10 @@ esat:
 # kpis: KPIs de metricas/KPIs_dashboards.md que usan la variable.
 # confianza baja = el texto no dice a qué año se refiere; se asume la referencia indicada.
 # ---------------------------------------------------------------------------------------------------
+# Preguntas sin variable: también pasan a Silver (con_kpi = false), con su código, su texto y el valor
+# según el tipo del catálogo (TIPO_CUESTIONARIO_ID: 1 entero, 11 monto, 3 fecha, 4 sí/no, 6 casilla,
+# 7 opción). No se verificó a qué año se refieren: se guardan con el año de aplicación. El texto libre
+# (tipo 2) no pasa, por privacidad.
 cuestionario:
   periodo: {2022: 1, 2023: 2, 2024: 2, 2025: 2, 2026: 1}
 

@@ -58,6 +58,7 @@ consumo/      Power BI, Streamlit y modelo (leen solo de Gold)
 | Silver | `data/silver/05a_silver_renamu_mapeo.ipynb` | RENAMU: selección de variables y códigos por edición | `data/silver/renamu_mapeo.yaml` |
 | Silver | `data/silver/05b_silver_renamu.ipynb` | RENAMU: variables de los KPIs (2021–2026), limpieza, reglas de calidad y cuadre | `data/silver/renamu_municipal/` (11 313 filas) |
 | Gold | `data/gold/06a_gold_modelo.ipynb` | Modelo estrella: 4 dimensiones y 5 hechos (SIAF por mes), perfil por municipalidad × año, reglas y cuadre con Silver | `data/gold/dim_*.parquet`, `data/gold/fact_*.parquet` |
+| Gold | `data/gold/06b_gold_auditoria.ipynb` | Modelo de auditoría: corridas, tablas, reglas, volúmenes, embudo de filas con su motivo, cambios y alertas | `data/gold/aud_*.parquet` |
 
 Cada notebook que descarga o transforma datos escribe una línea en la bitácora de su capa, y la auditoría las junta en `data/auditoria/volumenes.parquet` (filas, tamaño y fecha de los datos por capa y fuente).
 
@@ -82,7 +83,7 @@ spark = crear_sesion()
 | 0 — Preparación | ✅ Cerrada (2026-11-20) |
 | 1 — Bronze: descarga y perfilado | ✅ Cerrada · `data/bronze/` (sobrescritura validada y bitácora por fuente, 2026-11-22) |
 | 2 — Silver | ✅ SIAF · SISMEPRE · RENAMU (`data/silver/`); falta la corrida final desde cero |
-| 3 — Gold | 🔄 `06a_gold_modelo` ✅: estrella de 4 dimensiones y 5 hechos en `data/gold/*.parquet`; faltan `06b` (auditoría) y `07` (KPIs) |
+| 3 — Gold | 🔄 `06a_gold_modelo` ✅ (estrella de 4 dimensiones y 5 hechos) y `06b_gold_auditoria` ✅ (embudo de filas de Bronze a Gold); falta `07` (KPIs) |
 | 4 — Consumo (Power BI) | — |
 | 5 — Modelo predictivo (opcional) | — |
 

@@ -524,3 +524,44 @@ reglas_calidad:
     severidad: critica
     accion: detener
     fase_alta: 3
+
+  # --- Gold: modelo de auditoría (06b_gold_auditoria) ---
+  - id: GLD-AUD-001
+    dimension: unicidad
+    capa: gold
+    fuente: todas
+    descripcion: "Llave única en cada tabla de auditoría (aud_dim_*: su id; aud_fact_paso: corrida × origen × destino × orden; aud_fact_verificacion: corrida × orden; aud_fact_volumen: corrida × capa × tabla)"
+    regla: "count(*) = count(distinct llave)"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-AUD-002
+    dimension: integridad
+    capa: gold
+    fuente: todas
+    descripcion: "Integridad: cada run_id, regla_id, fuente y tabla de los hechos de auditoría existe en su dimensión"
+    regla: "fact.clave in dim.clave"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-AUD-003
+    dimension: consistencia
+    capa: gold
+    fuente: todas
+    descripcion: "Embudo de filas: en cada paso, antes − filas = después; cada paso empieza donde termina el anterior; el inicio y el final coinciden con los volúmenes de las tablas; y las filas de Bronze se reparten completas entre sus embudos"
+    regla: "filas_antes − filas = filas_despues; volumen(origen) = inicio; volumen(destino) = final; Σ inicios desde Bronze = volumen Bronze"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-AUD-004
+    dimension: completitud
+    capa: gold
+    fuente: todas
+    descripcion: "Cobertura: toda tabla Silver y todo hecho de Gold de la última corrida tiene su embudo de filas"
+    regla: "tablas(volumen, última corrida) ⊆ tablas_destino(pasos)"
+    severidad: critica
+    accion: detener
+    fase_alta: 3

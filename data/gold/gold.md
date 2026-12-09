@@ -5,7 +5,7 @@ Gold junta las tablas de Silver en un **modelo estrella** para los dashboards. L
 | Notebook | Qué hace | Estado |
 | --- | --- | --- |
 | `06a_gold_modelo` | Comprueba la llave entre fuentes; arma las 4 dimensiones y los 5 hechos del modelo analítico; cuadra con Silver | ✅ |
-| `06b_gold_auditoria` | Arma el modelo de auditoría: ejecuciones, reglas, volúmenes, verificaciones, cambios y alertas | Pendiente |
+| `06b_gold_auditoria` | Arma el modelo de auditoría: ejecuciones, tablas, reglas, volúmenes, **embudo de filas**, verificaciones, cambios y alertas | ✅ |
 | `07_gold_kpis` | Recalcula las lecturas de los KPIs y las compara con `metricas/KPIs_dashboards.md` | Pendiente |
 
 > El mapeo del SIAF, que al principio iba en Gold, se movió a Silver (`03a_silver_siaf_mapeo`) para que las tres fuentes sigan el mismo patrón.
@@ -19,7 +19,7 @@ Son **dos modelos separados**, sin relación entre ellos:
 | Modelo | Para qué | Tablas |
 | --- | --- | --- |
 | **Analítico** | Los 6 dashboards y los KPIs A.1–A.5, que son sobre municipalidades | 4 dimensiones + 5 hechos |
-| **Auditoría del pipeline** | Cómo corrió cada capa: filas, reglas, cambios y alertas | 3 dimensiones + 4 hechos, con prefijo `aud_` |
+| **Auditoría del pipeline** | Cómo corrió cada capa: por qué bajan las filas, reglas, cambios y alertas | 4 dimensiones + 5 hechos, con prefijo `aud_` |
 
 ## 1. Modelo analítico
 
@@ -183,8 +183,8 @@ erDiagram
 | `fact_municipalidad_anio` | municipalidad × año en que aparece en al menos una fuente | 13 221 | las cuatro fuentes |
 | `fact_siaf` | municipalidad × año × mes | 156 238 (13 220 municipalidades × año) | `siaf_municipal` (mensual) |
 | `fact_renamu` | municipalidad × año (2020–2025) | 11 313 | `renamu_municipal` |
-| `fact_esat` | municipalidad × año (2020–2026) | 5 366 | `sismepre_esat` |
-| `fact_cuestionario` | municipalidad × año (2022–2026) | 3 792 | `sismepre_cuestionario`, pasado de largo a ancho |
+| `fact_esat` | municipalidad × año (2020–2026) | 5 366 | `sismepre_esat` (solo las medidas del predial) |
+| `fact_cuestionario` | municipalidad × año (2022–2026) | 3 792 | `sismepre_cuestionario` (solo `con_kpi`), pasado de largo a ancho |
 
 ### 1.2 Reglas del modelo
 
@@ -278,6 +278,10 @@ erDiagram
     aud_dim_ejecucion ||--o{ aud_fact_volumen : "run_id"
     aud_dim_ejecucion ||--o{ aud_fact_verificacion : "run_id"
     aud_dim_ejecucion ||--o{ aud_fact_cambio : "run_id"
+    aud_dim_ejecucion ||--o{ aud_fact_paso : "run_id"
+    aud_dim_tabla ||--o{ aud_fact_paso : "tabla_origen_id / tabla_destino_id"
+    aud_dim_tabla ||--o{ aud_fact_volumen : "tabla_id"
+    aud_dim_tabla ||--o{ aud_fact_alerta : "tabla_id"
     aud_dim_regla ||--o{ aud_fact_verificacion : "regla_id"
     aud_dim_regla ||--o{ aud_fact_alerta : "regla_id"
     aud_dim_fuente ||--o{ aud_fact_volumen : "fuente"
@@ -291,6 +295,7 @@ erDiagram
         timestamp fin_utc
         double duracion_min
         bool es_ultima "ultima corrida de ese notebook"
+        bool vigente "el notebook existe hoy"
     }
     aud_dim_regla {
         string regla_id PK "p. ej. SLV-F1-009"
@@ -300,6 +305,26 @@ erDiagram
         string descripcion
         string severidad
         string accion "cuarentena, registrar, detener"
+    }
+    aud_dim_tabla {
+        string tabla_id PK "capa.tabla"
+        string capa
+        string tabla
+        string fuente
+        string descripcion
+        string una_fila_por
+        bool vigente
+    }
+    aud_fact_paso {
+        string run_id FK
+        string tabla_origen_id FK
+        string tabla_destino_id FK
+        int orden
+        string tipo "fuera_de_alcance, descartada, agregacion..."
+        string motivo
+        bigint filas_antes
+        bigint filas "salen o se juntan"
+        bigint filas_despues
     }
     aud_dim_fuente {
         string fuente PK "F1, F2, F3"
@@ -351,8 +376,10 @@ erDiagram
 | `aud_dim_ejecucion` | corrida de un notebook | bitácoras `data/<capa>/bitacora_ejecuciones.jsonl` |
 | `aud_dim_regla` | regla de calidad | `config.yaml → reglas_calidad`, más las reglas de Gold del A.4 (cobranza > 100 % de la emisión, deuda generada > 100 % del predial) |
 | `aud_dim_fuente` | fuente | `config.yaml → fuentes` |
-| `aud_fact_volumen` | corrida × tabla | `data/auditoria/volumenes.parquet` (ya existe) |
-| `aud_fact_verificacion` | corrida × regla | bloque `verificaciones` de cada bitácora |
+| `aud_dim_tabla` | capa × tabla | volúmenes y pasos de las bitácoras |
+| `aud_fact_volumen` | corrida × tabla | bloque `volumenes` de cada bitácora |
+| `aud_fact_paso` | corrida × origen × destino × paso | bloque `pasos` de cada bitácora: cada notebook anota su embudo con `auditoria.embudo` |
+| `aud_fact_verificacion` | corrida × verificación | bloque `verificaciones` de cada bitácora |
 | `aud_fact_cambio` | corrida × paso de limpieza | bloque `cambios_limpieza` de cada bitácora |
 | `aud_fact_alerta` | tabla × regla × municipalidad × año | `_alertas` de las tablas Silver y las alertas de Gold. En `siaf_ingreso`, las filas se cuentan por municipalidad × año |
 
@@ -430,5 +457,38 @@ Cada tabla lleva `_run_id`.
 | `GLD-TODAS-001` | Llave única en las 9 tablas | OK |
 | `GLD-TODAS-002` | Integridad referencial | OK |
 | `GLD-TODAS-003` | Un perfil por municipalidad × año en los 5 hechos | OK |
-| `GLD-TODAS-004` | Cuadre con Silver: filas y 42 medidas (montos, n.º de sí y las 35 013 respuestas) | OK, exacto |
+| `GLD-TODAS-004` | Cuadre con Silver: filas y 42 medidas (montos, n.º de sí y las 35 013 respuestas con KPI) | OK, exacto |
 | `GLD-TODAS-005` | Cobertura y marcas `en_*` | OK |
+
+---
+
+## 06b — Resultado
+
+**Modelo de auditoría** en `data/gold/aud_*.parquet` (unos 130 KB), con las reglas `GLD-AUD-001` a `004` en OK.
+
+| Tabla | Filas |
+| --- | --- |
+| `aud_dim_ejecucion` | 51 (6 corridas actuales) |
+| `aud_dim_tabla` | 24 |
+| `aud_dim_regla` | 59 (42 de `config.yaml` y 17 del perfilado de Bronze) |
+| `aud_dim_fuente` | 4 |
+| `aud_fact_volumen` | 107 |
+| `aud_fact_paso` | 26 |
+| `aud_fact_verificacion` | 392 |
+| `aud_fact_cambio` | 202 |
+| `aud_fact_alerta` | 21 073 |
+
+**Embudo de filas (decisión 2026-12-09):** cada notebook anota en su bitácora los pasos por los que bajan sus filas (`src/auditoria.embudo`), con tipo y motivo. Los tipos son:
+- **salen:** `fuera_de_alcance`, `fuera_del_periodo`, `descartada`, `cuarentena`, `catalogo`;
+- **se juntan:** `consolidacion`, `agregacion`, `pivote`;
+- **no pasan, pero siguen en su tabla:** `filtro`;
+- **pasan igual:** `sin_cambio`.
+
+`GLD-AUD-003` comprueba que:
+- cada paso cuadra (antes − filas = después);
+- los pasos se encadenan;
+- el inicio y el final coinciden con los volúmenes de las tablas;
+- las filas de Bronze se reparten completas: SIAF 15 204 055, SISMEPRE 493 843 y RENAMU 2 240 471.
+
+**Estado actual:** es la última corrida de cada notebook vigente. Las corridas del antiguo `03_siaf` y la tabla `renamu_finanzas` quedan en el historial con `vigente = no`.
+

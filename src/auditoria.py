@@ -13,6 +13,9 @@ pueda comparar capas, la línea trae un bloque `volumenes` con el mismo formato 
 - fecha_datos          : fecha (AAAA-MM-DD) de la versión de los datos medidos.
 Los campos extra de cada capa (descargados, filas_cuarentena, ...) se conservan.
 
+Cada línea puede traer además un bloque `pasos` (ver `embudo`): el recorrido de las filas de una tabla
+a otra, paso a paso, con su motivo. Con eso la auditoría explica por qué baja cada tabla.
+
 `construir_auditoria()` lee todas las bitácoras, despliega `volumenes` (una fila por ejecución ×
 fuente × tabla), ordena por fecha y capa, y escribe data/auditoria/volumenes.parquet.
 """
@@ -45,6 +48,43 @@ def volumen(capa: str, fuente: str, tabla: str, *, filas: int, archivos: int, by
     """Arma un registro de volumen con el formato común de auditoría."""
     return {"capa": capa, "fuente": fuente, "tabla": tabla, "archivos": int(archivos),
             "filas": int(filas), "bytes": int(bytes), "fecha_datos": fecha_datos, **extra}
+
+
+TIPOS_PASO = {
+    "fuera_de_alcance": "sale: no es objeto del estudio",
+    "fuera_del_periodo": "sale: fuera de 2020–2026",
+    "descartada": "sale: repetida u otra versión del mismo dato, o sin valores",
+    "cuarentena": "sale: no se puede leer (va a data/quarantine)",
+    "catalogo": "sale: catálogo para traducir códigos, no son datos",
+    "consolidacion": "se juntan: copias que se suman en una fila (el monto no cambia)",
+    "agregacion": "se juntan: varias filas forman una (sumas por mes, por variable…)",
+    "filtro": "no pasa a esta tabla, pero sigue en la tabla de origen",
+    "pivote": "se juntan: de largo a ancho",
+    "sin_cambio": "pasa igual",
+}
+
+
+def embudo(fuente: str, origen: tuple[str, str], destino: tuple[str, str], filas_inicio: int,
+           etapas: list[tuple[str, str, int]]) -> list[dict[str, Any]]:
+    """Recorrido de las filas de `origen` (capa, tabla) a `destino` (capa, tabla).
+
+    etapas: (tipo, motivo, filas) en orden; filas = las que salen o se juntan en ese paso.
+    Cada paso guarda filas_antes y filas_despues, con filas_antes − filas = filas_despues.
+    Los pasos con 0 filas se omiten; si no queda ninguno, se anota un paso `sin_cambio`.
+    """
+    pasos, antes = [], int(filas_inicio)
+    etapas = [e for e in etapas if int(e[2])] or [("sin_cambio", "pasa igual", 0)]
+    for i, (tipo, motivo, n) in enumerate(etapas, 1):
+        if tipo not in TIPOS_PASO:
+            raise ValueError(f"tipo de paso desconocido: {tipo}")
+        n = int(n)
+        if n < 0 or n > antes:
+            raise ValueError(f"{origen} → {destino}, paso {i}: {n} filas de {antes}")
+        pasos.append({"fuente": fuente, "capa_origen": origen[0], "tabla_origen": origen[1],
+                      "capa_destino": destino[0], "tabla_destino": destino[1], "orden": i, "tipo": tipo,
+                      "motivo": motivo, "filas_antes": antes, "filas": n, "filas_despues": antes - n})
+        antes -= n
+    return pasos
 
 
 def escribir_bitacora(capa: str, registro: dict[str, Any]) -> Path:

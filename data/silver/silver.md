@@ -239,8 +239,8 @@ Cada variable lleva en el mapeo los KPIs que la usan (`kpis`). Solo se mapea lo 
 | Tabla | Una fila por | Contenido |
 | --- | --- | --- |
 | `sismepre_entidad` | municipalidad × año de aplicación | `sec_ejec`, `ubigeo` (puente desde el SIAF), clasificación. Estar en la tabla = tener meta del predial ese año |
-| `sismepre_esat` | municipalidad × año del dato | emisión, recaudación del año y de años anteriores, saldo al cierre, emisión final, meses informados, año completo, versión usada |
-| `sismepre_cuestionario` | municipalidad × año del dato × variable (formato largo) | valor (texto o número), referencia, aplicación de origen, confianza |
+| `sismepre_esat` | municipalidad × año del dato | emisión, recaudación del año y de años anteriores, saldo al cierre, emisión final, meses informados, año completo, versión usada; y, sin KPI hoy, los arbitrios (4B emisión por tipo, 4C recaudación) |
+| `sismepre_cuestionario` | municipalidad × año del dato × variable (formato largo) | valor (texto o número), `con_kpi`, código y texto de la pregunta, referencia, aplicación de origen, confianza. Entran también las preguntas sin KPI, salvo el texto libre |
 
 - **Cruce con las demás fuentes:** `ubigeo` + año del dato.
 - **Trazabilidad:** las mismas 6 columnas del SIAF y el RENAMU.
@@ -251,6 +251,14 @@ Cada variable lleva en el mapeo los KPIs que la usan (`kpis`). Solo se mapea lo 
   - `SLV-F2-004`: todo formulario está en el catálogo;
   - se registran las respuestas duplicadas y los años incompletos;
   - `SLV-TODAS-001`: no pasan datos personales.
+
+**Arbitrios y formularios vacíos (4.4, decisión 2026-12-09):** lo que solo no tiene KPI se conserva; se descarta solo lo repetido o lo que no trae datos.
+- **3E, 4A, 4D y 4E vienen vacíos en los datos abiertos:** solo la llave, todos los montos en cero.
+- **4B (emisión de arbitrios) trae datos desde la aplicación 2024.** Reutiliza columnas del predial. Cada una es un tipo de arbitrio, verificado contra el SIAF en tres municipalidades de Lima:
+  - `MON_RECAUDACTUAL_ORDIN` = limpieza;
+  - `MON_RECAUDACTUAL_COAC` = parques;
+  - `MON_RECAUDANTER_ORDI` = serenazgo.
+- **4C (recaudación mensual de arbitrios) solo trae 2024 completo y enero–abril de 2025.** Desde la aplicación 2025, periodo 2, viene vacío.
 
 **Mapeo:** `data/silver/sismepre_mapeo.yaml` es la fuente única de formularios, columnas, reglas de versión e ids de preguntas. `04a` lo verifica y `04b` lo usa.
 
@@ -289,7 +297,7 @@ Corre en unos 35 segundos.
 | Textos con espacios sobrantes | `RESPUESTA_TEXTO`, casi todo texto libre | 1 126 |
 | Nulos en llaves, valores no numéricos o negativos | — | 0 |
 | Misma pregunta respondida dos veces | `respuestas` 2022 (150 pares) y 2023 (92) | 242 pares; 68 con valor distinto |
-| Fuera de alcance | aplicaciones 2017–2019, arbitrios y 3E, preguntas sin KPI | ver paso 3.4 |
+| Fuera de alcance | aplicaciones 2017–2019, años fuera de 2020–2026, texto libre | ver paso 3.4 |
 
 **En el ESAT no hay celdas vacías:** un formulario deja en **0** las columnas que no usa. Por eso cada medida se toma solo de su formulario.
 
@@ -300,7 +308,7 @@ Corre en unos 35 segundos.
 | 3.1 | Espacios sobrantes y vacíos a nulos | 1 139 valores (sin ejemplos en pantalla: es texto libre) |
 | 3.2 | **Tipado:** muestra la tabla de tipos antes y después; años, periodos, meses e ids a `int`, cantidades a `bigint`, montos a `double`; `SEC_EJEC` y textos siguen como texto. Usa `try_cast` | 9 no convertidos: las 9 filas dañadas |
 | 3.3 | **Nulos tras el tipado**, con un aviso por columna (llave: debe estar completa; valor: puede faltar) | Llaves sin nulos |
-| 3.4 | **Alcance:** marca lo que el proyecto no usa | Fuera de alcance: entidad 8 779, ESAT 68 818, respuestas 277 028 |
+| 3.4 | **Alcance:** marca lo que queda fuera del período o es texto libre. Las preguntas sin KPI y los arbitrios **sí entran** | Fuera de alcance: entidad 8 779, ESAT 25 553, respuestas 36 845 (36 836 sin las dañadas) |
 | 3.5 | **`ubigeo`** desde el Silver del SIAF (`sec_ejec` → `ubigeo`, 1 894 sin ambigüedad) | Todas las municipalidades del SISMEPRE lo encuentran |
 
 ### 4. Cuarentena (reglas críticas por fila)
@@ -322,12 +330,16 @@ Corre en unos 35 segundos.
   | Recaudación | suma de los meses de la aplicación *t* | 2020: total anual de la aplicación 2021 |
   | Saldo | aplicación *t + 1*, periodo 1 | — |
   | Emisión final | aplicación *t*, último periodo | — |
+  | Arbitrios: emisión (4B) | igual que la emisión | igual |
+  | Arbitrios: recaudación (4C) | igual que la recaudación (si un mes viene en dos periodos, el más reciente) | — |
 
-  Cada fila lleva la versión usada (`version_*`), `meses_informados` y `anio_completo`.
+  Cada fila lleva la versión usada (`version_*`), `meses_informados`, `anio_completo` y `arbitrio_meses_informados`.
+  Los bloques aplicación × periodo de un formulario **sin ningún valor** se descartan como *formulario sin valores* (25 962 filas). Entre ellos está el 3D de 2026, periodo 2: 16 filas en cero, porque el año no ha cerrado.
 - **`sismepre_cuestionario`:** formato largo (municipalidad × año del dato × variable):
   - en las respuestas repetidas se usa la de mayor `RESPUESTA_ID`;
   - **el número se toma de la columna que indica el tipo de la pregunta**, porque el mismo monto cambia de columna entre años;
-  - una variable con varias preguntas (deuda por fiscalización en 2026) se suma.
+  - una variable con varias preguntas (deuda por fiscalización en 2026) se suma;
+  - **las preguntas sin KPI** entran con `con_kpi = false`, `variable = pregunta_<id>`, el texto de la pregunta y el valor según su tipo en el catálogo (entero, monto, fecha, sí/no, casilla u opción). No se verificó a qué año se refieren: llevan `referencia = sin verificar` y el año de aplicación.
 
 - **5.4 Tablas normalizadas:** antes de las reglas se muestra cómo quedan las tres tablas:
   - sus columnas con tipo y nulos (los nulos del ESAT son datos que no existen: la emisión final antes de 2023, el saldo de 2026);
@@ -335,7 +347,7 @@ Corre en unos 35 segundos.
   - el registro de cambios de todos los pasos;
   - un ejemplo (Municipalidad de Lima, `150101`) en las tres tablas.
 
-  Lo único que se pierde de verdad son las 9 filas dañadas que van a cuarentena. Lo demás es otra versión del mismo dato o un tema sin KPI.
+  Lo único que se pierde de verdad son las 9 filas dañadas que van a cuarentena. Lo demás es otra versión del mismo dato, un formulario sin valores, un año fuera del período o texto libre.
 
 Sobre la emisión de respaldo: el 04a mostró que la aplicación *t + 1* repite la emisión del año *t* casi igual. La recaudación anual que trae la aplicación *t + 1* (mes 13) **no** coincide con la suma de los meses (difiere en más del 5 % en una de cada cuatro municipalidades), así que no se usa como respaldo.
 
@@ -345,9 +357,9 @@ Sobre la emisión de respaldo: el 04a mostró que la aplicación *t + 1* repite 
 | --- | --- | --- | --- |
 | `SLV-F2-002` | Una clasificación por municipalidad | Registrar | 0 de 1 449 |
 | `SLV-F2-004` | Formulario en el catálogo (aplicaciones 2021–2026) | Registrar | 0 |
-| `SLV-F2-005` | Una respuesta por pregunta (nueva) | Registrar | 30 filas |
+| `SLV-F2-005` | Una respuesta por pregunta (nueva) | Registrar | 223 filas (30 en variables con KPI) |
 | `SLV-F2-006` | Recaudación con 12 meses (nueva) | Registrar | 1 346 (639 son de 2026, año parcial) |
-| `SLV-F2-007` | Atípicos (nueva). ESAT: saldo o emisión final > 10 × emisión **y** > S/ 1 millón. Cuestionario: > 100 × la mediana | Registrar | 18 ESAT + 39 cuestionario |
+| `SLV-F2-007` | Atípicos (nueva). ESAT: saldo o emisión final > 10 × emisión **y** > S/ 1 millón. Cuestionario (solo variables con KPI): > 100 × la mediana | Registrar | 18 ESAT + 39 cuestionario |
 | `SLV-F2-008` | Valores válidos (nueva) | Registrar | 0 |
 | `SLV-TODAS-001` | Sin columnas de datos personales | Detener | OK |
 | `SLV-TODAS-002` | Cada fila de Bronze termina en un destino, y los montos no cambian | Detener | OK |
@@ -359,14 +371,14 @@ Sobre la emisión de respaldo: el 04a mostró que la aplicación *t + 1* repite 
 
 | Origen | Carga cruda | Usadas | Descartadas | Cuarentena | Fuera de alcance |
 | --- | --- | --- | --- | --- | --- |
-| `entidad_estado` | 20 391 | 6 570 | 5 042 | 0 | 8 779 |
-| `esat_estadistica_atm` | 149 546 | 53 585 | 27 143 | 0 | 68 818 |
-| `respuestas` | 322 675 | 35 573 | 30 | 9 | 287 063 |
+| `entidad_estado` | 20 391 | 6 570 | 5 042 (otro periodo del mismo año) | 0 | 8 779 (aplicaciones antes de 2020) |
+| `esat_estadistica_atm` | 149 546 | 68 905 | 55 088: 29 126 (otra versión del mismo año) + 25 962 (formulario sin valores: 3E, 4A, 4D, 4E y el 4C desde 2025-p2) | 0 | 25 553 (aplicaciones 2017–2019 y años fuera de 2020–2026) |
+| `respuestas` | 322 675 | 285 607 | 223 (respuestas repetidas) | 9 (filas dañadas) | 36 836 (texto libre, por privacidad) |
 
 - **Silver:**
   - `sismepre_entidad`: 6 570 filas, por `anio`;
-  - `sismepre_esat`: 5 366 filas, por `anio_dato`;
-  - `sismepre_cuestionario`: 35 013 filas (12 variables, 2022–2026), por `anio_dato`.
+  - `sismepre_esat`: 5 366 filas y 37 columnas (con los arbitrios), por `anio_dato`;
+  - `sismepre_cuestionario`: 285 047 filas, por `anio_dato`: 35 013 de las 12 variables con KPI y 250 034 de preguntas sin KPI (2022–2026).
 
   Se vuelven a leer y se verifica el conteo.
 - **Cuarentena:** `data/quarantine/sismepre/`, con 9 filas. Guarda la tabla, el número de fila, la regla y el motivo, **sin el texto de la fila**: es texto libre de la municipalidad.
@@ -376,6 +388,7 @@ Sobre la emisión de respaldo: el 04a mostró que la aplicación *t + 1* repite 
 **Para Gold:**
 - **Clasificación:** es fija por municipalidad. La que no está en `sismepre_entidad` lleva "Sin clasificación".
 - **Cobranza:** los KPIs de cobranza (4.1, 4.2) usan solo `anio_completo = true`.
+- **Cuestionario:** Gold lee solo `con_kpi = true`. Las columnas `arbitrio_*` del ESAT no pasan a `fact_esat` mientras no haya un KPI que las use.
 - **Cruces:** con el SIAF y el RENAMU por `ubigeo` + año del dato.
 - **Alertas:** las filas con `_alertas` se revisan en el dashboard de auditoría.
 
