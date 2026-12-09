@@ -83,7 +83,7 @@ Final_BI/
 │   │   ├── renamu_mapeo.yaml    #   códigos del RENAMU por edición (fuente única para 05a y 05b)
 │   │   ├── bitacora_ejecuciones.jsonl
 │   │   └── siaf_ingreso/ · renamu_finanzas/   (Parquet; 04_sismepre pendiente)
-│   ├── gold/                    # Fase 3: gold.md, 06a_gold_modelo ✅, 06b_gold_auditoria ✅ y sus Parquet; 07 pendiente
+│   ├── gold/                    # Fase 3: gold.md, 06a_gold_modelo ✅, 06b_gold_auditoria ✅, 07_gold_kpis ✅ (kpis.yaml) y sus Parquet
 │   ├── quarantine/              # filas rechazadas por reglas críticas (Parquet, con motivo)
 │   └── auditoria/               # volumenes.parquet: filas, tamaño y fecha de los datos por capa y fuente
 ├── .spark_tmp/                  # temporales de Spark (no se versiona; en WSL /tmp está en memoria)
@@ -100,7 +100,7 @@ Final_BI/
 | 0 Preparación | `data/00_prueba_spark` | ✅ | Spark crea su sesión, lee un CSV y escribe y lee Parquet |
 | 1 Bronze | `01_bronze_descarga`, `02_bronze_perfilado` | ✅ | 3 fuentes en el manifest con hash y filas; sobrescritura validada; el perfilado es solo exploración (D-014, D-015) |
 | 2 Silver | `03a`/`03b` SIAF ✅ · `04a`/`04b` SISMEPRE ✅ · `05a`/`05b` RENAMU ✅ (a = mapeo, b = limpieza y tablas) | ✅ | Silver + cuarentena + fuera de alcance = Bronze; reglas críticas en OK |
-| 3 Gold | `06a_gold_modelo` ✅, `06b_gold_auditoria` ✅, `07_gold_kpis` | 🔄 modelo aprobado: estrella de 4 dimensiones y 5 hechos (SIAF por mes) + modelo de auditoría aparte (`gold.md`) | Los totales cuadran con Silver; ningún hecho queda sin dimensión |
+| 3 Gold | `06a_gold_modelo` ✅, `06b_gold_auditoria` ✅, `07_gold_kpis` ✅ | ✅ estrella de 4 dimensiones y 5 hechos (SIAF por mes) + modelo de auditoría aparte + estrella de KPIs `dim_kpi` + `fact_kpi` (`gold.md`) | Los totales cuadran con Silver; ningún hecho queda sin dimensión |
 | 4 Consumo | Power BI (6 dashboards), Streamlit opcional | — | Los dashboards no transforman datos |
 | 5 Modelo | opcional | — | Lee solo de Gold |
 | Transversal | `src/auditoria.py` ✅ · `00_orquestador` *(propuesta; Airflow como opción)* | 🔄 | `data/auditoria/volumenes.parquet` con los volúmenes de cada ejecución; cada notebook anota su embudo de filas (`auditoria.embudo`), y `06b_gold_auditoria` arma el modelo `aud_` |

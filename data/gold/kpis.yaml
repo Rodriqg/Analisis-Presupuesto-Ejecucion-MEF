@@ -1,0 +1,796 @@
+# Catálogo de KPIs de los dashboards (lo lee 07_gold_kpis)
+#
+# Es la definición única de cada KPI: el 07 la calcula y escribe dim_kpi + fact_kpi,
+# y las medidas de Power BI se verifican contra fact_kpi. El texto largo
+# (interpretación, lectura, acción) sigue en metricas/KPIs_dashboards.md.
+#
+# Cada KPI se calcula sobre la BASE: una fila por municipalidad × año, armada en el 07
+# con los hechos de Gold (SIAF sumado por año) y los cortes de dim_perfil y dim_municipalidad.
+# Las expresiones son Python sobre columnas de la base (Series de pandas):
+#   - sí/no pasan a 1 / 0 / nulo; una comparación con nulo da falso;
+#   - .notna() pregunta si hay dato.
+#
+# calculo:
+#   suma         Σ num
+#   conteo       n.º de municipalidades que cumplen el filtro
+#   ratio        Σ num ÷ Σ den
+#   mediana      mediana de (num ÷ den) de cada municipalidad (solo den > 0)
+#   proporcion   n.º que cumple la condicion ÷ n.º del filtro (el universo)
+#   correlacion  correlación de Pearson entre num y den
+# total / grupos: el cálculo de la fila "Total" y el de los grupos, si difieren (p. ej. Σ ÷ Σ en el total y mediana por grupo).
+# mensual: true → se suma desde fact_siaf; en el año en curso, el año anterior se compara con los mismos meses.
+# cortes: columnas de la base por las que se agrupa; "a+b" es un corte doble (grupo y subgrupo).
+# meta.tipo: sube (≥ año anterior) · baja (≤ año anterior) · minimo · maximo · rango · ninguna.
+# unidad porcentaje: se guarda × 100 (29,3 y no 0,293).
+
+periodo: [2020, 2025]          # por defecto; el cuestionario empieza en 2022 y las tarjetas del SIAF llegan a 2026
+
+dashboards:
+  "1": Panorama financiero y dependencia
+  "2": Gestión tributaria
+  "3": Catastro y fiscalización predial
+  "4": Cobranza y morosidad del predial
+  "5": Servicios municipales y arbitrios
+  "6": Digitalización y herramientas de gestión
+  "A": Auditoría — calidad y consistencia de los datos
+
+cortes:
+  clasificacion: Clasificación A–G
+  meta_predial: Meta del predial
+  departamento: Departamento
+  tipo_municipalidad: Tipo de municipalidad
+  tramo_equipo_rentas: Tamaño del equipo de rentas
+  tramo_planilla: Tamaño del personal (planilla)
+  tramo_planilla_locacion: Tamaño del personal (planilla + locación)
+  quintil_autonomia: Quintil de autonomía fiscal
+  nivel_practicas: Nivel de prácticas tributarias
+  canales_digitales: N.º de canales digitales comparables
+  area_coactiva_grupo: Área de ejecución coactiva
+  pago_en_linea: Pago en línea
+
+kpis:
+  # ── Dashboard 1 — Panorama financiero y dependencia ──────────────────────
+  - id: "1.0"
+    nombre: Ingreso del año
+    dashboard: "1"
+    tipo: contexto
+    formula: Σ recaudado sin saldos de balance ni endeudamiento
+    calculo: suma
+    mensual: true
+    num: ingreso_anio
+    unidad: soles
+    anios: [2020, 2026]
+    cortes: [clasificacion]
+    meta: {tipo: ninguna, texto: No tiene; da la escala del dashboard}
+    fuentes: [SIAF]
+
+  - id: "1.1"
+    nombre: Autonomía fiscal
+    dashboard: "1"
+    tipo: kpi
+    formula: Σ ingresos propios ÷ Σ ingreso del año
+    calculo: ratio
+    num: ingresos_propios
+    den: ingreso_anio
+    filtro: en_siaf == 1
+    unidad: porcentaje
+    cortes: [clasificacion, meta_predial, departamento]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [SIAF, SISMEPRE]
+
+  - id: "1.2"
+    nombre: Cobertura del gasto corriente
+    dashboard: "1"
+    tipo: kpi
+    formula: "Ingresos propios ÷ gasto corriente. Total: Σ ÷ Σ; por tramo de personal: mediana"
+    calculo: ratio
+    total: ratio
+    grupos: mediana
+    num: ingresos_propios
+    den: gas_corrientes
+    filtro: (en_siaf == 1) & (gas_corrientes > 0)
+    unidad: porcentaje
+    cortes: [tramo_planilla, tramo_planilla_locacion, clasificacion]
+    meta: {tipo: sube, texto: "100 % a largo plazo; en el corto plazo, ≥ el año anterior"}
+    fuentes: [SIAF, RENAMU]
+
+  - id: "1.3"
+    nombre: Dependencia del canon
+    dashboard: "1"
+    tipo: kpi
+    formula: Σ canon ÷ Σ ingreso del año
+    calculo: ratio
+    num: canon
+    den: ingreso_anio
+    filtro: en_siaf == 1
+    unidad: porcentaje
+    cortes: [meta_predial, clasificacion]
+    meta: {tipo: baja, texto: ≤ el año anterior}
+    fuentes: [SIAF, SISMEPRE]
+
+  - id: "1.4"
+    nombre: Municipalidades sobre la mediana de su grupo
+    dashboard: "1"
+    tipo: kpi
+    formula: n.º con autonomía mayor que la mediana de su clasificación A–G ÷ n.º de municipalidades
+    calculo: proporcion
+    condicion: sobre_grupo == 1
+    filtro: autonomia.notna()
+    unidad: porcentaje
+    cortes: [departamento]
+    meta: {tipo: minimo, valor: 50, texto: ≥ 50 % (igual que sus pares)}
+    fuentes: [SIAF, SISMEPRE]
+
+  - id: "1.5"
+    nombre: Canon no arrastrado al año siguiente
+    dashboard: "1"
+    tipo: kpi
+    formula: "1 − (saldo de balance de canon en t + 1 ÷ canon disponible en t). Total: Σ ÷ Σ; por grupo: mediana"
+    calculo: ratio
+    total: ratio
+    grupos: mediana
+    num: canon_disponible - saldo_canon_siguiente
+    den: canon_disponible
+    filtro: (canon_disponible > 0) & saldo_canon_siguiente.notna()
+    unidad: porcentaje
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [SIAF, SISMEPRE]
+
+  # ── Dashboard 2 — Gestión tributaria ─────────────────────────────────────
+  - id: "2.0"
+    nombre: Predial recaudado
+    dashboard: "2"
+    tipo: contexto
+    formula: Σ predial recaudado
+    calculo: suma
+    mensual: true
+    num: predial
+    unidad: soles
+    anios: [2020, 2026]
+    cortes: [clasificacion]
+    meta: {tipo: ninguna, texto: No tiene; da la escala del dashboard}
+    fuentes: [SIAF]
+
+  - id: "2.1"
+    nombre: Recaudación predial por trabajador de rentas
+    dashboard: "2"
+    tipo: kpi
+    formula: Mediana de (predial ÷ equipo de rentas); solo con los dos mayores que cero
+    calculo: mediana
+    num: predial
+    den: personal_rentas
+    filtro: (predial > 0) & (personal_rentas > 0)
+    unidad: soles
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior dentro de cada clasificación}
+    fuentes: [SIAF, RENAMU, SISMEPRE]
+
+  - id: "2.2"
+    nombre: Municipalidades con 4 o más prácticas tributarias
+    dashboard: "2"
+    tipo: kpi
+    formula: n.º con 4 o más de las 6 prácticas ÷ n.º que respondió las 6
+    calculo: proporcion
+    condicion: practicas_tributarias >= 4
+    filtro: practicas_tributarias.notna()
+    unidad: porcentaje
+    anios: [2022, 2025]
+    cortes: [tramo_equipo_rentas, clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [RENAMU, SISMEPRE]
+
+  - id: "2.3"
+    nombre: Autonomía fiscal según prácticas de gestión
+    dashboard: "2"
+    tipo: kpi
+    formula: Mediana de (ingresos propios ÷ ingreso del año), por nivel de prácticas
+    calculo: mediana
+    num: ingresos_propios
+    den: ingreso_anio
+    filtro: practicas_tributarias.notna()
+    unidad: porcentaje
+    anios: [2022, 2025]
+    cortes: [nivel_practicas, nivel_practicas+clasificacion]
+    meta: {tipo: ninguna, texto: Que la autonomía suba con el nivel de prácticas dentro de cada clasificación}
+    fuentes: [SIAF, SISMEPRE]
+
+  - id: "2.4"
+    nombre: Participación del predial en los ingresos propios
+    dashboard: "2"
+    tipo: kpi
+    formula: Σ predial ÷ Σ ingresos propios
+    calculo: ratio
+    num: predial
+    den: ingresos_propios
+    filtro: en_siaf == 1
+    unidad: porcentaje
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [SIAF, SISMEPRE]
+
+  # ── Dashboard 3 — Catastro y fiscalización predial ───────────────────────
+  - id: "3.0"
+    nombre: Predios fiscalizados
+    dashboard: "3"
+    tipo: contexto
+    formula: Σ predios fiscalizados en el año
+    calculo: suma
+    num: predios_fiscalizados
+    filtro: predios_fiscalizados.notna()
+    unidad: predios
+    anios: [2022, 2025]
+    cortes: [clasificacion]
+    meta: {tipo: ninguna, texto: No tiene; da la escala del dashboard}
+    fuentes: [SISMEPRE]
+
+  - id: "3.1"
+    nombre: Municipalidades que fiscalizan
+    dashboard: "3"
+    tipo: kpi
+    formula: n.º con al menos un predio fiscalizado ÷ n.º que respondió
+    calculo: proporcion
+    condicion: predios_fiscalizados > 0
+    filtro: predios_fiscalizados.notna()
+    unidad: porcentaje
+    anios: [2022, 2025]
+    cortes: [tramo_equipo_rentas, clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [RENAMU, SISMEPRE]
+
+  - id: "3.2"
+    nombre: Cobertura de fiscalización
+    dashboard: "3"
+    tipo: kpi
+    formula: Σ predios fiscalizados ÷ Σ predios afectos al predial
+    calculo: ratio
+    num: predios_fiscalizados
+    den: emision_predios
+    filtro: predios_fiscalizados.notna() & (emision_predios > 0)
+    unidad: porcentaje
+    anios: [2022, 2025]
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [SISMEPRE]
+
+  - id: "3.3"
+    nombre: Deuda generada respecto al predial
+    dashboard: "3"
+    tipo: kpi
+    formula: Σ deuda generada por fiscalización ÷ Σ predial; sin los casos mayores a 100 %
+    calculo: ratio
+    num: deuda_fiscalizacion
+    den: predial
+    filtro: deuda_fiscalizacion.notna() & (predial > 0) & (deuda_fiscalizacion <= predial)
+    unidad: porcentaje
+    anios: [2022, 2025]
+    cortes: [clasificacion]
+    meta: {tipo: ninguna, texto: No tiene; es de diagnóstico}
+    fuentes: [SIAF, SISMEPRE]
+
+  - id: "3.4"
+    nombre: Predios por trabajador de rentas
+    dashboard: "3"
+    tipo: kpi
+    formula: Mediana de (predios afectos ÷ equipo de rentas)
+    calculo: mediana
+    num: emision_predios
+    den: personal_rentas
+    filtro: (emision_predios > 0) & (personal_rentas > 0)
+    unidad: predios
+    cortes: [clasificacion]
+    meta: {tipo: ninguna, texto: ≤ la mediana nacional (se compara cada grupo con el total)}
+    fuentes: [RENAMU, SISMEPRE]
+
+  - id: "3.5a"
+    nombre: Tiene área de catastro
+    dashboard: "3"
+    tipo: kpi
+    formula: n.º con área de catastro ÷ n.º que respondió
+    calculo: proporcion
+    condicion: tiene_area_catastro == 1
+    filtro: tiene_area_catastro.notna()
+    unidad: porcentaje
+    anios: [2022, 2025]
+    cortes: [clasificacion]
+    meta: {tipo: ninguna, texto: Que el uso (3.5b) se acerque a la existencia del área}
+    fuentes: [SISMEPRE]
+
+  - id: "3.5b"
+    nombre: Usa el catastro en la gestión del predial
+    dashboard: "3"
+    tipo: kpi
+    formula: n.º que usa el catastro ÷ n.º que respondió
+    calculo: proporcion
+    condicion: usa_catastro == 1
+    filtro: usa_catastro.notna()
+    unidad: porcentaje
+    anios: [2022, 2025]
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior; acercarse a 3.5a}
+    fuentes: [SISMEPRE]
+
+  - id: "3.5c"
+    nombre: Tiene plan catastral aprobado
+    dashboard: "3"
+    tipo: kpi
+    formula: n.º con plan de desarrollo catastral ÷ n.º que respondió
+    calculo: proporcion
+    condicion: plan_catastral == 1
+    filtro: plan_catastral.notna()
+    unidad: porcentaje
+    anios: [2022, 2025]
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [SISMEPRE]
+
+  # ── Dashboard 4 — Cobranza y morosidad del predial ───────────────────────
+  - id: "4.0"
+    nombre: Deuda del predial por cobrar
+    dashboard: "4"
+    tipo: contexto
+    formula: Σ saldo del predial por cobrar al cierre (ordinario + coactivo)
+    calculo: suma
+    num: saldo_total
+    filtro: saldo_total.notna()
+    unidad: soles
+    cortes: [clasificacion]
+    meta: {tipo: ninguna, texto: No tiene; da la escala del dashboard}
+    fuentes: [SISMEPRE]
+
+  - id: "4.1"
+    nombre: Cobranza respecto a la emisión del año
+    dashboard: "4"
+    tipo: kpi
+    formula: Σ cobranza del año (ordinaria + coactiva) ÷ Σ emisión; solo con los 12 meses informados
+    calculo: ratio
+    num: recaudacion_actual
+    den: emision_monto
+    filtro: (anio_completo == 1) & (emision_monto > 0) & recaudacion_actual.notna()
+    unidad: porcentaje
+    cortes: [clasificacion, pago_en_linea]
+    meta: {tipo: sube, texto: ≥ el año anterior; a largo plazo, cerca de 100 %}
+    fuentes: [SISMEPRE, RENAMU]
+
+  - id: "4.2"
+    nombre: Recuperación de la deuda atrasada
+    dashboard: "4"
+    tipo: kpi
+    formula: Σ cobranza de años anteriores ÷ Σ deuda por cobrar al cierre del año anterior; solo con los 12 meses informados
+    calculo: ratio
+    num: recaudacion_anterior
+    den: saldo_anterior
+    filtro: (anio_completo == 1) & (saldo_anterior > 0) & recaudacion_anterior.notna()
+    unidad: porcentaje
+    anios: [2021, 2025]          # necesita el saldo del año anterior: 2020 no tiene (no hay ESAT 2019)
+    cortes: [area_coactiva_grupo, area_coactiva_grupo+clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [SISMEPRE, RENAMU]
+
+  - id: "4.3"
+    nombre: Deuda pendiente en meses de recaudación
+    dashboard: "4"
+    tipo: kpi
+    formula: Mediana de (deuda por cobrar ÷ predial recaudado × 12)
+    calculo: mediana
+    num: saldo_total * 12
+    den: predial
+    filtro: saldo_total.notna() & (predial > 0)
+    unidad: meses
+    cortes: [clasificacion]
+    meta: {tipo: baja, texto: ≤ el año anterior}
+    fuentes: [SIAF, SISMEPRE]
+
+  - id: "4.4"
+    nombre: Municipalidades que emiten valores de cobranza
+    dashboard: "4"
+    tipo: kpi
+    formula: n.º que emitió valores tributarios ÷ n.º que respondió
+    calculo: proporcion
+    condicion: valores_emitidos_cantidad > 0
+    filtro: valores_emitidos_cantidad.notna()
+    unidad: porcentaje
+    anios: [2022, 2025]
+    cortes: [tramo_equipo_rentas, clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [RENAMU, SISMEPRE]
+
+  # ── Dashboard 5 — Servicios municipales y arbitrios ──────────────────────
+  - id: "5.0"
+    nombre: Arbitrios recaudados (limpieza + serenazgo)
+    dashboard: "5"
+    tipo: contexto
+    formula: Σ arbitrio de limpieza + Σ arbitrio de serenazgo
+    calculo: suma
+    mensual: true
+    num: arbitrio_limpieza + arbitrio_serenazgo
+    unidad: soles
+    anios: [2020, 2026]
+    cortes: [clasificacion]
+    meta: {tipo: ninguna, texto: No tiene; da la escala del dashboard}
+    fuentes: [SIAF]
+
+  - id: "5.0a"
+    nombre: Arbitrio de limpieza recaudado
+    dashboard: "5"
+    tipo: contexto
+    formula: Σ arbitrio de limpieza pública
+    calculo: suma
+    mensual: true
+    num: arbitrio_limpieza
+    unidad: soles
+    anios: [2020, 2026]
+    cortes: [clasificacion]
+    meta: {tipo: ninguna, texto: No tiene}
+    fuentes: [SIAF]
+
+  - id: "5.0b"
+    nombre: Arbitrio de serenazgo recaudado
+    dashboard: "5"
+    tipo: contexto
+    formula: Σ arbitrio de serenazgo
+    calculo: suma
+    mensual: true
+    num: arbitrio_serenazgo
+    unidad: soles
+    anios: [2020, 2026]
+    cortes: [clasificacion]
+    meta: {tipo: ninguna, texto: No tiene}
+    fuentes: [SIAF]
+
+  - id: "5.1a"
+    nombre: Cobran arbitrio de serenazgo (de las que prestan el servicio)
+    dashboard: "5"
+    tipo: kpi
+    formula: n.º con serenazgo que recauda arbitrio de serenazgo ÷ n.º con serenazgo
+    calculo: proporcion
+    condicion: arbitrio_serenazgo > 0
+    filtro: (serenazgo == 1) & (en_siaf == 1)
+    unidad: porcentaje
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [SIAF, RENAMU, SISMEPRE]
+
+  - id: "5.1b"
+    nombre: Cobran arbitrio de limpieza (de las que recogen residuos)
+    dashboard: "5"
+    tipo: kpi
+    formula: n.º que recoge residuos y recauda arbitrio de limpieza ÷ n.º que recoge residuos
+    calculo: proporcion
+    condicion: arbitrio_limpieza > 0
+    filtro: (residuos_kg_dia > 0) & (en_siaf == 1)
+    unidad: porcentaje
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [SIAF, RENAMU, SISMEPRE]
+
+  - id: "5.2a"
+    nombre: Prestan serenazgo
+    dashboard: "5"
+    tipo: kpi
+    formula: n.º con serenazgo ÷ n.º de municipalidades, por quintil de autonomía
+    calculo: proporcion
+    condicion: serenazgo == 1
+    filtro: en_renamu == 1
+    unidad: porcentaje
+    cortes: [quintil_autonomia]
+    meta: {tipo: ninguna, texto: Que la diferencia entre Q1 y Q5 se reduzca}
+    fuentes: [RENAMU, SIAF]
+
+  - id: "5.2b"
+    nombre: Disponen en relleno sanitario
+    dashboard: "5"
+    tipo: kpi
+    formula: n.º con relleno sanitario ÷ n.º de municipalidades, por quintil de autonomía
+    calculo: proporcion
+    condicion: relleno_sanitario == 1
+    filtro: en_renamu == 1
+    unidad: porcentaje
+    cortes: [quintil_autonomia]
+    meta: {tipo: ninguna, texto: Que la diferencia entre Q1 y Q5 se reduzca}
+    fuentes: [RENAMU, SIAF]
+
+  - id: "5.2c"
+    nombre: Tienen oficina ambiental
+    dashboard: "5"
+    tipo: kpi
+    formula: n.º con oficina ambiental ÷ n.º de municipalidades, por quintil de autonomía
+    calculo: proporcion
+    condicion: oficina_ambiental == 1
+    filtro: en_renamu == 1
+    unidad: porcentaje
+    cortes: [quintil_autonomia]
+    meta: {tipo: ninguna, texto: Que la diferencia entre Q1 y Q5 se reduzca}
+    fuentes: [RENAMU, SIAF]
+
+  - id: "5.3"
+    nombre: Arbitrio de serenazgo por sereno
+    dashboard: "5"
+    tipo: kpi
+    formula: Mediana de (arbitrio de serenazgo ÷ n.º de serenos); solo las que tienen serenos y recaudan
+    calculo: mediana
+    num: arbitrio_serenazgo
+    den: serenos
+    filtro: (serenos > 0) & (arbitrio_serenazgo > 0)
+    unidad: soles
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior dentro de cada clasificación}
+    fuentes: [SIAF, RENAMU, SISMEPRE]
+
+  - id: "5.4"
+    nombre: Arbitrio de limpieza por tonelada recogida
+    dashboard: "5"
+    tipo: kpi
+    formula: Mediana de (arbitrio de limpieza ÷ toneladas recogidas al año)
+    calculo: mediana
+    num: arbitrio_limpieza
+    den: toneladas_residuos_anio
+    filtro: (toneladas_residuos_anio > 0) & (arbitrio_limpieza > 0)
+    unidad: soles
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior dentro de cada clasificación}
+    fuentes: [SIAF, RENAMU, SISMEPRE]
+
+  # ── Dashboard 6 — Digitalización y herramientas de gestión ───────────────
+  - id: "6.0"
+    nombre: Personal municipal (planilla + locación)
+    dashboard: "6"
+    tipo: contexto
+    formula: Σ personal en planilla + Σ personal por locación, al 31 de diciembre
+    calculo: suma
+    num: personal_total
+    filtro: personal_total.notna()
+    unidad: personas
+    cortes: [clasificacion, tipo_municipalidad]
+    meta: {tipo: ninguna, texto: No tiene; da la escala del dashboard}
+    fuentes: [RENAMU]
+
+  - id: "6.0a"
+    nombre: Personal en planilla
+    dashboard: "6"
+    tipo: contexto
+    formula: Σ personal en planilla (P19D_T)
+    calculo: suma
+    num: personal_planilla
+    filtro: personal_planilla.notna()
+    unidad: personas
+    cortes: [clasificacion, tipo_municipalidad]
+    meta: {tipo: ninguna, texto: No tiene}
+    fuentes: [RENAMU]
+
+  - id: "6.0b"
+    nombre: Personal por locación
+    dashboard: "6"
+    tipo: contexto
+    formula: Σ personal por locación u orden de servicios (P19A_1_T)
+    calculo: suma
+    num: personal_locacion
+    filtro: personal_locacion.notna()
+    unidad: personas
+    cortes: [clasificacion, tipo_municipalidad]
+    meta: {tipo: ninguna, texto: No tiene}
+    fuentes: [RENAMU]
+
+  - id: "6.1"
+    nombre: Con al menos un canal digital
+    dashboard: "6"
+    tipo: kpi
+    formula: n.º con mesa de partes virtual o pago web ÷ n.º de municipalidades
+    calculo: proporcion
+    condicion: canales_comparables >= 1
+    filtro: en_renamu == 1
+    unidad: porcentaje
+    cortes: [quintil_autonomia, clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior; que la diferencia entre Q1 y Q5 se reduzca}
+    fuentes: [RENAMU, SIAF]
+
+  - id: "6.1a"
+    nombre: Mesa de partes virtual
+    dashboard: "6"
+    tipo: kpi
+    formula: n.º con mesa de partes virtual ÷ n.º de municipalidades
+    calculo: proporcion
+    condicion: mesa_partes_virtual == 1
+    filtro: en_renamu == 1
+    unidad: porcentaje
+    cortes: [quintil_autonomia]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [RENAMU, SIAF]
+
+  - id: "6.1b"
+    nombre: Pago por página web
+    dashboard: "6"
+    tipo: kpi
+    formula: n.º con pago web ÷ n.º de municipalidades
+    calculo: proporcion
+    condicion: pago_web == 1
+    filtro: en_renamu == 1
+    unidad: porcentaje
+    cortes: [quintil_autonomia]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [RENAMU, SIAF]
+
+  - id: "6.1c"
+    nombre: Pago por billetera digital
+    dashboard: "6"
+    tipo: kpi
+    formula: n.º con pago por billetera o aplicativo ÷ n.º de municipalidades (se pregunta desde 2023)
+    calculo: proporcion
+    condicion: pago_billetera == 1
+    filtro: pago_billetera.notna()
+    unidad: porcentaje
+    anios: [2023, 2025]
+    cortes: [quintil_autonomia]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [RENAMU, SIAF]
+
+  - id: "6.2"
+    nombre: Autonomía fiscal según canales digitales
+    dashboard: "6"
+    tipo: kpi
+    formula: Mediana de (ingresos propios ÷ ingreso del año), por n.º de canales comparables (0, 1, 2)
+    calculo: mediana
+    num: ingresos_propios
+    den: ingreso_anio
+    filtro: canales_comparables.notna() & (en_siaf == 1)
+    unidad: porcentaje
+    cortes: [canales_digitales, canales_digitales+clasificacion]
+    meta: {tipo: ninguna, texto: No tiene; es de diagnóstico}
+    fuentes: [SIAF, RENAMU, SISMEPRE]
+
+  - id: "6.3"
+    nombre: Usan el sistema de recaudación del MEF
+    dashboard: "6"
+    tipo: kpi
+    formula: n.º que usa el SRTM ÷ n.º de municipalidades
+    calculo: proporcion
+    condicion: usa_srtm == 1
+    filtro: en_renamu == 1
+    unidad: porcentaje
+    cortes: [clasificacion, tipo_municipalidad]
+    meta: {tipo: sube, texto: ≥ el año anterior en los grupos sin sistema propio (E, F, G)}
+    fuentes: [RENAMU, SISMEPRE]
+
+  - id: "6.4"
+    nombre: Verificación técnica de obras
+    dashboard: "6"
+    tipo: kpi
+    formula: Σ obras con verificación técnica ÷ Σ licencias de edificación; solo las que otorgaron licencias
+    calculo: ratio
+    num: obras_verificadas
+    den: licencias_edificacion
+    filtro: licencias_edificacion > 0
+    unidad: porcentaje
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [RENAMU, SISMEPRE]
+
+  # ── Extra · Auditoría — calidad y consistencia de los datos ──────────────
+  - id: "A.1a"
+    nombre: Municipalidades del SIAF que están en el RENAMU
+    dashboard: "A"
+    tipo: kpi
+    formula: n.º del SIAF en el RENAMU ÷ n.º del SIAF
+    calculo: proporcion
+    condicion: en_renamu == 1
+    filtro: en_siaf == 1
+    unidad: porcentaje
+    cortes: [clasificacion]
+    meta: {tipo: minimo, valor: 100, texto: 100 %}
+    fuentes: [SIAF, RENAMU]
+
+  - id: "A.1b"
+    nombre: Municipalidades de la meta del predial que están en el ESAT
+    dashboard: "A"
+    tipo: kpi
+    formula: n.º de la meta del predial del año con ESAT ÷ n.º de la meta del predial del año
+    calculo: proporcion
+    condicion: en_esat == 1
+    filtro: meta_predial == "Sí"
+    unidad: porcentaje
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [SISMEPRE]
+
+  - id: "A.1c"
+    nombre: Municipalidades en las tres fuentes
+    dashboard: "A"
+    tipo: kpi
+    formula: n.º del SIAF que están también en el RENAMU y en el ESAT ÷ n.º del SIAF
+    calculo: proporcion
+    condicion: en_tres_fuentes == 1
+    filtro: en_siaf == 1
+    unidad: porcentaje
+    cortes: [clasificacion]
+    meta: {tipo: ninguna, texto: No tiene; depende del alcance de la meta del predial}
+    fuentes: [SIAF, RENAMU, SISMEPRE]
+
+  - id: "A.2"
+    nombre: Concordancia del predial entre el ESAT y el SIAF
+    dashboard: "A"
+    tipo: kpi
+    formula: Σ recaudación del ESAT (año + años anteriores) ÷ Σ predial del SIAF; solo con los 12 meses informados
+    calculo: ratio
+    num: recaudacion_esat
+    den: predial
+    filtro: (anio_completo == 1) & recaudacion_esat.notna() & (predial > 0)
+    unidad: porcentaje
+    cortes: [clasificacion]
+    meta: {tipo: rango, valor: [95, 105], texto: Entre 95 % y 105 %}
+    fuentes: [SIAF, SISMEPRE]
+
+  - id: "A.2b"
+    nombre: Municipalidades con diferencia ESAT–SIAF mayor al 10 %
+    dashboard: "A"
+    tipo: kpi
+    formula: n.º con |recaudación del ESAT ÷ predial del SIAF − 1| > 10 %
+    calculo: conteo
+    filtro: (anio_completo == 1) & recaudacion_esat.notna() & (predial > 0) & (abs(recaudacion_esat / predial - 1) > 0.10)
+    unidad: municipalidades
+    cortes: [clasificacion]
+    meta: {tipo: baja, texto: ≤ el año anterior}
+    fuentes: [SIAF, SISMEPRE]
+
+  - id: "A.3"
+    nombre: Concordancia del equipo de rentas entre el SISMEPRE y el RENAMU
+    dashboard: "A"
+    tipo: kpi
+    formula: Correlación entre el personal de rentas del cuestionario y el del RENAMU; sin los registros con alerta
+    calculo: correlacion
+    num: personal_atm
+    den: personal_rentas
+    filtro: personal_atm.notna() & personal_rentas.notna() & (con_alerta == 0)
+    unidad: indice
+    anios: [2022, 2025]
+    cortes: []
+    meta: {tipo: minimo, valor: 0.9, texto: ≥ 0,9}
+    fuentes: [RENAMU, SISMEPRE]
+
+  - id: "A.4"
+    nombre: Registros a revisar
+    dashboard: "A"
+    tipo: kpi
+    formula: n.º de alertas de A.4a + A.4b
+    calculo: suma
+    num: ((anio_completo == 1) & (emision_monto > 0) & (recaudacion_actual > emision_monto)) * 1 + ((predial > 0) & (deuda_fiscalizacion > predial)) * 1
+    unidad: municipalidades
+    cortes: [clasificacion]
+    meta: {tipo: baja, texto: ≤ el año anterior}
+    fuentes: [SIAF, SISMEPRE]
+
+  - id: "A.4a"
+    nombre: Cobranza del año mayor que la emisión
+    dashboard: "A"
+    tipo: kpi
+    formula: n.º con cobranza del año > 100 % de la emisión (con los 12 meses informados)
+    calculo: conteo
+    filtro: (anio_completo == 1) & (emision_monto > 0) & (recaudacion_actual > emision_monto)
+    unidad: municipalidades
+    cortes: [clasificacion]
+    meta: {tipo: baja, texto: ≤ el año anterior}
+    fuentes: [SISMEPRE]
+
+  - id: "A.4b"
+    nombre: Deuda generada mayor que el predial
+    dashboard: "A"
+    tipo: kpi
+    formula: n.º con deuda generada por fiscalización > 100 % del predial recaudado
+    calculo: conteo
+    filtro: (predial > 0) & (deuda_fiscalizacion > predial)
+    unidad: municipalidades
+    cortes: [clasificacion]
+    meta: {tipo: baja, texto: ≤ el año anterior}
+    fuentes: [SIAF, SISMEPRE]
+
+  - id: "A.5"
+    nombre: Respuesta al cuestionario del SISMEPRE
+    dashboard: "A"
+    tipo: kpi
+    formula: n.º de municipalidades que respondieron las 6 prácticas del cuestionario
+    calculo: conteo
+    filtro: practicas_tributarias.notna()
+    unidad: municipalidades
+    anios: [2022, 2025]
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [SISMEPRE]

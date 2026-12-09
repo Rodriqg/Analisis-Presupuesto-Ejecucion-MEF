@@ -525,6 +525,67 @@ reglas_calidad:
     accion: detener
     fase_alta: 3
 
+  # --- Gold: KPIs (07_gold_kpis) ---
+  - id: GLD-KPI-001
+    dimension: unicidad
+    capa: gold
+    fuente: todas
+    descripcion: "Llave única: id_kpi en dim_kpi; id_kpi + anio + corte + grupo + subgrupo en fact_kpi"
+    regla: "count(*) = count(distinct llave)"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-KPI-002
+    dimension: integridad
+    capa: gold
+    fuente: todas
+    descripcion: "Integridad: cada id_kpi de fact_kpi está en dim_kpi y cada anio en dim_anio"
+    regla: "fact_kpi.fk IN dim.pk"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-KPI-003
+    dimension: completitud
+    capa: gold
+    fuente: todas
+    descripcion: "Catálogo completo: cada KPI de kpis.yaml tiene su fila Total con valor en cada año de su rango, y cada corte declarado tiene grupos"
+    regla: "kpis.yaml × anios = fact_kpi(corte = total, valor no nulo)"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-KPI-004
+    dimension: validez
+    capa: gold
+    fuente: todas
+    descripcion: "Rango: las proporciones están entre 0 y 100; los ratios, sumas, conteos y medianas no son negativos; la correlación está entre −1 y 1"
+    regla: "0 <= proporcion <= 100 AND valor >= 0 AND -1 <= correlacion <= 1"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-KPI-005
+    dimension: consistencia
+    capa: gold
+    fuente: todas
+    descripcion: "Cuadre entre grupos: en cada corte simple de un KPI aditivo (suma, conteo, ratio, proporción), los numeradores, denominadores y municipalidades de los grupos suman lo mismo que el Total"
+    regla: "sum(grupos.numerador) = total.numerador AND sum(grupos.denominador) = total.denominador"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
+  - id: GLD-KPI-006
+    dimension: exactitud
+    capa: gold
+    fuente: todas
+    descripcion: "Cuadre con los hechos: los KPIs de contexto (sumas) dan lo mismo que sumar directamente fact_siaf, fact_renamu, fact_esat y fact_cuestionario"
+    regla: "total(kpi suma) = sum(fact.medida)"
+    severidad: critica
+    accion: detener
+    fase_alta: 3
+
   # --- Gold: modelo de auditoría (06b_gold_auditoria) ---
   - id: GLD-AUD-001
     dimension: unicidad
@@ -540,7 +601,7 @@ reglas_calidad:
     dimension: integridad
     capa: gold
     fuente: todas
-    descripcion: "Integridad: cada run_id, regla_id, fuente y tabla de los hechos de auditoría existe en su dimensión"
+    descripcion: "Integridad: cada run_id, regla_id y tabla_id de los hechos de auditoría existe en su dimensión (la fuente es un atributo de aud_dim_tabla)"
     regla: "fact.clave in dim.clave"
     severidad: critica
     accion: detener
