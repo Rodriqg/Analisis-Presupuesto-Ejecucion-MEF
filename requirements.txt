@@ -22,5 +22,9 @@ pypdf==7.1.1             # lectura de diccionarios PDF del RENAMU (perfilado)
 pdfplumber==0.11.11      # diccionarios PDF del RENAMU como tablas (05a)
 matplotlib==3.11.2       # gráficos en los notebooks
 
+# Consumo (fase 4): app de los dashboards
+streamlit==1.68.0
+plotly==7.2.0
+
 # Exploración rápida (opcional, no forma parte del pipeline)
 duckdb==2.0.1

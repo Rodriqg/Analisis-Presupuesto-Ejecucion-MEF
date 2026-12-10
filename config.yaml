@@ -376,8 +376,8 @@ reglas_calidad:
     dimension: exactitud
     capa: silver
     fuente: F2
-    descripcion: "Valores atípicos: saldo o emisión final del ESAT mayor a 10 veces la emisión inicial y a S/ 1 millón; respuesta numérica mayor a 100 veces la mediana de su variable y año"
-    regla: "(x > 10 * emision_monto AND x > 1e6) para x en saldo_total, emision_final_monto; valor_numero > 100 * mediana(variable, anio_dato)"
+    descripcion: "Valores atípicos: saldo o emisión final del ESAT mayor a 10 veces la emisión inicial y a S/ 1 millón; emisión que es un pico aislado (más de 10 veces la del año anterior y la del siguiente, y más de S/ 1 millón); respuesta numérica mayor a 100 veces la mediana de su variable y año"
+    regla: "(x > 10 * emision_monto AND x > 1e6) para x en saldo_total, emision_final_monto; (emision_monto > 10 * emision_anterior AND (emision_siguiente IS NULL OR emision_monto > 10 * emision_siguiente) AND emision_monto > 1e6); valor_numero > 100 * mediana(variable, anio_dato)"
     severidad: media
     accion: registrar
     fase_alta: 2

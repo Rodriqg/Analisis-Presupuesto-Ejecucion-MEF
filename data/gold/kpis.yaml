@@ -342,11 +342,11 @@ kpis:
     nombre: Cobranza respecto a la emisión del año
     dashboard: "4"
     tipo: kpi
-    formula: Σ cobranza del año (ordinaria + coactiva) ÷ Σ emisión; solo con los 12 meses informados
+    formula: Σ cobranza del año (ordinaria + coactiva) ÷ Σ emisión; solo con los 12 meses informados y sin atípicos del ESAT
     calculo: ratio
     num: recaudacion_actual
     den: emision_monto
-    filtro: (anio_completo == 1) & (emision_monto > 0) & recaudacion_actual.notna()
+    filtro: (anio_completo == 1) & (emision_monto > 0) & recaudacion_actual.notna() & (esat_alerta == 0)
     unidad: porcentaje
     cortes: [clasificacion, pago_en_linea]
     meta: {tipo: sube, texto: ≥ el año anterior; a largo plazo, cerca de 100 %}
@@ -356,11 +356,11 @@ kpis:
     nombre: Recuperación de la deuda atrasada
     dashboard: "4"
     tipo: kpi
-    formula: Σ cobranza de años anteriores ÷ Σ deuda por cobrar al cierre del año anterior; solo con los 12 meses informados
+    formula: Σ cobranza de años anteriores ÷ Σ deuda por cobrar al cierre del año anterior; solo con los 12 meses informados y sin atípicos del ESAT
     calculo: ratio
     num: recaudacion_anterior
     den: saldo_anterior
-    filtro: (anio_completo == 1) & (saldo_anterior > 0) & recaudacion_anterior.notna()
+    filtro: (anio_completo == 1) & (saldo_anterior > 0) & recaudacion_anterior.notna() & (esat_alerta == 0)
     unidad: porcentaje
     anios: [2021, 2025]          # necesita el saldo del año anterior: 2020 no tiene (no hay ESAT 2019)
     cortes: [area_coactiva_grupo, area_coactiva_grupo+clasificacion]
@@ -371,11 +371,11 @@ kpis:
     nombre: Deuda pendiente en meses de recaudación
     dashboard: "4"
     tipo: kpi
-    formula: Mediana de (deuda por cobrar ÷ predial recaudado × 12)
+    formula: Mediana de (deuda por cobrar ÷ predial recaudado × 12); sin atípicos del ESAT
     calculo: mediana
     num: saldo_total * 12
     den: predial
-    filtro: saldo_total.notna() & (predial > 0)
+    filtro: saldo_total.notna() & (predial > 0) & (esat_alerta == 0)
     unidad: meses
     cortes: [clasificacion]
     meta: {tipo: baja, texto: ≤ el año anterior}

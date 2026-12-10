@@ -242,7 +242,7 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 | Gráfico 1 · Fiscalización y equipo | Barras por tamaño del equipo de rentas | 3.1 |
 | Gráfico 2 · Deuda detectada | Columnas por clasificación A–G | 3.3 |
 | Gráfico 3 · Carga de trabajo | Barras por clasificación A–G | 3.4 |
-| Gráfico 4 · Brecha catastral | Barras agrupadas por A–G: tiene área, la usa, tiene plan | 3.5 |
+| Gráfico 4 · Brecha catastral | Mancuerna por A–G: tiene plan, la usa, tiene área (tres puntos unidos) | 3.5 |
 
 ### Resultados principales (2024)
 
@@ -348,12 +348,12 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 
 | Zona | Visual | KPI |
 | --- | --- | --- |
-| Tarjeta | Deuda del predial por cobrar | Contexto |
+| Tarjeta | Deuda del predial por cobrar, con barra apilada ordinaria / coactiva | Contexto |
 | Tarjeta | Cobranza respecto a la emisión del año | 4.1 (total) |
 | Tarjeta | Deuda pendiente en meses de recaudación | 4.3 (mediana) |
-| Gráfico 1 · Cobranza por grupo | Columnas por clasificación A–G | 4.1 |
-| Gráfico 2 · Deuda atrasada | Barras con y sin área coactiva | 4.2 |
-| Gráfico 3 · Tamaño de la deuda | Barras por clasificación A–G | 4.3 |
+| Gráfico 1 · Cobranza por grupo | Barras horizontales sobre una pista de 100 % (meta de largo plazo), con una marca en el año anterior | 4.1 |
+| Gráfico 2 · Deuda atrasada | Mancuerna con y sin área coactiva: total y por clasificación A–G | 4.2 |
+| Gráfico 3 · Tamaño de la deuda | Línea 2020–2025 (punto rojo si sube frente al año anterior) | 4.3 |
 | Gráfico 4 · Gestión de la cobranza | Barras por tamaño del equipo de rentas | 4.4 |
 
 ### Resultados principales (2024)
@@ -361,9 +361,9 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 | KPI | Total | Corte principal |
 | --- | --- | --- |
 | Deuda del predial por cobrar | S/ 1 230 millones (805 municipalidades) | 86 % en cobranza ordinaria y 14 % en coactiva |
-| 4.1 Cobranza respecto a la emisión del año | 68 % | C 82 % · G 31 % |
+| 4.1 Cobranza respecto a la emisión del año | 67 % | C 82 % · G 31 % |
 | 4.2 Recuperación de la deuda atrasada | 59 % del saldo anterior | Con área coactiva 61 % · sin ella 36 % |
-| 4.3 Deuda pendiente en meses | 5,6 meses (mediana) | C 4,0 · D 7,1 meses |
+| 4.3 Deuda pendiente en meses | 5,6 meses (mediana) | C 4,0 · D 7,2 meses |
 | 4.4 Emisión de valores de cobranza | 34 % de las municipalidades | Equipo de 0–1 personas: 5 % · de 15 o más: 89 % |
 
 ### Contexto · Deuda del predial por cobrar
@@ -375,33 +375,33 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 - **Lectura:** S/ 1 230 millones de predial sin pagar al cierre de 2024, en 805 municipalidades: S/ 1 055 millones en cobranza ordinaria y S/ 175 millones en coactiva. En 2025 baja a S/ 983 millones, porque menos municipalidades informan el saldo (647).
 
 ### 4.1 Cobranza respecto a la emisión del año
-- **Fórmula:** Σ cobranza del año (ordinaria + coactiva) ÷ Σ emisión del predial, por clasificación A–G. Solo municipalidades con los 12 meses de cobranza informados (`anio_completo`).
+- **Fórmula:** Σ cobranza del año (ordinaria + coactiva) ÷ Σ emisión del predial, por clasificación A–G. Solo municipalidades con los 12 meses de cobranza informados (`anio_completo`) y sin valores atípicos en el ESAT (`SLV-F2-007`).
 - **Origen:** SISMEPRE (ESAT: emisión y recaudación del año) + clasificación A–G. Como corte adicional en el tooltip: con y sin pago en línea (RENAMU).
 - **Granularidad / Frecuencia:** clasificación × año / anual.
 - **Meta:** ≥ el año anterior; a largo plazo, cerca de 100 %.
 - **Visual:** tarjeta (total) · gráfico 1.
 - **Interpretación:** relación entre lo cobrado del predial del año y lo emitido. No es la deuda que queda: la diferencia también puede deberse a vencimientos posteriores, anulaciones, descargos o a una emisión que no se actualizó durante el año.
-- **Lectura (2024):** se cobró el 68 % de lo emitido (562 municipalidades con los 12 meses informados). Lima (C) cobra el 82 %; las provinciales de ciudad principal (A), el 62 %; las provinciales no principales (B), el 58 %; las otras ciudades principales (D), el 57 %; y los distritos (E, F, G), apenas entre 31 % y 39 %. Las que tienen pago en línea cobran el 82 % y las que no, el 53 %; pero el pago en línea está casi solo en Lima (76 % de C lo tiene, frente a 0–11 % en los demás grupos), así que esa diferencia refleja sobre todo la clasificación.
+- **Lectura (2024):** se cobró el 67 % de lo emitido (559 municipalidades con los 12 meses informados); en 2025, el 73 %. Lima (C) cobra el 82 %; las provinciales de ciudad principal (A), el 62 %; las provinciales no principales (B), el 58 %; las otras ciudades principales (D), el 57 %; y los distritos (E, F, G), apenas entre 31 % y 39 %. Las que tienen pago en línea cobran el 82 % y las que no, el 52 %; pero el pago en línea está casi solo en Lima (76 % de C lo tiene, frente a 0–11 % en los demás grupos), así que esa diferencia refleja sobre todo la clasificación.
 - **Acción (hipótesis):** en los distritos (E, F, G), reforzar la emisión y entrega de cuponeras al inicio del año y los recordatorios antes del vencimiento.
 
 ### 4.2 Recuperación de la deuda atrasada según área coactiva
-- **Fórmula:** Σ cobranza de deuda de años anteriores (ordinaria + coactiva) ÷ Σ deuda por cobrar al cierre del año anterior, con y sin área de ejecución coactiva. Solo municipalidades con los 12 meses de cobranza informados (`anio_completo`). Empieza en 2021, porque necesita el saldo del año anterior.
+- **Fórmula:** Σ cobranza de deuda de años anteriores (ordinaria + coactiva) ÷ Σ deuda por cobrar al cierre del año anterior, con y sin área de ejecución coactiva. Solo municipalidades con los 12 meses de cobranza informados (`anio_completo`) y sin valores atípicos en el ESAT (`SLV-F2-007`). Empieza en 2021, porque necesita el saldo del año anterior.
 - **Origen:** SISMEPRE (ESAT: recaudación de años anteriores y saldos) + RENAMU (área de ejecución coactiva).
 - **Granularidad / Frecuencia:** grupo (con o sin área) × año / anual.
 - **Meta:** ≥ el año anterior.
 - **Visual:** gráfico 2.
 - **Interpretación:** de la deuda que venía de años anteriores, cuánto se logró cobrar en el año. Supone que la cobranza de años anteriores corresponde al saldo registrado al cierre del año previo; esa correspondencia se valida en Silver, porque puede haber ajustes, prescripciones o fraccionamientos entre periodos. La diferencia con y sin área coactiva es una asociación: no prueba que crear el área mejore la recuperación en esa magnitud.
-- **Lectura (2024):** se recuperó el 59 % de la deuda que venía de 2023 (605 municipalidades). Las que tienen área coactiva recuperan el 61 % y las que no, el 36 %. Dentro de cada clasificación la diferencia es menor: en B, 45 % frente a 43 %; en D, 55 % frente a 52 %; en E, 40 % frente a 29 %.
+- **Lectura (2024):** se recuperó el 59 % de la deuda que venía de 2023 (602 municipalidades). Las que tienen área coactiva recuperan el 61 % y las que no, el 36 %. Dentro de cada clasificación la diferencia es menor: en B, 45 % frente a 43 %; en D, 55 % frente a 52 %; en E, 39 % frente a 29 %.
 - **Acción (hipótesis):** en las provinciales no principales (B) sin área coactiva, evaluar crear el área o firmar convenios con la provincial para cobrar la deuda atrasada.
 
 ### 4.3 Deuda pendiente en meses de recaudación por clasificación
-- **Fórmula:** mediana de (deuda por cobrar al cierre ÷ predial recaudado en el año × 12) de cada municipalidad, por clasificación A–G.
+- **Fórmula:** mediana de (deuda por cobrar al cierre ÷ predial recaudado en el año × 12) de cada municipalidad, por clasificación A–G. Sin valores atípicos en el ESAT (`SLV-F2-007`).
 - **Origen:** SISMEPRE (ESAT: deuda por cobrar) + SIAF (predial recaudado).
 - **Granularidad / Frecuencia:** municipalidad × año / anual.
 - **Meta:** ≤ el año anterior.
 - **Visual:** tarjeta (mediana nacional) · gráfico 3.
 - **Interpretación:** cuántos meses de recaudación harían falta para cobrar toda la deuda acumulada. Permite comparar municipalidades grandes y pequeñas.
-- **Lectura (2024):** la municipalidad típica arrastra una deuda equivalente a 5,6 meses de predial (803 municipalidades). Lima (C) tiene 4,0 meses; las provinciales no principales (B, 7,0) y las otras ciudades principales (D, 7,1), la mayor; los distritos rurales (G), la menor (2,1). Baja cada año desde 2020 (9,9 meses).
+- **Lectura (2024):** la municipalidad típica arrastra una deuda equivalente a 5,6 meses de predial (801 municipalidades). Lima (C) tiene 4,0 meses; las provinciales no principales (B, 7,0) y las otras ciudades principales (D, 7,2), la mayor; los distritos rurales (G), la menor (2,1). Baja cada año desde 2020 (9,9 meses).
 - **Acción (hipótesis):** en B y D, segmentar la deuda por antigüedad y monto, y priorizar la cobranza de los mayores deudores antes de que la deuda prescriba.
 
 ### 4.4 Emisión de valores de cobranza según tamaño del equipo
