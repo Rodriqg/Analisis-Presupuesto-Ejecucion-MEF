@@ -22,7 +22,7 @@ Tu boceto está en [`Exposicion_guion.md`](Exposicion_guion.md), sección **Dash
 
 ## 3. Si usas una IA
 
-Dale tres cosas: una **captura de tu dashboard** con los filtros visibles, la sección de tu dashboard en [`KPIs_dashboards.md`](../metricas/KPIs_dashboards.md) y este mensaje:
+Dale tres cosas: una **captura de tu dashboard** con los filtros visibles, la sección de tu dashboard en [`KPIs_dashboards.md`](../../metricas/KPIs_dashboards.md) y este mensaje:
 
 > Soy estudiante y voy a exponer este dashboard en 3 minutos. Las cifras válidas son las de la imagen (2025); el documento explica qué significa cada KPI, pero sus lecturas son de 2024. Dame: 1) qué muestra cada gráfico en una línea, 2) los dos hallazgos más fuertes con su cifra, 3) una recomendación, 4) tres preguntas difíciles que me podría hacer el profesor, con su respuesta. No inventes cifras, no digas que algo "causa" otra cosa si solo es una asociación, y avísame si algo no se puede saber con estos datos.
 

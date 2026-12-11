@@ -1,6 +1,6 @@
 # Guion lámina por lámina · unos 39 minutos
 
-Sirve igual para [`Exposicion.pptx`](Exposicion.pptx) y [`Exposicion.md`](Exposicion.md): **cada lámina tiene el mismo título que su subsección del `.md`**, en el mismo orden. Es para ensayar; no se proyecta. Cifras de 2025, salvo que se indique otro año.
+Sirve igual para [`Exposicion.pptx`](../Exposicion.pptx) y [`Exposicion.md`](../Exposicion.md): **cada lámina tiene el mismo título que su subsección del `.md`**, en el mismo orden. Es para ensayar; no se proyecta. Cifras de 2025, salvo que se indique otro año.
 
 | Láminas | Tema | Min | Quién |
 | --- | --- | ---: | --- |
