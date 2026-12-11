@@ -1,14 +1,14 @@
-# Guion lámina por lámina · unos 39 minutos
+# Guion lámina por lámina · unos 40 minutos
 
 Sirve igual para [`Exposicion.pptx`](../Exposicion.pptx) y [`Exposicion.md`](../Exposicion.md): **cada lámina tiene el mismo título que su subsección del `.md`**, en el mismo orden. Es para ensayar; no se proyecta. Cifras de 2025, salvo que se indique otro año.
 
 | Láminas | Tema | Min | Quién |
 | --- | --- | ---: | --- |
 | 1–4 | Análisis del caso | 5 | Los 2 que construyeron el proyecto |
-| 5–9 | Solución técnica (la 9 es en vivo) | 9,5 | Los 2 que construyeron el proyecto |
+| 5–10 | Solución técnica (la 10 es en vivo) | 11 | Los 2 que construyeron el proyecto |
 | — | [Dashboards en vivo](#dashboards-en-vivo) | 18 | Uno por persona, 3 min |
-| 10 | Conclusión | 1,5 | Los 2 que construyeron el proyecto |
-| 11–13 | Lecciones aprendidas | 5 | Los 2 que construyeron el proyecto |
+| 11 | Conclusión | 1,5 | Los 2 que construyeron el proyecto |
+| 12–14 | Lecciones aprendidas | 5 | Los 2 que construyeron el proyecto |
 
 ---
 
@@ -111,9 +111,23 @@ Sirve igual para [`Exposicion.pptx`](../Exposicion.pptx) y [`Exposicion.md`](../
 - **¿Por qué no borran los atípicos?** Porque 108 de los 137 son posibles.
 - **¿Cómo saben que las cifras están bien?** Recalculamos 1 919 valores por otro camino y coinciden con Gold.
 
-**Pasa a la 9:** "Mejor véanlo en vivo."
+**Pasa a la 9:** "Ya limpios, así quedan organizados."
 
-## Lámina 9 · En vivo: Auditoría B y Auditoría A (3 min)
+## Lámina 9 · Gold: una estrella de 4 dimensiones y 5 tablas de hechos (1 min 30 s)
+
+**Señala:** el centro, luego las cajas celestes y al final el panel de KPIs.
+
+> "Esto es Gold. En el centro están los hechos: cinco tablas, una central y cuatro con los datos de cada fuente. Alrededor, las dimensiones con las que filtramos: municipalidad, año, mes y perfil. Y a la derecha, los 55 KPIs ya calculados por año y grupo."
+
+**Si preguntan:**
+- **¿Por qué es una estrella?** Cada hecho se une directo a sus dimensiones, sin cadenas. Al compartir varias tablas las mismas dimensiones, también se le llama constelación.
+- **¿Qué es `dim_perfil`?** Los grupos para comparar, como tamaño del equipo o quintil de autonomía. Son 919 combinaciones.
+- **¿Por qué el mes solo se une al SIAF?** Es la única fuente mensual; las otras son anuales.
+- **¿Y la auditoría?** Es un modelo aparte, porque describe corridas y no municipalidades: lámina 23.
+
+**Pasa a la 10:** "Ahora véanlo en vivo."
+
+## Lámina 10 · En vivo: Auditoría B y Auditoría A (3 min)
 
 **Haz:** cambia a Streamlit.
 
@@ -127,7 +141,7 @@ Sirve igual para [`Exposicion.pptx`](../Exposicion.pptx) y [`Exposicion.md`](../
 **Si preguntan:**
 - **¿Las devoluciones son errores?** No. Son 42 339 filas negativas del SIAF en 2020–2026; se conservan, porque borrarlas inflaría el ingreso.
 
-**Si falla la demo:** láminas 20 y 21, o los desplegables del `.md`.
+**Si falla la demo:** láminas 21 y 22, o los desplegables del `.md`.
 
 **Pasa a los dashboards:** "Con datos confiables, sigamos el dinero."
 
@@ -137,7 +151,7 @@ Sirve igual para [`Exposicion.pptx`](../Exposicion.pptx) y [`Exposicion.md`](../
 
 ## Dashboards en vivo
 
-Van **entre las láminas 9 y 10**. Cada uno dura 3 minutos: **pregunta → cifra → qué sorprende → qué recomienda**. Usa 2025 y agrega un hallazgo tuyo, por ejemplo filtrando tu distrito. Si falla la demo: láminas 14 a 19, o los desplegables del `.md`.
+Van **entre las láminas 10 y 11**. Cada uno dura 3 minutos: **pregunta → cifra → qué sorprende → qué recomienda**. Usa 2025 y agrega un hallazgo tuyo, por ejemplo filtrando tu distrito. Si falla la demo: láminas 15 a 20, o los desplegables del `.md`.
 
 ### Dashboard 1 · Panorama financiero
 
@@ -204,9 +218,9 @@ Van **entre las láminas 9 y 10**. Cada uno dura 3 minutos: **pregunta → cifra
 - **Busca lo tuyo:** ¿qué clasificación usa más el sistema del MEF?
 - **Si preguntan por Yape o Plin:** el 8,8 % acepta pagos por billetera digital.
 
-**Pasa a la 10:** "¿Qué nos dice todo esto junto?"
+**Pasa a la 11:** "¿Qué nos dice todo esto junto?"
 
-## Lámina 10 · Conclusión: la gestión también cuenta, no solo la riqueza (1 min 30 s)
+## Lámina 11 · Conclusión: la gestión también cuenta, no solo la riqueza (1 min 30 s)
 
 **Señala:** cada cifra con la recomendación de abajo.
 
@@ -215,21 +229,21 @@ Van **entre las láminas 9 y 10**. Cada uno dura 3 minutos: **pregunta → cifra
 **Si preguntan:**
 - **¿Está probado que así recaudarían más?** No. Son asociaciones; lo siguiente sería un piloto.
 
-**Pasa a la 11:** "Para terminar, qué aprendimos."
+**Pasa a la 12:** "Para terminar, qué aprendimos."
 
 ---
 
 # 4. Lecciones aprendidas
 
-## Lámina 11 · Construimos antes de decidir qué medir, y hubo que rehacer (2 min)
+## Lámina 12 · Construimos antes de decidir qué medir, y hubo que rehacer (2 min)
 
 **Señala:** la línea de tiempo; detente en el 22 de noviembre y en el 9 de diciembre.
 
 > "La indicación era empezar por las métricas, y lo hicimos al revés. El 22 de noviembre cerramos Silver del RENAMU solo con finanzas. Cuando definimos los KPIs, pedían personal y servicios. Hubo que rehacerlo, y recién quedó el 9 de diciembre: 17 días."
 
-**Pasa a la 12:** "De ahí salen cuatro lecciones."
+**Pasa a la 13:** "De ahí salen cuatro lecciones."
 
-## Lámina 12 · Cuatro lecciones que nos llevamos (2 min 30 s)
+## Lámina 13 · Cuatro lecciones que nos llevamos (2 min 30 s)
 
 **Señala:** una fila por vez.
 
@@ -239,9 +253,9 @@ Van **entre las láminas 9 y 10**. Cada uno dura 3 minutos: **pregunta → cifra
 - **¿Airflow habría evitado rehacer el RENAMU?** No, eso fue planificación. Nos habría ahorrado correr los notebooks a mano.
 - **¿Por qué no lo usaron?** Hoy un solo comando corre todo en 10 minutos. Airflow sumaría horario, reintentos y avisos.
 
-**Pasa a la 13:** "En una frase:"
+**Pasa a la 14:** "En una frase:"
 
-## Lámina 13 · No nos faltó herramienta, nos faltó orden (30 s)
+## Lámina 14 · No nos faltó herramienta, nos faltó orden (30 s)
 
 **Señala:** los cinco pasos.
 

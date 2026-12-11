@@ -122,6 +122,36 @@ flowchart LR
 
 **69 reglas** con severidad y acción. Última corrida, 60 controles: **47 bien · 12 alertas · 1 cuarentena**.
 
+---
+
+## Gold: una estrella de 4 dimensiones y 5 tablas de hechos
+
+![Estrella de Gold y tablas de KPIs](img/modelo_gold.png)
+
+- Las 5 tablas de hechos comparten **municipalidad, año y perfil**; el SIAF usa además el **mes**.
+- Los **KPIs** se guardan ya calculados por año y grupo.
+- La **auditoría** es un modelo aparte, porque describe corridas y no municipalidades.
+
+<details><summary>Ver la estrella con todos sus campos</summary>
+
+![Modelo estrella completo](img/modelo_estrella.png)
+
+</details>
+
+<details><summary>Ver el modelo de KPIs</summary>
+
+![Modelo de KPIs](img/modelo_kpis.png)
+
+</details>
+
+<details><summary>Ver el modelo de auditoría</summary>
+
+![Modelo de auditoría](img/modelo_auditoria.png)
+
+</details>
+
+---
+
 > **En vivo:** Auditoría B (recorrido de los datos) y Auditoría A (calidad).
 
 <details><summary>Ver captura: Auditoría B</summary>
