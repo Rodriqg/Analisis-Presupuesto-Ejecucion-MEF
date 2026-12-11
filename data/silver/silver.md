@@ -167,7 +167,7 @@ Cada **año de aplicación** (el año en que el MEF aplica la meta) tiene uno o 
 | 2025 | 74 | 122 | 42 | 129 | 265 | 267 | 270 | 1 169 |
 | 2026 | 74 | 122 | 42 | 129 | 303 | 327 | 357 | 1 354 |
 
-- **Ninguna municipalidad cambia de clasificación desde 2019** (1 449 municipalidades distintas). La clasificación queda como atributo fijo. Las 1 891 − 1 449 municipalidades que nunca aparecen llevan **"Sin clasificación"** (indicación del profesor, D-008).
+- **Ninguna municipalidad cambia de clasificación desde 2019** (1 449 municipalidades distintas). La clasificación queda como atributo fijo. Las 1 891 − 1 449 municipalidades que nunca aparecen llevaban **"Sin clasificación"** (D-008); desde D-017 toman su clase de la lista del MEF (`mef_clasificacion`, notebook `04c`).
 - **El universo cambia cada año.** F y G entran en 2024. El KPI de auditoría A.1 debe medir la cobertura del SISMEPRE contra este universo, no contra las 1 891 municipalidades.
 
 ### 4. ESAT: qué versión usar
@@ -386,7 +386,13 @@ Sobre la emisión de respaldo: el 04a mostró que la aplicación *t + 1* repite 
 - **Auditoría:** las tres tablas aparecen debajo de Bronze F2 en `data/auditoria/volumenes.parquet`.
 
 **Para Gold:**
-- **Clasificación:** es fija por municipalidad. La que no está en `sismepre_entidad` lleva "Sin clasificación".
+- **Clasificación:** es fija por municipalidad. La que no está en `sismepre_entidad` la toma de `mef_clasificacion` (D-017).
+
+### 04c · Clasificación municipal del MEF (`mef_clasificacion`)
+- **Origen:** 7 PDF del MEF (F4), uno por tipo A–G, registrados en Bronze por `01b_bronze_manual`. Se leen con `pdfplumber`; el tipo sale del archivo (C y D no traen la columna).
+- **Resultado:** 1 891 filas, una por municipalidad: A 74 · B 122 · C 42 · D 129 · E 378 · F 509 · G 637.
+- **Reglas:** SLV-F4-001 (7 archivos, N° correlativo, ubigeo válido y único, clase de la fila = tipo del archivo) OK; SLV-F4-002 (coincide con el SISMEPRE en las 6 570 municipalidad × año de 2020–2026) OK, 0 diferencias.
+- **Aporte:** 442 municipalidades que el SISMEPRE no clasifica (nunca estuvieron en la meta del predial): 173 F y 269 G.
 - **Cobranza:** los KPIs de cobranza (4.1, 4.2) usan solo `anio_completo = true`.
 - **Cuestionario:** Gold lee solo `con_kpi = true`. Las columnas `arbitrio_*` del ESAT no pasan a `fact_esat` mientras no haya un KPI que las use.
 - **Cruces:** con el SIAF y el RENAMU por `ubigeo` + año del dato.

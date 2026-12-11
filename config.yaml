@@ -118,6 +118,23 @@ fuentes:
           url: "https://proyectos.inei.gob.pe/iinei/srienaho/descarga/CSV/1049-Modulo1963.zip", estado_url: verificada,
           nota: "Formulario 01 de la edición 2026 (agregado por el usuario)" }
         
+  # ---------------------------------------------------------------------------
+  F4:
+    nombre: "Clasificación municipal del MEF (tipos A–G)"
+    pagina: "https://www.mef.gob.pe/index.php?option=com_content&view=article&id=2965&Itemid=101547&lang=es"
+    carpeta_bronze: MEF_Clasificacion
+    tipo: manual                 # el sitio del MEF bloquea clientes automáticos: se descarga a mano y 01b lo registra
+    # Un PDF por tipo con N°, ubigeo, departamento, provincia y distrito. Cubre a todas las municipalidades,
+    # también a las que no están en la meta del predial (el SISMEPRE solo trae a esas). Lo usa 04c.
+    archivos:
+      - { archivo: Relacion_municipalidades_Tipo_A.pdf, estado_url: manual }
+      - { archivo: Relacion_municipalidades_Tipo_B.pdf, estado_url: manual }
+      - { archivo: Relacion_municipalidades_Tipo_C.pdf, estado_url: manual }
+      - { archivo: Relacion_municipalidades_Tipo_D.pdf, estado_url: manual }
+      - { archivo: Relacion_municipalidades_Tipo_E.pdf, estado_url: manual }
+      - { archivo: Relacion_municipalidades_Tipo_F.pdf, estado_url: manual }
+      - { archivo: Relacion_municipalidades_Tipo_G.pdf, estado_url: manual }
+
 # =============================================================================
 # REGLAS DE CALIDAD
 #
@@ -400,6 +417,26 @@ reglas_calidad:
     regla: "columnas de la llave NOT NULL tras el tipado"
     severidad: critica
     accion: cuarentena
+    fase_alta: 2
+
+  - id: SLV-F4-001
+    dimension: completitud
+    capa: silver
+    fuente: F4
+    descripcion: "Clasificación del MEF completa: los 7 PDF leídos, N° correlativo sin huecos en cada uno, ubigeo de 6 dígitos y único, y la clase de la fila igual a la del archivo"
+    regla: "n_archivos = 7 AND N° = 1..max AND ubigeo RLIKE '^[0-9]{6}$' AND ubigeo único AND clase = tipo del archivo"
+    severidad: critica
+    accion: detener
+    fase_alta: 2
+
+  - id: SLV-F4-002
+    dimension: consistencia
+    capa: silver
+    fuente: F4
+    descripcion: "La clasificación del MEF coincide con la del SISMEPRE (sismepre_entidad) en cada municipalidad y año en que las dos existen"
+    regla: "clasificacion_mef = clasificacion_sismepre"
+    severidad: media
+    accion: registrar
     fase_alta: 2
 
   - id: SLV-F3-003

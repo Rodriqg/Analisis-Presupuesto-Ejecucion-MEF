@@ -246,3 +246,9 @@ def columnas(etiquetas, valores, textos, hover: str, customdata=None, colores=No
 
 def corto(g: str) -> str:
     return {"Sin clasificación": "Sin clas.", "Sí": "Con meta", "No": "Sin meta"}.get(g, g)
+
+
+@st.cache_data
+def aud(nombre: str) -> pd.DataFrame:
+    """Una tabla del modelo de auditoría de Gold (aud_dim_* / aud_fact_*)."""
+    return pd.read_parquet(GOLD / f"{nombre}.parquet")

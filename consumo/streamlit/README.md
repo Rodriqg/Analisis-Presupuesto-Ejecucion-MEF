@@ -16,6 +16,6 @@ Se abre en <http://localhost:8501>. Antes tienen que existir los Parquet de Gold
 | `app.py` | Entrada y navegación entre dashboards |
 | `comun.py` | Carga de Gold (en caché), filtros, tarjetas, formato es-PE y estilo de los gráficos |
 | `paginas/d1_panorama.py` | Dashboard 1 — Panorama financiero y dependencia (KPIs 1.0 a 1.5) |
-| `datos/departamentos_peru.json` | Límites de los departamentos para el mapa (de `metricas/prototipo`) |
+| `datos/departamentos_peru.json` | Límites de los departamentos para el mapa (GeoJSON de los departamentos del Perú) |
 
 **Diseño:** filtros arriba, una fila de tarjetas y cuatro gráficos (como `metricas/Dashboards_boceto.docx`). Colores de la paleta validada: azul, naranja y agua para las series; azul secuencial para el mapa.

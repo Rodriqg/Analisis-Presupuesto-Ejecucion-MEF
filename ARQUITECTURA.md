@@ -12,7 +12,7 @@
 El proyecto debe cubrir:
 1. La arquitectura Medallion.
 2. Pipelines de ingesta.
-3. 6 dashboards de decisión en Power BI.
+3. 6 dashboards de decisión y 2 de auditoría (Streamlit, `consumo/streamlit/`).
 4. Un control de calidad de datos documentado.
 
 | | |
@@ -29,6 +29,7 @@ El proyecto debe cubrir:
 | F1 | SIAF: presupuesto y ejecución de ingreso (MEF) | `data/bronze/siaf_ingreso/` | 1 CSV por año; 2025 y 2026 desde el archivo *Diario* (D-005) |
 | F2 | SISMEPRE: meta del impuesto predial (MEF) | `data/bronze/sismepre_predial/` | 7 CSV relacionados; incluye la clasificación A–G de municipalidades (D-008) |
 | F3 | RENAMU: Registro Nacional de Municipalidades (INEI) | `data/bronze/renamu/` | 1 ZIP por edición, 2009–2026 (D-006, D-011) |
+| F4 | Clasificación municipal del MEF (tipos A–G) | `data/bronze/MEF_Clasificacion/` | 7 PDF, descarga manual (el sitio bloquea clientes automáticos); completa la clasificación del SISMEPRE (D-017) |
 
 Las URLs están en `config.yaml → fuentes`.
 
@@ -43,7 +44,7 @@ Las URLs están en `config.yaml → fuentes`.
                                       ▼
                                    GOLD    Parquet, modelo estrella                       Fase 3
                                       │
-                                      ├──► consumo/ (Power BI, Streamlit, modelo)         Fases 4–5
+                                      ├──► consumo/streamlit (dashboards)                 Fase 4
  Transversal: bitácora por capa ──► auditoria/ (Parquet consolidado Bronze → Gold)
 ```
 
@@ -87,8 +88,8 @@ Final_BI/
 │   ├── quarantine/              # filas rechazadas por reglas críticas (Parquet, con motivo)
 │   └── auditoria/               # volumenes.parquet: filas, tamaño y fecha de los datos por capa y fuente
 ├── .spark_tmp/                  # temporales de Spark (no se versiona; en WSL /tmp está en memoria)
-└── consumo/                     # Fases 4–5: leen solo de Gold
-    ├── powerbi/ · streamlit/ · modelo/
+└── consumo/                     # Fase 4: lee solo de Gold
+    └── streamlit/               # app: 6 dashboards + auditoría A (calidad) y B (pipeline)
 ```
 
 **Convención:** cada capa tiene sus notebooks, **un `.md` que interpreta esos notebooks en el mismo orden** y su bitácora. Los notebooks no escriben CSV ni `.md` sueltos: el notebook ejecutado es la evidencia (D-012).
@@ -98,11 +99,11 @@ Final_BI/
 | Fase | Notebooks | Estado | Cierre |
 | --- | --- | --- | --- |
 | 0 Preparación | `data/00_prueba_spark` | ✅ | Spark crea su sesión, lee un CSV y escribe y lee Parquet |
-| 1 Bronze | `01_bronze_descarga`, `02_bronze_perfilado` | ✅ | 3 fuentes en el manifest con hash y filas; sobrescritura validada; el perfilado es solo exploración (D-014, D-015) |
-| 2 Silver | `03a`/`03b` SIAF ✅ · `04a`/`04b` SISMEPRE ✅ · `05a`/`05b` RENAMU ✅ (a = mapeo, b = limpieza y tablas) | ✅ | Silver + cuarentena + fuera de alcance = Bronze; reglas críticas en OK |
+| 1 Bronze | `01_bronze_descarga`, `01b_bronze_manual` (F4), `02_bronze_perfilado` | ✅ | 3 fuentes en el manifest con hash y filas; sobrescritura validada; el perfilado es solo exploración (D-014, D-015) |
+| 2 Silver | `03a`/`03b` SIAF ✅ · `04a`/`04b` SISMEPRE ✅ · `04c` clasificación MEF ✅ · `05a`/`05b` RENAMU ✅ (a = mapeo, b = limpieza y tablas) | ✅ | Silver + cuarentena + fuera de alcance = Bronze; reglas críticas en OK |
 | 3 Gold | `06a_gold_modelo` ✅, `06b_gold_auditoria` ✅, `07_gold_kpis` ✅ | ✅ estrella de 4 dimensiones y 5 hechos (SIAF por mes) + modelo de auditoría aparte + estrella de KPIs `dim_kpi` + `fact_kpi` (`gold.md`) | Los totales cuadran con Silver; ningún hecho queda sin dimensión |
-| 4 Consumo | Power BI (6 dashboards), Streamlit opcional | — | Los dashboards no transforman datos |
-| 5 Modelo | opcional | — | Lee solo de Gold |
+| 4 Consumo | Streamlit: 6 dashboards + auditoría A y B (`consumo/streamlit/`) | ✅ | Los dashboards no transforman datos; sin filtros coinciden con `fact_kpi` |
+| 5 Modelo | opcional, no se implementó | — | Lee solo de Gold |
 | Transversal | `src/auditoria.py` ✅ · `00_orquestador` *(propuesta; Airflow como opción)* | 🔄 | `data/auditoria/volumenes.parquet` con los volúmenes de cada ejecución; cada notebook anota su embudo de filas (`auditoria.embudo`), y `06b_gold_auditoria` arma el modelo `aud_` |
 
 ## 6. Cómo trabajar

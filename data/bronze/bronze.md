@@ -117,6 +117,7 @@ Si se lee todo con UTF-8, las tildes y la ñ de las ediciones antiguas salen da�
 - **F y G** aparecen en el SISMEPRE **desde 2024**, cuando esas municipalidades entraron a la meta del predial.
 - **Esquema anterior:** en 2013–2018 la columna trae otra clasificación (A, B y C, con otro significado).
   > **Sugerencia:** usar la clasificación de 2019 en adelante como atributo fijo de la municipalidad. Una municipalidad que nunca aparece en el SISMEPRE queda "sin clasificación PI" (D-008).
+- **Lista vigente del MEF (F4, D-017):** el MEF publica la relación de municipalidades por tipo en 7 PDF (`data/bronze/MEF_Clasificacion/`, descarga manual porque el sitio bloquea clientes automáticos; los registra `01b_bronze_manual`). Cubre a las **1 891** municipalidades: A 74 · B 122 · C 42 · D 129 · E 378 · F 509 · G 637. Sus umbrales de población urbana son más de 70 % (E), 35–70 % (F) y menos de 35 % (G), distintos de los del Marco Conceptual de 2018. Coincide con el SISMEPRE en todas las municipalidades × año en que los dos existen, y le da clase a las 442 que el SISMEPRE no trae.
 
 ### 4. F3 RENAMU
 

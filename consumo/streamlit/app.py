@@ -18,5 +18,9 @@ paginas = [
     st.Page("paginas/d2_tributaria.py", title="2 · Gestión tributaria"),
     st.Page("paginas/d3_catastro.py", title="3 · Catastro y fiscalización"),
     st.Page("paginas/d4_cobranza.py", title="4 · Cobranza y morosidad"),
+    st.Page("paginas/d5_servicios.py", title="5 · Servicios y arbitrios"),
+    st.Page("paginas/d6_digital.py", title="6 · Digitalización y gestión"),
+    st.Page("paginas/da_calidad.py", title="A · Calidad de los datos"),
+    st.Page("paginas/db_pipeline.py", title="B · Recorrido del pipeline"),
 ]
 st.navigation(paginas).run()

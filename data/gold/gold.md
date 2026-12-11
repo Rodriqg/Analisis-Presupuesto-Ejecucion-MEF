@@ -425,7 +425,7 @@ Cada tabla lleva `_run_id`.
 - **El ESAT y el cuestionario traen municipalidades sin meta ese año** (261 en el ESAT 2023). Son las que entraron a la meta en 2024 e informaron sobre 2023. Se guardan igual; la meta sale de la lista de cada año.
 
 ### 3. Dimensiones
-- **Clasificación:** A 74 · B 122 · C 42 · D 129 · E 378 · F 336 · G 368. Sin clasificación: 443 municipalidades que nunca estuvieron en la meta.
+- **Clasificación:** A 74 · B 122 · C 42 · D 129 · E 378 · F 509 · G 637. La del SISMEPRE (1 449) se completa con la lista del MEF (442, D-017). Sin clasificación: 1 (Santa Rosa de Loreto, 160405, distrito creado después de la lista del MEF).
 - **Nombre y ubicación:** los del último mes del SIAF.
 - **2026:** "2026 (ene–nov)", sin RENAMU.
 

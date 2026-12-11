@@ -2,6 +2,104 @@
   "descripcion": "Inventario de los archivos vigentes en la capa Bronze",
   "archivos": [
     {
+      "fuente": "F4",
+      "ruta": "data/bronze/MEF_Clasificacion/Relacion_municipalidades_Tipo_A.pdf",
+      "archivo": "Relacion_municipalidades_Tipo_A.pdf",
+      "url": "https://www.mef.gob.pe/index.php?option=com_content&view=article&id=2965&Itemid=101547&lang=es",
+      "modo": "manual",
+      "origen": "copia_manual",
+      "fecha_descarga": "2026-12-10",
+      "fecha_descarga_utc": "2026-12-11T02:11:37+00:00",
+      "bytes": 46715,
+      "sha256": "715de902ecbaca4d208bc8f0f5579f56dfcfeb8fc9964379ed588968e5fb1012",
+      "filas": 74,
+      "run_id": "bronze_manual_20261211T021137Z_a92550"
+    },
+    {
+      "fuente": "F4",
+      "ruta": "data/bronze/MEF_Clasificacion/Relacion_municipalidades_Tipo_B.pdf",
+      "archivo": "Relacion_municipalidades_Tipo_B.pdf",
+      "url": "https://www.mef.gob.pe/index.php?option=com_content&view=article&id=2965&Itemid=101547&lang=es",
+      "modo": "manual",
+      "origen": "copia_manual",
+      "fecha_descarga": "2026-12-10",
+      "fecha_descarga_utc": "2026-12-11T02:11:37+00:00",
+      "bytes": 49937,
+      "sha256": "75cca69f69ff34e13e50fa7941c13698c81e873c5b0356f0c8587bbdd29c0c88",
+      "filas": 122,
+      "run_id": "bronze_manual_20261211T021137Z_a92550"
+    },
+    {
+      "fuente": "F4",
+      "ruta": "data/bronze/MEF_Clasificacion/Relacion_municipalidades_Tipo_C.pdf",
+      "archivo": "Relacion_municipalidades_Tipo_C.pdf",
+      "url": "https://www.mef.gob.pe/index.php?option=com_content&view=article&id=2965&Itemid=101547&lang=es",
+      "modo": "manual",
+      "origen": "copia_manual",
+      "fecha_descarga": "2026-12-10",
+      "fecha_descarga_utc": "2026-12-11T02:11:38+00:00",
+      "bytes": 44721,
+      "sha256": "8475e81ce3b95eea8c4788fc0e67ae86bf86fc041df14bbfafdd4d1a4b5e859a",
+      "filas": 42,
+      "run_id": "bronze_manual_20261211T021137Z_a92550"
+    },
+    {
+      "fuente": "F4",
+      "ruta": "data/bronze/MEF_Clasificacion/Relacion_municipalidades_Tipo_D.pdf",
+      "archivo": "Relacion_municipalidades_Tipo_D.pdf",
+      "url": "https://www.mef.gob.pe/index.php?option=com_content&view=article&id=2965&Itemid=101547&lang=es",
+      "modo": "manual",
+      "origen": "copia_manual",
+      "fecha_descarga": "2026-12-10",
+      "fecha_descarga_utc": "2026-12-11T02:11:38+00:00",
+      "bytes": 49397,
+      "sha256": "08e89c7bfc6ec7dcb26df34648a70b5234c1a2e0abe8f93cceb2fe0d22d80d69",
+      "filas": 129,
+      "run_id": "bronze_manual_20261211T021137Z_a92550"
+    },
+    {
+      "fuente": "F4",
+      "ruta": "data/bronze/MEF_Clasificacion/Relacion_municipalidades_Tipo_E.pdf",
+      "archivo": "Relacion_municipalidades_Tipo_E.pdf",
+      "url": "https://www.mef.gob.pe/index.php?option=com_content&view=article&id=2965&Itemid=101547&lang=es",
+      "modo": "manual",
+      "origen": "copia_manual",
+      "fecha_descarga": "2026-12-10",
+      "fecha_descarga_utc": "2026-12-11T02:11:38+00:00",
+      "bytes": 58055,
+      "sha256": "c5248f907991ca02fd4eceb62a79030daffb511887e760e87c39a024f01507f0",
+      "filas": 378,
+      "run_id": "bronze_manual_20261211T021137Z_a92550"
+    },
+    {
+      "fuente": "F4",
+      "ruta": "data/bronze/MEF_Clasificacion/Relacion_municipalidades_Tipo_F.pdf",
+      "archivo": "Relacion_municipalidades_Tipo_F.pdf",
+      "url": "https://www.mef.gob.pe/index.php?option=com_content&view=article&id=2965&Itemid=101547&lang=es",
+      "modo": "manual",
+      "origen": "copia_manual",
+      "fecha_descarga": "2026-12-10",
+      "fecha_descarga_utc": "2026-12-11T02:11:38+00:00",
+      "bytes": 63996,
+      "sha256": "ef7f6e822731582eab1b6fbbefbc597dea8264d919e30f7c6219c8e703207697",
+      "filas": 509,
+      "run_id": "bronze_manual_20261211T021137Z_a92550"
+    },
+    {
+      "fuente": "F4",
+      "ruta": "data/bronze/MEF_Clasificacion/Relacion_municipalidades_Tipo_G.pdf",
+      "archivo": "Relacion_municipalidades_Tipo_G.pdf",
+      "url": "https://www.mef.gob.pe/index.php?option=com_content&view=article&id=2965&Itemid=101547&lang=es",
+      "modo": "manual",
+      "origen": "copia_manual",
+      "fecha_descarga": "2026-12-10",
+      "fecha_descarga_utc": "2026-12-11T02:11:38+00:00",
+      "bytes": 67860,
+      "sha256": "07294370262a405b515f2bbc30279179ff0fc366b0442ccc02fe5f527d77a37a",
+      "filas": 637,
+      "run_id": "bronze_manual_20261211T021137Z_a92550"
+    },
+    {
       "fuente": "F3",
       "ruta": "data/bronze/renamu/2009/2009.zip",
       "archivo": "2009.zip",
@@ -18145,6 +18243,6 @@
       "fecha_descarga": "2026-11-22"
     }
   ],
-  "actualizado_utc": "2026-11-22T16:41:31+00:00",
+  "actualizado_utc": "2026-12-11T02:15:11+00:00",
   "migracion_d014": "estructura plana sin carpeta por fecha; se conservó la última versión de cada URL"
 }
