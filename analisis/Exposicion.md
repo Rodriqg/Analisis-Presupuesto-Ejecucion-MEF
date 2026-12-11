@@ -226,6 +226,7 @@ Se muestran **en vivo**. El hilo es el dinero de una municipalidad. Cifras de 20
 | **34 % vs. 7 %** | Las que aplican 4–6 buenas prácticas son mucho más autónomas que las de 0–1 | Priorizar asistencia técnica a las de 0–1 prácticas |
 | **76 % y 3 %** | Tienen área de catastro, pero casi ninguna un plan catastral | Pasar del área al plan: metas de catastro por clase |
 | **18 %** | Usa el sistema de recaudación gratuito del MEF | Difundirlo primero en los distritos F y G |
+| **34 % y 1 233** | Solo 34 % cobra la limpieza; 1 233 no cobran ningún arbitrio | Aprobar o actualizar la ordenanza de arbitrios, empezando por limpieza |
 
 ---
 

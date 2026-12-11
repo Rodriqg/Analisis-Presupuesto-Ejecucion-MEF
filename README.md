@@ -7,7 +7,7 @@ Examen final de BI. Es un pipeline con **arquitectura Medallion** (Bronze → Si
 
 ## Ver los dashboards (sin correr nada)
 
-Los datos de Gold ya vienen en el repositorio. En Windows: **Code → Download ZIP**, descomprimir y doble clic en `ver_dashboards.bat` (necesita Python 3.11 o superior). Guía para preparar la exposición: [`analisis/guion/README.md`](analisis/guion/README.md).
+Los datos de Gold ya vienen en el repositorio. En Windows: **Code → Download ZIP**, descomprimir y doble clic en `ver_dashboards.bat` (necesita Python 3.11 o superior).
 
 ## Requisitos
 
