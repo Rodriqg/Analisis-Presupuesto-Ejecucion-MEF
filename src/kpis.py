@@ -64,6 +64,11 @@ def construir_base(gold: Path) -> Base:
     sig = (siaf_anio[["ubigeo", "anio", "saldo_canon"]].assign(anio=lambda d: d["anio"] - 1)
            .rename(columns={"saldo_canon": "saldo_canon_siguiente"}))
     base = base.merge(sig, on=["ubigeo", "anio"], how="left")
+    ant = fe[["ubigeo", "anio", "con_alerta"]].assign(anio=lambda d: d["anio"] + 1).rename(columns={"con_alerta": "esat_alerta_anterior"})
+    base = base.merge(ant, on=["ubigeo", "anio"], how="left")
+    for h, col in [(fs, "siaf_alerta"), (fr, "renamu_alerta")]:
+        base = base.merge(h.groupby(["ubigeo", "anio"], as_index=False)["con_alerta"].max().rename(columns={"con_alerta": col}),
+                          on=["ubigeo", "anio"], how="left")
     base["autonomia"] = (base["ingresos_propios"] / base["ingreso_anio"]).where(base["ingreso_anio"] > 0)
     med = base.groupby(["anio", "clasificacion"])["autonomia"].transform("median")   # mediana nacional del grupo
     base["sobre_grupo"] = (base["autonomia"] > med).astype("boolean").where(base["autonomia"].notna())
@@ -86,6 +91,8 @@ def construir_base(gold: Path) -> Base:
     orden["pago_en_linea"] = {"Con pago en línea": 1, "Sin pago en línea": 2, "Sin dato": 3}
 
     B = pd.DataFrame({c: _a_numero(base[c]) for c in base.columns})
+    for t in cargar_catalogo(gold)["atipicos"]:          # marcas atip_<id> (1/0)
+        B[f"atip_{t['id']}"] = ev(t["condicion"], B).fillna(False).astype(float)
     BM = fs.drop(columns=_QUITAR).merge(B[["ubigeo", "anio", *orden]], on=["ubigeo", "anio"], how="left")
     for c in CONCEPTOS:
         BM[c] = BM[c].astype(float)
@@ -124,8 +131,26 @@ def agregar(d: pd.DataFrame, k: dict, calculo: str) -> dict:
     return {"numerador": num, "denominador": den, "valor": valor, "n_municipalidades": int(n)}
 
 
+def atipicos(base: Base, catalogo: dict) -> pd.DataFrame:
+    """Los casos atípicos de la base, uno por fila: qué se reportó, contra qué se compara y qué se hace con él."""
+    partes = []
+    for t in catalogo["atipicos"]:
+        d = base.B[base.B[f"atip_{t['id']}"] == 1]
+        if d.empty:
+            continue
+        x = d[["anio", "ubigeo", "distrito", "departamento", "clasificacion"]].copy()
+        x["anio"] = x["anio"].astype(int)
+        for c in ("valor", "referencia"):
+            x[c] = np.asarray(ev(t[c], d), dtype=float)
+        partes.append(x.assign(id=t["id"], tipo=t["nombre"], posible=t.get("posible", False), fuente=t["fuente"], unidad=t["unidad"], valor_es=t["valor_es"],
+                               referencia_es=t["referencia_es"], kpis=", ".join(t["kpis"]), tratamiento=t["tratamiento"]))
+    cols = ["anio", "ubigeo", "distrito", "departamento", "clasificacion", "valor", "referencia", "id", "tipo", "posible", "fuente", "unidad",
+            "valor_es", "referencia_es", "kpis", "tratamiento"]
+    return pd.concat(partes, ignore_index=True) if partes else pd.DataFrame(columns=cols)
+
+
 def universo(k: dict, base: Base, anio: int, meses: int | None = None) -> pd.DataFrame:
-    """Filas del año que entran al KPI. Mensual: el SIAF hasta `meses` (por defecto, el último del año)."""
+    """Filas del año que entran al KPI: las del `filtro` menos las de `excluir` (atípicos). Mensual: el SIAF hasta `meses` (por defecto, el último del año)."""
     if k.get("mensual"):
         m = meses or base.ult_mes[anio]
         d = base.BM[(base.BM["anio"] == anio) & (base.BM["mes"] <= m)]
@@ -133,6 +158,8 @@ def universo(k: dict, base: Base, anio: int, meses: int | None = None) -> pd.Dat
     d = base.B[base.B["anio"] == anio]
     if k.get("filtro"):
         d = d[ev(k["filtro"], d).fillna(False).astype(bool)]
+    if k.get("excluir"):
+        d = d[~ev(k["excluir"], d).fillna(False).astype(bool)]
     return d
 
 

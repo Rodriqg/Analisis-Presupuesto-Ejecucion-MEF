@@ -16,9 +16,9 @@ regla, tabla, alerta = c.aud("aud_dim_regla"), c.aud("aud_dim_tabla"), c.aud("au
 ult = ej[ej["es_ultima"] & ej["vigente"]]                       # la última ejecución vigente de cada notebook
 FUENTES = {"Todas": None, "SIAF": "F1", "SISMEPRE": "F2", "RENAMU": "F3"}
 
-f1, f2 = st.columns([1, 3])
-fuente = FUENTES[f1.selectbox("Fuente", list(FUENTES), key="db_fuente")]
-anios = f2.slider("Años de las alertas", 2020, 2026, (2020, 2026), key="db_anios")
+f1, _ = st.columns([1, 3])
+nombre_fuente = f1.selectbox("Fuente", list(FUENTES), key="db_fuente")
+fuente = FUENTES[nombre_fuente]
 
 
 def de_fuente(d: pd.DataFrame) -> pd.DataFrame:
@@ -30,7 +30,12 @@ x_ult = ver.merge(ult[["run_id", "capa", "notebook"]], on="run_id").merge(regla[
                                                                          on="regla_id", how="left")
 x_ult = x_ult if fuente is None else x_ult[x_ult["fuente"].isin([fuente, "TODAS", "todas"])]
 al = de_fuente(alerta)
-al = al[al["anio"].between(*anios)]
+al = al[al["anio"].between(2020, 2026)]
+DEVOLUCIONES = "SLV-F1-007"                                      # devoluciones del SIAF: normales, se cuentan aparte
+n_dev = al.loc[al["regla_id"] == DEVOLUCIONES, "filas"].sum()
+al_todas = al
+al = al[al["regla_id"] != DEVOLUCIONES]
+cuarentena = de_fuente(c.aud("aud_fact_cuarentena"))
 
 # ── Tarjetas ────────────────────────────────────────────────────────────────
 t = st.columns(4)
@@ -44,7 +49,8 @@ with t[1]:
               f"en las últimas ejecuciones · {int((x_ult['estado'] == 'DETENIDO').sum())} detuvieron el proceso")
 with t[2]:
     c.tarjeta("Filas con alerta", c.num(al["filas"].sum()),
-              f"entran a Silver marcadas para revisar · {al['regla_id'].nunique()} reglas, {anios[0]}–{anios[1]}")
+              "entran a Silver marcadas para revisar, 2020–2026"
+              + (f" · sin contar {c.num(n_dev)} devoluciones del SIAF, que son normales" if n_dev else ""))
 with t[3]:
     cuar = v_ult["filas_cuarentena"].fillna(0).sum()
     c.tarjeta("Filas en cuarentena", c.num(cuar), "dañadas: no entran a Silver y se guardan aparte")
@@ -56,7 +62,7 @@ g1, g2 = st.columns(2)
 
 with g1, st.container(border=True):
     c.titulo_grafico("¿A dónde va cada fila de Bronze? Tablas de Silver",
-                     "Carga cruda repartida en usadas, descartadas (otra versión del dato), cuarentena y fuera del período 2020–2026.")
+                     "Fuera de alcance = gobierno nacional y regional (SIAF), años fuera del período o texto libre (SISMEPRE).")
     s = v_ult[(v_ult["capa"] == "silver") & v_ult["filas_carga_cruda"].notna()].drop_duplicates("tabla_id").copy()
     if s.empty:
         st.info("Sin tablas con recorrido de filas para esta fuente.")
@@ -68,7 +74,7 @@ with g1, st.container(border=True):
         s = s.sort_values("filas_carga_cruda")
         fig = go.Figure()
         for col, n, color in [("filas_usadas", "Usadas", c.AZUL), ("filas_descartadas", "Descartadas", "#9a9a9a"),
-                              ("filas_cuarentena", "Cuarentena", c.ROJO), ("filas_fuera_de_alcance", "Fuera del período", c.NARANJA)]:
+                              ("filas_cuarentena", "Cuarentena", c.ROJO), ("filas_fuera_de_alcance", "Fuera de alcance", c.NARANJA)]:
             pct = 100 * s[col] / s["filas_carga_cruda"]
             fig.add_trace(go.Bar(y=s["tabla"], x=pct, orientation="h", name=n, marker=dict(color=color, line=dict(color="white", width=1)),
                                  customdata=np.stack([s[col], s["filas_carga_cruda"]], axis=1),
@@ -80,7 +86,7 @@ with g1, st.container(border=True):
         # Segmentos que existen pero miden < 1 % (p. ej. 9 filas en cuarentena): no se verían, se rotulan al lado
         for _, f_ in s.iterrows():
             chicos = [(n, f_[col], color) for col, n, color in [("filas_descartadas", "descartadas", "#7a7a7a"),
-                      ("filas_cuarentena", "en cuarentena", c.ROJO), ("filas_fuera_de_alcance", "fuera del período", c.NARANJA)]
+                      ("filas_cuarentena", "en cuarentena", c.ROJO), ("filas_fuera_de_alcance", "fuera de alcance", c.NARANJA)]
                       if 0 < f_[col] < 0.01 * f_["filas_carga_cruda"]]
             if chicos:
                 fig.add_annotation(x=100, y=f_["tabla"], xanchor="left", xshift=6, showarrow=False, align="left",
@@ -116,30 +122,62 @@ with g2, st.container(border=True):
                 "capa": "Capa", "regla_id": "Regla", "estado": "Estado", "filas_fallidas": "Filas", "descripcion": "Qué revisa"}),
                 hide_index=True, width="stretch")
 
-# ── Fila 2 ──────────────────────────────────────────────────────────────────
-g3, g4 = st.columns(2)
+# ── Qué se apartó o se marcó, con ejemplos ──────────────────────────────────
+# regla: (nombre corto, por qué pasa, qué se hizo)
+EXPLICA = {
+    "SLV-F1-007": ("Recaudado negativo (SIAF)", "Son devoluciones y correcciones de ingresos ya registrados.",
+                   "Se conservan: borrarlas inflaría el ingreso."),
+    "SLV-F2-006": ("Año sin los 12 meses (ESAT)", "La municipalidad no reportó todos los meses.",
+                   "Se conserva, pero no entra a los KPIs de cobranza y recuperación."),
+    "SLV-F2-005": ("Respuesta repetida (SISMEPRE)", "La municipalidad respondió el cuestionario más de una vez.", "Se usa la última respuesta."),
+    "SLV-F1-009": ("Montos incoherentes en el año (SIAF)", "Una devolución deja negativo un total, o una parte mayor que su total.",
+                   "Se conservan: son reales y casi no mueven los KPIs."),
+    "SLV-F2-007": ("Valor atípico (SISMEPRE)", "Cifra muy fuera de rango. En municipalidades grandes puede ser correcta.",
+                   "Se marca; si es imposible, sale del KPI que distorsiona (Auditoría A)."),
+    "SLV-F1-005": ("Fila repetida (SIAF)", "El mismo concepto aparece dos veces en el mes.", "Se sumaron los montos en una sola fila."),
+    "SLV-F3-006": ("Ingreso negativo (RENAMU)", "La municipalidad lo declaró en negativo.", "Se conserva; ningún KPI usa ese dato."),
+    "SLV-F3-008": ("Dato faltante (RENAMU)", "La municipalidad dejó el dato vacío.", "Se conserva vacío; ningún KPI usa ese dato."),
+}
+muestra = de_fuente(c.aud("aud_fact_muestra"))
+por_regla = al_todas.groupby("regla_id")["filas"].sum().sort_values(ascending=False)
+opciones = (["cuarentena"] if len(cuarentena) else []) + por_regla.index.tolist()
 
-with g3, st.container(border=True):
-    c.titulo_grafico(f"Filas con alerta por regla y año, {anios[0]}–{anios[1]}",
-                     "Cada celda = filas que entraron a Silver marcadas por esa regla. Color en escala logarítmica.")
-    if al.empty:
-        st.info("Sin alertas para esta fuente y años.")
+
+def nombre_alerta(x: str) -> str:
+    return (f"**Cuarentena: fila dañada** · {c.num(len(cuarentena))}" if x == "cuarentena"
+            else f"{EXPLICA[x][0] if x in EXPLICA else x} · {c.num(por_regla[x])}")
+
+
+with st.container(border=True):
+    c.titulo_grafico("¿Qué se apartó o se marcó, y por qué?", "Elige un tipo para ver ejemplos. El número son filas, 2020–2026.")
+    if not opciones:
+        st.info(f"Sin filas en cuarentena ni con alerta para {nombre_fuente}.")
     else:
-        m = al.groupby(["regla_id", "anio"])["filas"].sum().unstack(fill_value=0)
-        m = m.reindex(columns=range(anios[0], anios[1] + 1), fill_value=0)
-        desc = regla.set_index("regla_id")["descripcion"].reindex(m.index).fillna("").str.slice(0, 80)
-        z = np.log10(m.values.astype(float) + 1)
-        fig = go.Figure(go.Heatmap(z=z, x=[str(a) for a in m.columns], y=m.index, xgap=2, ygap=2,
-                                   colorscale=[[0, "#f4f6f9"], [0.35, c.SECUENCIAL[1]], [1, c.SECUENCIAL[6]]],
-                                   text=[[c.num(v) if v else "" for v in fila] for fila in m.values], texttemplate="%{text}",
-                                   textfont=dict(size=11), customdata=np.repeat(desc.to_numpy(dtype=object)[:, None], m.shape[1], axis=1),
-                                   hovertemplate="%{y} · %{x}: %{text} filas<br>%{customdata}<extra></extra>", showscale=False))
-        c.estilo(fig, alto=max(260, 40 * len(m) + 60))
-        fig.update_yaxes(autorange="reversed", tickfont=dict(size=11, color=c.TEXTO), showgrid=False)
-        fig.update_xaxes(side="top")
-        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        i1, i2 = st.columns([1, 2.6])
+        sel = i1.radio("Tipo", opciones, format_func=nombre_alerta, key=f"db_tipo_{nombre_fuente}", label_visibility="collapsed")
+        if sel == "cuarentena":
+            porque, hecho = ("El archivo del MEF trae comillas mal cerradas y la fila no se puede leer bien.",
+                             "Se apartaron. Son comentarios de texto libre: ningún KPI los usa." if not cuarentena["usada_en_kpi"].fillna(True).any()
+                             else "Se apartaron. Alguna podría afectar un KPI: revisar.")
+            q = pd.DataFrame({
+                "Municipalidad": [f"{a.title()} ({c.nombre_depto(b)})" for a, b in zip(cuarentena["municipalidad"], cuarentena["departamento"])],
+                "Año": cuarentena["anio_aplicacion"].astype(str), "Columna afectada": "respuesta (texto)", "Motivo": "Comillas mal cerradas",
+                "¿Afecta un KPI?": cuarentena["usada_en_kpi"].map({True: "Sí", False: "No"}).fillna("Por revisar"),
+                "Pregunta": cuarentena["pregunta"]})
+        else:
+            _, porque, hecho = EXPLICA.get(sel, (sel, regla.set_index("regla_id")["descripcion"].get(sel, ""), "Se conserva y se marca."))
+            m = muestra[muestra["regla_id"] == sel].sort_values("orden")
+            q = pd.DataFrame({
+                "Municipalidad": [f"{a.title()} ({c.nombre_depto(b)})" for a, b in zip(m["municipalidad"], m["departamento"])],
+                "Año": m["anio"].astype(str), "Columna afectada": m["columna"], "Valor": m["valor"], "Detalle": m["detalle"]})
+        with i2:
+            st.markdown(f"**Por qué pasa:** {porque}  \n**Qué se hizo:** {hecho}")
+            st.dataframe(q, hide_index=True, width="stretch")
+            if sel != "cuarentena":
+                st.caption(f"Muestra de {len(q)} casos.")
 
-with g4, st.container(border=True):
+# ── Ejecuciones ─────────────────────────────────────────────────────────────
+with st.container(border=True):
     c.titulo_grafico("Ejecuciones de cada notebook",
                      "Cada punto es una corrida; el punto grande es la última vigente (la que alimenta los dashboards).")
     e = ej[ej["vigente"]].dropna(subset=["fin_utc"]).copy()

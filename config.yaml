@@ -618,10 +618,20 @@ reglas_calidad:
     capa: gold
     fuente: todas
     descripcion: "Cuadre con los hechos: los KPIs de contexto (sumas) dan lo mismo que sumar directamente fact_siaf, fact_renamu, fact_esat y fact_cuestionario"
-    regla: "total(kpi suma) = sum(fact.medida)"
+    regla: "total(kpi suma) = sum(fact.medida), sin las filas que el KPI excluye por atípicas"
     severidad: critica
     accion: detener
     fase_alta: 3
+
+  - id: GLD-KPI-007
+    dimension: exactitud
+    capa: gold
+    fuente: todas
+    descripcion: "Casos atípicos: valores legibles pero imposibles o muy improbables (sección atipicos de kpis.yaml). Se marcan, se listan en la Auditoría A y se excluyen de los KPIs que distorsionan"
+    regla: "municipalidad × año con alguna marca atip_*"
+    severidad: media
+    accion: registrar
+    fase_alta: 4
 
   # --- Gold: modelo de auditoría (06b_gold_auditoria) ---
   - id: GLD-AUD-001
@@ -663,3 +673,13 @@ reglas_calidad:
     severidad: critica
     accion: detener
     fase_alta: 3
+
+  - id: GLD-AUD-005
+    dimension: consistencia
+    capa: gold
+    fuente: todas
+    descripcion: "Cuarentena: aud_fact_cuarentena tiene las mismas filas que los volúmenes de Silver cuentan en cuarentena"
+    regla: "count(aud_fact_cuarentena) = sum(volumen.filas_cuarentena)"
+    severidad: critica
+    accion: detener
+    fase_alta: 4

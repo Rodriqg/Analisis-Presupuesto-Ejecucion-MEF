@@ -19,7 +19,7 @@ Son **dos modelos separados**, sin relación entre ellos, más una **estrella de
 | Modelo | Para qué | Tablas |
 | --- | --- | --- |
 | **Analítico** | Los 6 dashboards y los KPIs A.1–A.5, que son sobre municipalidades | 4 dimensiones + 5 hechos |
-| **Auditoría del pipeline** | Cómo corrió cada capa: por qué bajan las filas, reglas, cambios y alertas | 3 dimensiones + 5 hechos, con prefijo `aud_` |
+| **Auditoría del pipeline** | Cómo corrió cada capa: por qué bajan las filas, reglas, cambios y alertas | 3 dimensiones + 7 hechos, con prefijo `aud_` |
 | **KPIs** (decisión 2026-12-09) | Los KPIs ya calculados por año y grupo: Power BI los muestra sin DAX, y las medidas DAX se verifican contra ellos | `dim_kpi` + `fact_kpi` (+ `dim_anio`) |
 
 ## 1. Modelo analítico
@@ -377,6 +377,8 @@ erDiagram
 | `aud_fact_verificacion` | corrida × verificación | bloque `verificaciones` de cada bitácora |
 | `aud_fact_cambio` | corrida × paso de limpieza | bloque `cambios_limpieza` de cada bitácora |
 | `aud_fact_alerta` | tabla × regla × municipalidad × año | `_alertas` de las tablas Silver y las alertas de Gold. En `siaf_ingreso`, las filas se cuentan por municipalidad × año |
+| `aud_fact_cuarentena` | fila en cuarentena | `data/quarantine`, con la pregunta del cuestionario a la que respondía |
+| `aud_fact_muestra` | ejemplo de alerta | hasta 10 por regla, de Silver: municipalidad, columna, valor y motivo |
 
 **Por qué va separado:**
 - describe corridas, no municipalidades;
@@ -459,18 +461,20 @@ Cada tabla lleva `_run_id`.
 
 ## 06b — Resultado
 
-**Modelo de auditoría** en `data/gold/aud_*.parquet` (unos 125 KB): 3 dimensiones y 5 hechos, con las reglas `GLD-AUD-001` a `004` en OK. La fuente es un atributo de `aud_dim_tabla` (decisión 2026-12-09: no lleva dimensión propia).
+**Modelo de auditoría** en `data/gold/aud_*.parquet` (unos 125 KB): 3 dimensiones y 7 hechos, con las reglas `GLD-AUD-001` a `005` en OK. La fuente es un atributo de `aud_dim_tabla` (decisión 2026-12-09: no lleva dimensión propia).
 
 | Tabla | Filas |
 | --- | --- |
-| `aud_dim_ejecucion` | 51 (6 corridas actuales) |
-| `aud_dim_tabla` | 24 |
-| `aud_dim_regla` | 59 (42 de `config.yaml` y 17 del perfilado de Bronze) |
-| `aud_fact_volumen` | 107 |
-| `aud_fact_paso` | 26 |
-| `aud_fact_verificacion` | 392 |
-| `aud_fact_cambio` | 202 |
-| `aud_fact_alerta` | 21 073 |
+| `aud_dim_ejecucion` | 79 |
+| `aud_dim_tabla` | 39 |
+| `aud_dim_regla` | 69 |
+| `aud_fact_volumen` | 252 |
+| `aud_fact_paso` | 60 |
+| `aud_fact_verificacion` | 526 |
+| `aud_fact_cambio` | 216 |
+| `aud_fact_alerta` | 21 076 |
+| `aud_fact_cuarentena` | 9 |
+| `aud_fact_muestra` | 54 |
 
 **Embudo de filas (decisión 2026-12-09):** cada notebook anota en su bitácora los pasos por los que bajan sus filas (`src/auditoria.embudo`), con tipo y motivo. Los tipos son:
 - **salen:** `fuera_de_alcance`, `fuera_del_periodo`, `descartada`, `cuarentena`, `catalogo`;
@@ -490,7 +494,7 @@ Cada tabla lleva `_run_id`.
 
 ## 07 — Resultado
 
-**Estrella de KPIs** en `data/gold/dim_kpi.parquet` y `fact_kpi.parquet` (unos 130 KB), con las reglas `GLD-KPI-001` a `006` en OK.
+**Estrella de KPIs** en `data/gold/dim_kpi.parquet` y `fact_kpi.parquet` (unos 130 KB), con las reglas `GLD-KPI-001` a `006` en OK; la `007` registra los casos atípicos.
 
 ```mermaid
 erDiagram
@@ -530,15 +534,16 @@ erDiagram
 | Tabla | Filas | Una fila por |
 | --- | --- | --- |
 | `dim_kpi` | 54 | KPI: 28 de los dashboards (algunos en partes: 3.5a–c, 5.1a–b, 5.2a–c, 6.1a–c), 10 de contexto y 13 de auditoría |
-| `fact_kpi` | 3 004 | KPI × año × corte × grupo (y subgrupo en los cortes dobles) |
+| `fact_kpi` | 2 872 | KPI × año × corte × grupo (y subgrupo en los cortes dobles) |
 
-- **Catálogo:** `data/gold/kpis.yaml` es la definición única: fórmula, filtro (el universo), cálculo del total y de los grupos, cortes, años, unidad y meta. El texto de lectura sigue en `metricas/KPIs_dashboards.md`.
+- **Catálogo:** `data/gold/kpis.yaml` es la definición única: fórmula, filtro (el universo), `excluir` (casos atípicos que se quitan), cálculo del total y de los grupos, cortes, años, unidad y meta. El texto de lectura sigue en `metricas/KPIs_dashboards.md`.
 - **Base del cálculo:** una fila por municipalidad × año (las 13 221 de `fact_municipalidad_anio`), con el SIAF sumado por año, los cortes del perfil y las columnas derivadas. Los KPIs de ingreso, predial y arbitrios se calculan por mes, para comparar el año en curso con los mismos meses del anterior.
 - **Numerador y denominador** se guardan en los cálculos aditivos (suma, conteo, ratio, proporción). En medianas y correlación quedan nulos.
 - **Reglas:**
   - `GLD-KPI-005`: en los 309 cortes × año aditivos, los grupos suman el Total;
-  - `GLD-KPI-006`: los 10 KPIs de contexto dan lo mismo que sumar los hechos directamente.
-- **Comparación con el documento:** 27 de 36 lecturas coinciden. Las que cambian son las marcadas "por recalcular" (año completo del ESAT, meta oficial, Silver con más municipalidades), más 2.2, que baja de 23 % a 18,6 % en 2024 porque solo el 10,7 % responde que ofrece pago por internet.
+  - `GLD-KPI-006`: los 10 KPIs de contexto dan lo mismo que sumar los hechos directamente, sin los atípicos que el KPI excluye;
+  - `GLD-KPI-007`: cuenta las municipalidades × año con algún caso atípico (sección `atipicos` de `kpis.yaml`).
+- **Comparación con el documento:** las 36 lecturas coinciden.
 - **Decisiones del cálculo:**
   - 4.2 empieza en 2021, porque necesita el saldo del año anterior;
   - A.1b usa como universo la meta del predial del año, no las 1 449 municipalidades que alguna vez tuvieron clasificación;

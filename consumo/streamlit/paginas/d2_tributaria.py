@@ -54,7 +54,7 @@ with t[1]:
 with t[2]:
     if hay_cuest and pr["denominador"]:
         c.tarjeta("Municipalidades con 4 o más prácticas tributarias", c.fmt(pr["valor"], "porcentaje"),
-                  f"{c.num(pr['numerador'])} de las {c.num(pr['denominador'])} que respondieron el cuestionario · "
+                  f"{c.num(pr['numerador'])} de las {c.num(pr['denominador'])} que respondieron las 6 preguntas · "
                   + (f"{A - 1}: {c.fmt(pr_ant['valor'], 'porcentaje')}" if not pd.isna(pr_ant["valor"]) else "sin año anterior"),
                   meta=meta_sube(pr["valor"], pr_ant["valor"]), meta_texto=f"no bajar frente a {A - 1}")
     else:
@@ -96,7 +96,7 @@ with g1, st.container(border=True):
 
 with g2, st.container(border=True):
     c.titulo_grafico(f"Municipalidades con 4 o más prácticas tributarias, por tamaño del equipo de rentas, {A}",
-                     "De las que respondieron el cuestionario. Meta: no bajar frente al año anterior.")
+                     "De las que respondieron las 6 preguntas del cuestionario. Meta: no bajar frente al año anterior.")
     g = kpis.por_grupo(K["2.2"], B, A, "tramo_equipo_rentas") if hay_cuest else None
     if not sin_datos(g):
         g = g[g["grupo"].notna() & (g["grupo"] != "Sin dato")]

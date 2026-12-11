@@ -248,20 +248,20 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 
 | KPI | Total | Corte principal |
 | --- | --- | --- |
-| Predios fiscalizados | 237 908 predios | — |
+| Predios fiscalizados | 221 779 predios | — |
 | 3.1 Municipalidades fiscalizadoras | 48 % | Equipo de 0–1 personas: 24 % · de 15 o más: 88 % |
-| 3.2 Cobertura de fiscalización | 3,8 % de los predios afectos | C 2,4 % · F 6,5 % |
+| 3.2 Cobertura de fiscalización | 3,6 % de los predios afectos | C 2,4 % · F 6,0 % |
 | 3.3 Deuda generada respecto al predial | 7,1 % | B 2,4 % · C y F 9,2 % |
 | 3.4 Predios por trabajador de rentas | 552 (mediana) | G 282 · C 712 |
 | 3.5 Brecha catastral | 79 % tiene área · 43 % la usa · 3 % tiene plan | Uso: D 32 % · C 63 % |
 
 ### Contexto · Predios fiscalizados
-- **Fórmula:** Σ predios fiscalizados en el año.
+- **Fórmula:** Σ predios fiscalizados en el año. Se excluyen las municipalidades que declaran más predios fiscalizados que afectos.
 - **Origen:** SISMEPRE (cuestionario).
 - **Granularidad / Frecuencia:** municipalidad × año / anual.
 - **Meta:** no tiene; da la escala del dashboard.
 - **Visual:** tarjeta.
-- **Lectura:** 237 908 predios fiscalizados en 2024 por las 765 municipalidades que respondieron.
+- **Lectura:** 221 779 predios fiscalizados en 2024 (752 municipalidades; 13 se excluyen por atípicas).
 
 ### 3.1 Municipalidades que fiscalizan según tamaño del equipo
 - **Fórmula:** n.º de municipalidades con al menos un predio fiscalizado ÷ n.º de municipalidades que respondieron, por tramo del equipo de rentas (0–1, 2–4, 5–14, 15 o más personas).
@@ -274,13 +274,13 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 - **Acción (hipótesis):** en las municipalidades con equipos de 0–4 personas, promover la fiscalización conjunta con la municipalidad provincial o con convenios de apoyo técnico.
 
 ### 3.2 Cobertura de fiscalización por clasificación
-- **Fórmula:** Σ predios fiscalizados ÷ Σ predios afectos al predial, por clasificación A–G.
+- **Fórmula:** Σ predios fiscalizados ÷ Σ predios afectos al predial, por clasificación A–G. Se excluyen las municipalidades que declaran más predios fiscalizados que afectos (13 en 2024).
 - **Origen:** SISMEPRE (cuestionario: predios fiscalizados; ESAT: predios afectos).
 - **Granularidad / Frecuencia:** clasificación × año / anual, 2022–2025.
 - **Meta:** ≥ el año anterior.
 - **Visual:** tarjeta (total); el corte por A–G va en el tooltip.
 - **Interpretación:** qué parte del padrón de predios se revisa en un año. Su inverso indica cuántos años tomaría revisar todos los predios.
-- **Lectura (2024):** se fiscalizó el 3,8 % de los predios afectos (566 municipalidades con los dos datos): a ese ritmo, revisar todo el padrón tomaría unos 26 años. Por clasificación: C 2,4 % · B 4,0 % · E 4,0 % · G 4,0 % · A 4,7 % · D 4,7 % · F 6,5 %.
+- **Lectura (2024):** se fiscalizó el 3,6 % de los predios afectos (553 municipalidades con los dos datos): a ese ritmo, revisar todo el padrón tomaría unos 28 años. Por clasificación: C 2,4 % · G 3,1 % · B 3,5 % · E 3,6 % · A 4,0 % · D 4,7 % · F 6,0 %.
 - **Acción (hipótesis):** priorizar la fiscalización de los predios de mayor valor y de las zonas con más construcciones nuevas, en lugar de revisar al azar.
 
 ### 3.3 Deuda generada respecto al predial
@@ -362,12 +362,12 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 | --- | --- | --- |
 | Deuda del predial por cobrar | S/ 1 230 millones (805 municipalidades) | 86 % en cobranza ordinaria y 14 % en coactiva |
 | 4.1 Cobranza respecto a la emisión del año | 67 % | C 82 % · G 31 % |
-| 4.2 Recuperación de la deuda atrasada | 59 % del saldo anterior | Con área coactiva 61 % · sin ella 36 % |
+| 4.2 Recuperación de la deuda atrasada | 59 % del saldo anterior | Con área coactiva 61 % · sin ella 38 % |
 | 4.3 Deuda pendiente en meses | 5,6 meses (mediana) | C 4,0 · D 7,2 meses |
 | 4.4 Emisión de valores de cobranza | 34 % de las municipalidades | Equipo de 0–1 personas: 5 % · de 15 o más: 89 % |
 
 ### Contexto · Deuda del predial por cobrar
-- **Fórmula:** Σ saldo de predial por cobrar al cierre del año (ordinario + coactivo).
+- **Fórmula:** Σ saldo de predial por cobrar al cierre del año (ordinario + coactivo). Se excluyen las deudas de más de 10 veces lo emitido en el año (y mayores a S/ 1 millón).
 - **Origen:** SISMEPRE (ESAT, formulario 3C).
 - **Granularidad / Frecuencia:** municipalidad × año / anual.
 - **Meta:** no tiene; da la escala del dashboard. Debajo se muestra la variación frente al año anterior.
@@ -375,23 +375,23 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 - **Lectura:** S/ 1 230 millones de predial sin pagar al cierre de 2024, en 805 municipalidades: S/ 1 055 millones en cobranza ordinaria y S/ 175 millones en coactiva. En 2025 baja a S/ 983 millones, porque menos municipalidades informan el saldo (647).
 
 ### 4.1 Cobranza respecto a la emisión del año
-- **Fórmula:** Σ cobranza del año (ordinaria + coactiva) ÷ Σ emisión del predial, por clasificación A–G. Solo municipalidades con los 12 meses de cobranza informados (`anio_completo`) y sin valores atípicos en el ESAT (`SLV-F2-007`).
+- **Fórmula:** Σ cobranza del año (ordinaria + coactiva) ÷ Σ emisión del predial, por clasificación A–G. Solo municipalidades con los 12 meses de cobranza informados (`anio_completo`), sin valores atípicos en el ESAT (`SLV-F2-007`) y con una cobranza de hasta 10 veces lo emitido.
 - **Origen:** SISMEPRE (ESAT: emisión y recaudación del año) + clasificación A–G. Como corte adicional en el tooltip: con y sin pago en línea (RENAMU).
 - **Granularidad / Frecuencia:** clasificación × año / anual.
 - **Meta:** ≥ el año anterior; a largo plazo, cerca de 100 %.
 - **Visual:** tarjeta (total) · gráfico 1.
 - **Interpretación:** relación entre lo cobrado del predial del año y lo emitido. No es la deuda que queda: la diferencia también puede deberse a vencimientos posteriores, anulaciones, descargos o a una emisión que no se actualizó durante el año.
-- **Lectura (2024):** se cobró el 67 % de lo emitido (559 municipalidades con los 12 meses informados); en 2025, el 73 %. Lima (C) cobra el 82 %; las provinciales de ciudad principal (A), el 62 %; las provinciales no principales (B), el 58 %; las otras ciudades principales (D), el 57 %; y los distritos (E, F, G), apenas entre 31 % y 39 %. Las que tienen pago en línea cobran el 82 % y las que no, el 52 %; pero el pago en línea está casi solo en Lima (76 % de C lo tiene, frente a 0–11 % en los demás grupos), así que esa diferencia refleja sobre todo la clasificación.
+- **Lectura (2024):** se cobró el 67 % de lo emitido (553 municipalidades con los 12 meses informados); en 2025, el 73 %. Lima (C) cobra el 82 %; las provinciales de ciudad principal (A), el 62 %; las provinciales no principales (B), el 58 %; las otras ciudades principales (D), el 57 %; y los distritos (E, F, G), apenas entre 31 % y 39 %. Las que tienen pago en línea cobran el 82 % y las que no, el 52 %; pero el pago en línea está casi solo en Lima (76 % de C lo tiene, frente a 0–11 % en los demás grupos), así que esa diferencia refleja sobre todo la clasificación.
 - **Acción (hipótesis):** en los distritos (E, F, G), reforzar la emisión y entrega de cuponeras al inicio del año y los recordatorios antes del vencimiento.
 
 ### 4.2 Recuperación de la deuda atrasada según área coactiva
-- **Fórmula:** Σ cobranza de deuda de años anteriores (ordinaria + coactiva) ÷ Σ deuda por cobrar al cierre del año anterior, con y sin área de ejecución coactiva. Solo municipalidades con los 12 meses de cobranza informados (`anio_completo`) y sin valores atípicos en el ESAT (`SLV-F2-007`). Empieza en 2021, porque necesita el saldo del año anterior.
+- **Fórmula:** Σ cobranza de deuda de años anteriores (ordinaria + coactiva) ÷ Σ deuda por cobrar al cierre del año anterior, con y sin área de ejecución coactiva. Solo municipalidades con los 12 meses de cobranza informados (`anio_completo`) y sin valores atípicos en el ESAT (`SLV-F2-007`) ni en el año ni en el anterior, de donde sale la deuda. Empieza en 2021, porque necesita el saldo del año anterior.
 - **Origen:** SISMEPRE (ESAT: recaudación de años anteriores y saldos) + RENAMU (área de ejecución coactiva).
 - **Granularidad / Frecuencia:** grupo (con o sin área) × año / anual.
 - **Meta:** ≥ el año anterior.
 - **Visual:** gráfico 2.
 - **Interpretación:** de la deuda que venía de años anteriores, cuánto se logró cobrar en el año. Supone que la cobranza de años anteriores corresponde al saldo registrado al cierre del año previo; esa correspondencia se valida en Silver, porque puede haber ajustes, prescripciones o fraccionamientos entre periodos. La diferencia con y sin área coactiva es una asociación: no prueba que crear el área mejore la recuperación en esa magnitud.
-- **Lectura (2024):** se recuperó el 59 % de la deuda que venía de 2023 (602 municipalidades). Las que tienen área coactiva recuperan el 61 % y las que no, el 36 %. Dentro de cada clasificación la diferencia es menor: en B, 45 % frente a 43 %; en D, 55 % frente a 52 %; en E, 39 % frente a 29 %.
+- **Lectura (2024):** se recuperó el 59 % de la deuda que venía de 2023 (599 municipalidades). Las que tienen área coactiva recuperan el 61 % y las que no, el 38 %. Dentro de cada clasificación la diferencia es menor: en B, 44 % frente a 43 %; en D, 55 % frente a 52 %; en E, 39 % frente a 32 %.
 - **Acción (hipótesis):** en las provinciales no principales (B) sin área coactiva, evaluar crear el área o firmar convenios con la provincial para cobrar la deuda atrasada.
 
 ### 4.3 Deuda pendiente en meses de recaudación por clasificación
@@ -647,11 +647,12 @@ Dashboard opcional. No analiza a las municipalidades: revisa si los datos que al
 | Tarjeta | Concordancia del predial ESAT ÷ SIAF y n.º que difiere en más de 10 % | A.2, A.2b (total) |
 | Tarjeta | N.º de registros a revisar | A.4 (total) |
 | Gráfico 1 · Cobertura | Líneas 2020–2025: SIAF en el RENAMU, meta del predial en el ESAT y las tres fuentes | A.1 |
-| Gráfico 2 · Concordancia del predial | Puntos por A–G sobre la banda de la meta (95–105 %); nota con la correlación del equipo de rentas | A.2, A.3 |
-| Gráfico 3 · Registros a revisar | Columnas apiladas 2020–2025 por tipo de alerta | A.4a, A.4b |
-| Gráfico 4 · Respuesta al cuestionario | Área 2022–2025 | A.5 |
+| Gráfico 2 · Concordancia del predial | Puntos por A–G sobre la banda de la meta (95–105 %); nota con las municipalidades que más difieren | A.2 |
+| Gráfico 3 · Registros a revisar | Columnas apiladas 2020–2025: se quedan en el KPI / se excluyen | A.4 |
+| Gráfico 4 · Estado del dato por fuente | Barras apiladas al 100 % (SIAF, RENAMU, ESAT, cuestionario): completo, incompleto, no informó. Nota con las respuestas al cuestionario | A.5 (nota) |
+| Tabla · Registros a revisar | Los mismos del gráfico 3, uno por uno: qué reportó, contra qué se compara y si se excluye | A.4 |
 
-Una segunda página, **Auditoría B · Recorrido del pipeline**, lee el modelo `aud_*` de Gold (no KPIs): tarjetas de última actualización, reglas que se cumplen, filas con alerta y en cuarentena; barras apiladas al 100 % del destino de cada fila de Bronze en Silver (usadas, descartadas, cuarentena, fuera del período); columnas apiladas de reglas por estado y capa; mapa de calor de filas con alerta por regla y año; y la línea de tiempo de las ejecuciones de cada notebook. Filtros: fuente y años.
+Una segunda página, **Auditoría B · Recorrido del pipeline**, lee el modelo `aud_*` de Gold (no KPIs): tarjetas de última actualización, reglas que se cumplen, filas con alerta y en cuarentena; barras apiladas al 100 % del destino de cada fila de Bronze en Silver (usadas, descartadas, cuarentena, fuera de alcance); columnas apiladas de reglas por estado y capa; panel con las filas en cuarentena y cada tipo de alerta (cuántas, por qué pasa, qué se hizo y ejemplos); y la línea de tiempo de las ejecuciones de cada notebook. Filtro: fuente.
 
 ### Resultados principales (2024)
 
@@ -660,7 +661,7 @@ Una segunda página, **Auditoría B · Recorrido del pipeline**, lee el modelo `
 | A.1 Cobertura del cruce entre fuentes | 50 % en las tres fuentes (953 de 1 891) | RENAMU 100 % · ESAT 84 % de la meta del predial (953 de 1 131) |
 | A.2 Concordancia del predial entre el ESAT y el SIAF | 99,9 % | S/ 2 757 frente a S/ 2 760 millones (706 municipalidades con el año completo) |
 | A.3 Concordancia del equipo de rentas entre el SISMEPRE y el RENAMU | Correlación 0,91 | 718 municipalidades, sin las que tienen alerta |
-| A.4 Registros a revisar | 117 | 101 con cobranza > 100 % · 16 con deuda generada > 100 % del predial |
+| A.4 Registros a revisar | 135 | 97 se quedan · 38 se excluyen del KPI que distorsionan |
 | A.5 Respuesta al cuestionario del SISMEPRE | 736 municipalidades | 2022: 406 · 2023: 521 · 2025: 765 |
 
 ### A.1 Cobertura del cruce entre fuentes
@@ -680,7 +681,7 @@ Una segunda página, **Auditoría B · Recorrido del pipeline**, lee el modelo `
 - **Meta:** entre 95 % y 105 %.
 - **Visual:** gráfico 2.
 - **Interpretación:** si la recaudación que la municipalidad reporta al MEF coincide con la que registra en su contabilidad.
-- **Lectura (2024):** en las 706 municipalidades con los 12 meses informados, el ESAT suma S/ 2 757 millones y el SIAF, S/ 2 760 millones: coinciden en un 99,9 %. Aun así, 80 municipalidades difieren en más de 10 %; 2023 es el año que menos coincide (111 %).
+- **Lectura (2024):** en las 706 municipalidades con los 12 meses informados, el ESAT suma S/ 2 757 millones y el SIAF, S/ 2 760 millones: coinciden en un 99,9 %. Aun así, 80 municipalidades difieren en más de 10 %; 2023 es el año que menos coincide (111 %), por una sola municipalidad: Guadalupito declara S/ 278 millones en el ESAT y S/ 0,4 millones en el SIAF; sin ella sería 99,9 %. No se excluye, porque el KPI mide justo esa diferencia.
 - **Acción:** revisar las municipalidades con diferencias grandes antes de usar sus datos del ESAT en los Dashboards 3 y 4.
 
 ### A.3 Concordancia del equipo de rentas entre el SISMEPRE y el RENAMU
@@ -688,27 +689,27 @@ Una segunda página, **Auditoría B · Recorrido del pipeline**, lee el modelo `
 - **Origen:** RENAMU + SISMEPRE.
 - **Granularidad / Frecuencia:** año / anual.
 - **Meta:** ≥ 0,9.
-- **Visual:** tooltip del gráfico 2 o tarjeta secundaria.
+- **Visual:** no se muestra; queda en `fact_kpi`.
 - **Interpretación:** si las dos fuentes describen el mismo equipo. Sustenta que se use el dato del RENAMU, que cubre a todas las municipalidades.
 - **Lectura (2024):** correlación de 0,91 en 718 municipalidades, sin los registros con alerta (0,87–0,89 en 2022, 2023 y 2025). Con todos los registros salía 0,97 en 2024, pero en 2025 una municipalidad declara 2 480 trabajadores de rentas en el SISMEPRE (1 en el RENAMU) y bajaba la correlación a 0,34.
 - **Acción:** revisar las municipalidades cuya diferencia entre fuentes sea mayor a 2 trabajadores.
 
 ### A.4 Registros a revisar
-- **Fórmula:** n.º de municipalidades con un valor fuera de lo esperado, por tipo de alerta: cobranza del año mayor al 100 % de lo emitido; deuda generada por fiscalización mayor al 100 % del predial.
+- **Fórmula:** n.º de casos con un valor fuera de lo esperado: la cobranza mayor que lo emitido y todos los casos atípicos de la tabla de Limitaciones. Los imposibles o muy improbables se excluyen del KPI que distorsionan; los demás se quedan.
 - **Origen:** SIAF + SISMEPRE.
 - **Granularidad / Frecuencia:** tipo de alerta × año / anual.
 - **Meta:** ≤ el año anterior.
-- **Visual:** tarjeta (total) · gráfico 3.
-- **Interpretación:** cuántos registros deben confirmarse con la fuente antes de calcular los KPIs. Ninguna de las dos condiciones es imposible: se puede cobrar más de lo emitido si la emisión inicial no se actualizó o hubo pagos adelantados, y la fiscalización puede detectar deuda de varios años mayor al predial de un año. Por eso se revisan, no se eliminan automáticamente.
-- **Lectura (2024):** 117 registros a revisar: 101 municipalidades cobran más del 100 % de lo emitido (probablemente porque la emisión inicial no se actualizó durante el año; se puede comprobar con la emisión final del ESAT, formulario 3D, que existe desde 2023) y 16 declaran una deuda generada mayor a todo su predial (la mayor, 87 veces). Suben cada año: 22 en 2020, 125 en 2025.
+- **Visual:** tarjeta (total) · gráfico 3 · tabla.
+- **Interpretación:** cuántos registros deben confirmarse con la fuente antes de calcular los KPIs. No todos son errores: se puede cobrar más de lo emitido si la emisión inicial no se actualizó o hubo pagos adelantados, y la fiscalización puede detectar deuda de varios años mayor al predial de un año. Por eso se revisan, no se eliminan automáticamente: del 4.1 solo salen las que cobran más de 10 veces lo emitido.
+- **Lectura (2024):** 135 registros a revisar, de los que 38 se excluyen de algún KPI. Entre ellos, 101 municipalidades cobran más del 100 % de lo emitido (probablemente porque la emisión inicial no se actualizó durante el año; se puede comprobar con la emisión final del ESAT, formulario 3D, que existe desde 2023) y 16 declaran una deuda generada mayor a todo su predial (la mayor, 87 veces). Suben cada año: 24 en 2020, 137 en 2025.
 - **Acción:** confirmar estos casos con la fuente; excluir solo los que resulten errores de registro y documentar la decisión.
 
 ### A.5 Respuesta al cuestionario del SISMEPRE
-- **Fórmula:** n.º de municipalidades que respondieron el cuestionario de gestión del SISMEPRE, por año.
+- **Fórmula:** n.º de municipalidades que respondieron las 6 preguntas de prácticas del cuestionario del SISMEPRE, por año.
 - **Origen:** SISMEPRE.
 - **Granularidad / Frecuencia:** año / anual.
 - **Meta:** ≥ el año anterior.
-- **Visual:** gráfico 4.
+- **Visual:** nota del gráfico 4.
 - **Interpretación:** sobre cuántas municipalidades se calculan los KPIs de prácticas y fiscalización (2.2, 2.3, 3.1, 3.2 y 3.3). Si el grupo cambia mucho entre años, esos KPIs no se comparan directamente.
 - **Lectura:** 406 municipalidades en 2022, 521 en 2023, 736 en 2024 y 765 en 2025.
 - **Acción:** comparar entre años solo a las municipalidades que respondieron en ambos años.
@@ -730,8 +731,23 @@ Una segunda página, **Auditoría B · Recorrido del pipeline**, lee el modelo `
 - El cuestionario del SISMEPRE lo responde un grupo distinto cada año (406 municipalidades en 2022, 521 en 2023, 736 en 2024, 765 en 2025), por lo que el % de prácticas no se compara directamente entre años.
 - El equipo de rentas que declaran el SISMEPRE y el RENAMU coincide (correlación 0,91 en 718 municipalidades en 2024, sin los registros con alerta); se usa el del RENAMU porque cubre a todas las municipalidades.
 - El cuestionario del SISMEPRE pregunta por el año anterior: los datos de fiscalización del año *t* salen de la aplicación *t + 1*. El de 2025 depende de la aplicación 2026, aún parcial.
-- La deuda generada por fiscalización tiene valores atípicos (hasta 87 veces el predial de la municipalidad); se excluyen los mayores a 100 % hasta validarlos en Silver.
-- El ESAT de 2020 no viene en su propia aplicación: lo informa la aplicación 2021 como total anual (644 municipalidades). La recuperación de la deuda atrasada (4.2) necesita el saldo del año anterior, por lo que los grupos F y G, que entraron a la meta del predial en 2024, aparecen recién desde 2025.
+- **Valores atípicos:** no se borran; se marcan con las reglas de la sección `atipicos` de `data/gold/kpis.yaml`, se listan en la Auditoría A y los KPIs que distorsionan los excluyen:
+
+| Caso atípico | Se excluye de | Casos 2020–2025 |
+| --- | --- | --- |
+| Deuda de más de 10 veces lo emitido (y mayor a S/ 1 millón) | 4.0, 4.1, 4.2 y 4.3 | 6 |
+| Emisión fuera de rango (`SLV-F2-007`) | 4.1, 4.2 y 4.3 | 15 |
+| Cobranza de más de 10 veces lo emitido | 4.1 | 25 |
+| Más predios fiscalizados que afectos | 3.0 y 3.2 | 40 |
+| Deuda por fiscalización mayor que el predial | 3.3 | 71 |
+| Equipo de rentas muy distinto al del RENAMU | A.3 | 1 |
+| Recaudación del ESAT de más de 10 veces la del SIAF | ninguno (A.2 mide esa diferencia) | 1 |
+| Montos incoherentes por devoluciones (SIAF) | ninguno (son devoluciones reales) | 8 |
+| Ingresos corrientes negativos o sin dato (RENAMU) | ninguno (ningún KPI usa el dato) | 4 |
+
+  Lo que más cambia al excluirlos: cobertura de fiscalización 2023 (5,7 → 2,9 %), recuperación de la deuda 2022 (41,3 → 52,7 %) y deuda por cobrar 2021 (S/ 1 103 → 890 millones).
+- **Cuarentena:** 9 filas del cuestionario del SISMEPRE con comillas mal cerradas. Son respuestas de texto libre y ninguna alimenta un KPI (Auditoría B).
+- El ESAT de 2020 no viene en su propia aplicación: lo informa la aplicación 2021 como total anual (644 municipalidades). La recuperación de la deuda atrasada (4.2) necesita el saldo del año anterior; para los grupos F y G, que entraron a la meta del predial en 2024, son pocas las municipalidades con ese dato antes de 2025.
 - En 101 municipalidades (2024) la cobranza del año supera el 100 % de la emisión, probablemente porque la emisión inicial no se actualizó durante el año; por eso la cobranza se calcula como total (Σ ÷ Σ). La recaudación del ESAT coincide con el predial del SIAF (S/ 2 757 frente a S/ 2 760 millones en 2024, con el año completo).
 - Los servicios del RENAMU (serenos, residuos recogidos) son declarados por cada municipalidad; los residuos se informan en kilos por día y se llevan a toneladas al año. No se dispone del costo de los servicios, por lo que no se puede medir cuánto de ese costo cubren los arbitrios.
 - Los códigos del RENAMU que usan los KPIs se verificaron en las ediciones 2021–2026 (`data/silver/05a_silver_renamu_mapeo.ipynb`): tienen el mismo código y significado en todas. La excepción es el pago por billetera digital, que existe desde la edición 2024 (año 2023). Las preguntas de situación (canales, pago, área coactiva, sistema del MEF, oficina ambiental) se toman al levantar la encuesta y se asignan al año anterior.

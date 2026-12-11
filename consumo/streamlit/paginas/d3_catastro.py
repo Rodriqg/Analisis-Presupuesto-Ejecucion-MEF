@@ -52,7 +52,7 @@ co, co_ant = kpis.valor_total(K["3.2"], B, A), ant("3.2")
 t = st.columns(3)
 with t[0]:
     c.tarjeta("Predios fiscalizados", c.num(pf["valor"]) if pf["n_municipalidades"] else "—",
-              f"por {c.num(pf['n_municipalidades'])} municipalidades que respondieron · {previo(pf_ant['valor'], 'predios')}"
+              f"por {c.num(pf['n_municipalidades'])} municipalidades con dato válido · {previo(pf_ant['valor'], 'predios')}"
               if pf["n_municipalidades"] else "No respondió el cuestionario.")
 with t[1]:
     c.tarjeta("Municipalidades que fiscalizan", c.fmt(fi["valor"], "porcentaje"),
@@ -84,7 +84,7 @@ with g1, st.container(border=True):
 
 with g2, st.container(border=True):
     c.titulo_grafico(f"Deuda generada por fiscalización respecto al predial, por clasificación, {A}",
-                     "Σ deuda determinada ÷ Σ predial recaudado. Es deuda detectada, no cobrada. Sin meta: diagnóstico.")
+                     "Σ deuda determinada ÷ Σ predial recaudado. Es deuda detectada, no cobrada; sin casos mayores a 100 %.")
     g = kpis.por_grupo(K["3.3"], BG, A, "clasificacion")
     if not vacio(g):
         g = g.dropna(subset=["valor"])

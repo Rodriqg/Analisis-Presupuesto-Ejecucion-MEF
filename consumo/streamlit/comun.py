@@ -33,26 +33,43 @@ DIVERGENTE = [[0, "#c62828"], [0.25, "#f2a0a0"], [0.5, "#efefef"], [0.75, "#84b9
 
 
 # ── Datos ────────────────────────────────────────────────────────────────────
-@st.cache_resource(show_spinner="Cargando Gold…")
+def version() -> float:
+    """Última modificación de Gold o del motor, llave del caché: al re-ejecutar Gold la app lo relee sola. Si cambia src/, reiniciarla."""
+    archivos = [*GOLD.glob("*.parquet"), GOLD / "kpis.yaml", Path(kpis.__file__)]
+    return max(f.stat().st_mtime for f in archivos)
+
+
 def base() -> kpis.Base:
+    return _base(version())
+
+
+@st.cache_resource(show_spinner="Cargando Gold…", max_entries=1)
+def _base(v: float) -> kpis.Base:
     return kpis.construir_base(GOLD)
 
 
-@st.cache_resource
 def catalogo() -> dict:
+    return _catalogo(version())
+
+
+@st.cache_resource(max_entries=1)
+def _catalogo(v: float) -> dict:
     cat = kpis.cargar_catalogo(GOLD)
     cat["por_id"] = {k["id"]: k for k in cat["kpis"]}
     return cat
 
 
-@st.cache_data
 def fact_kpi() -> pd.DataFrame:
-    return pd.read_parquet(GOLD / "fact_kpi.parquet")
+    return _leer("fact_kpi", version())
 
 
-@st.cache_data
 def municipalidades() -> pd.DataFrame:
-    return pd.read_parquet(GOLD / "dim_municipalidad.parquet")
+    return _leer("dim_municipalidad", version())
+
+
+@st.cache_data(max_entries=20)
+def _leer(nombre: str, v: float) -> pd.DataFrame:
+    return pd.read_parquet(GOLD / f"{nombre}.parquet")
 
 
 @st.cache_data
@@ -248,7 +265,6 @@ def corto(g: str) -> str:
     return {"Sin clasificación": "Sin clas.", "Sí": "Con meta", "No": "Sin meta"}.get(g, g)
 
 
-@st.cache_data
 def aud(nombre: str) -> pd.DataFrame:
     """Una tabla del modelo de auditoría de Gold (aud_dim_* / aud_fact_*)."""
-    return pd.read_parquet(GOLD / f"{nombre}.parquet")
+    return _leer(nombre, version())

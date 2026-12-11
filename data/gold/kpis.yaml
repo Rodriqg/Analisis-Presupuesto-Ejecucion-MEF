@@ -18,6 +18,8 @@
 #   proporcion   n.º que cumple la condicion ÷ n.º del filtro (el universo)
 #   correlacion  correlación de Pearson entre num y den
 # total / grupos: el cálculo de la fila "Total" y el de los grupos, si difieren (p. ej. Σ ÷ Σ en el total y mediana por grupo).
+# excluir: filas atípicas que se quitan del universo (las que cumplen la expresión). Va aparte de `filtro` para poder
+#   mostrar el KPI con y sin ellas (Auditoría A). Las columnas atip_* salen de la sección `atipicos`.
 # mensual: true → se suma desde fact_siaf; en el año en curso, el año anterior se compara con los mismos meses.
 # cortes: columnas de la base por las que se agrupa; "a+b" es un corte doble (grupo y subgrupo).
 # meta.tipo: sube (≥ año anterior) · baja (≤ año anterior) · minimo · maximo · rango · ninguna.
@@ -47,6 +49,132 @@ cortes:
   canales_digitales: N.º de canales digitales comparables
   area_coactiva_grupo: Área de ejecución coactiva
   pago_en_linea: Pago en línea
+
+# Registros a revisar (KPI A.4). Casi todos son casos atípicos: valores legibles pero imposibles o muy improbables. No se borran: se marcan en la base con la columna
+# atip_<id> (1/0), se listan en la Auditoría A y los KPIs que distorsionan los quitan con `excluir`.
+#   condicion · valor · referencia: expresiones sobre la base; valor y referencia son lo que se muestra.
+#   kpis: los que lo excluyen. Lista vacía = se muestra pero no se excluye (motivo en `tratamiento`).
+atipicos:
+  - id: saldo
+    nombre: Deuda más de 10 veces lo emitido
+    fuente: SISMEPRE
+    condicion: (emision_monto > 0) & (saldo_total > 10 * emision_monto) & (saldo_total > 1e6)
+    valor: saldo_total
+    referencia: emision_monto
+    valor_es: Deuda por cobrar
+    referencia_es: Emisión del año
+    unidad: soles
+    kpis: ["4.0", "4.1", "4.2", "4.3"]
+    tratamiento: Se excluye; en la recuperación de deuda, también del año siguiente
+
+  - id: emision
+    nombre: Emisión del predial fuera de rango
+    fuente: SISMEPRE
+    condicion: (esat_alerta == 1) & ~((emision_monto > 0) & (saldo_total > 10 * emision_monto) & (saldo_total > 1e6))
+    valor: np.fmax(emision_monto, emision_final_monto)
+    referencia: np.where(emision_final_monto.notna(), np.fmin(emision_monto, emision_final_monto), predial)
+    valor_es: Emisión mayor (inicial o final)
+    referencia_es: La otra emisión, o el predial del SIAF
+    unidad: soles
+    kpis: ["4.1", "4.2", "4.3"]
+    tratamiento: Se excluye; en la recuperación de deuda, también del año siguiente
+
+  - id: cobranza
+    nombre: Cobranza más de 10 veces lo emitido
+    fuente: SISMEPRE
+    condicion: (anio_completo == 1) & (emision_monto > 0) & (recaudacion_actual > 10 * emision_monto) & (esat_alerta == 0)
+    valor: recaudacion_actual
+    referencia: emision_monto
+    valor_es: Cobranza del año
+    referencia_es: Emisión del año
+    unidad: soles
+    kpis: ["4.1"]
+    tratamiento: Se excluye
+
+  - id: cobranza_posible          # posible, no atípica: se revisa pero nunca se excluye
+    nombre: Cobranza mayor que lo emitido
+    fuente: SISMEPRE
+    posible: true
+    condicion: (anio_completo == 1) & (emision_monto > 0) & (recaudacion_actual > emision_monto) & (recaudacion_actual <= 10 * emision_monto) & (esat_alerta == 0)
+    valor: recaudacion_actual
+    referencia: emision_monto
+    valor_es: Cobranza del año
+    referencia_es: Emisión del año
+    unidad: soles
+    kpis: []
+    tratamiento: Se queda; pasa cuando la emisión no se actualizó o hubo pagos adelantados
+
+  - id: esat_siaf
+    nombre: Recaudación del ESAT más de 10 veces la del SIAF
+    fuente: SISMEPRE
+    condicion: (predial > 0) & (recaudacion_esat > 10 * predial) & (recaudacion_esat > 1e6)
+    valor: recaudacion_esat
+    referencia: predial
+    valor_es: Recaudación según el ESAT
+    referencia_es: Predial según el SIAF
+    unidad: soles
+    kpis: []
+    tratamiento: Se queda en la concordancia ESAT–SIAF, que mide justo esta diferencia
+
+  - id: predios
+    nombre: Más predios fiscalizados que predios afectos
+    fuente: SISMEPRE
+    condicion: (emision_predios > 0) & (predios_fiscalizados > emision_predios)
+    valor: predios_fiscalizados
+    referencia: emision_predios
+    valor_es: Predios fiscalizados
+    referencia_es: Predios afectos
+    unidad: predios
+    kpis: ["3.0", "3.2"]
+    tratamiento: Se excluye
+
+  - id: deuda_fiscalizacion
+    nombre: Deuda por fiscalización mayor que el predial
+    fuente: SISMEPRE
+    condicion: (predial > 0) & (deuda_fiscalizacion > predial)
+    valor: deuda_fiscalizacion
+    referencia: predial
+    valor_es: Deuda generada por fiscalización
+    referencia_es: Predial recaudado
+    unidad: soles
+    kpis: ["3.3"]
+    tratamiento: Se excluye
+
+  - id: equipo
+    nombre: Equipo de rentas muy distinto al del RENAMU
+    fuente: SISMEPRE
+    condicion: (personal_atm >= 100) & (personal_atm > 10 * personal_rentas)
+    valor: personal_atm
+    referencia: personal_rentas
+    valor_es: Equipo según el SISMEPRE
+    referencia_es: Equipo según el RENAMU
+    unidad: personas
+    kpis: ["A.3"]
+    tratamiento: Se excluye (los KPIs de rentas usan el dato del RENAMU)
+
+  - id: siaf
+    nombre: Montos incoherentes por devoluciones
+    fuente: SIAF
+    condicion: siaf_alerta == 1
+    valor: np.where(np.fmin(np.fmin(ingresos_propios, canon), np.fmin(predial, ingreso_anio)) < 0, np.fmin(np.fmin(ingresos_propios, canon), np.fmin(predial, ingreso_anio)), np.where(predial > ingresos_propios, predial, canon))
+    referencia: np.where(np.fmin(np.fmin(ingresos_propios, canon), np.fmin(predial, ingreso_anio)) < 0, 0, np.where(predial > ingresos_propios, ingresos_propios, ingreso_anio))
+    valor_es: Monto negativo, o parte mayor que el total
+    referencia_es: Mínimo o total esperado
+    unidad: soles
+    kpis: []
+    tratamiento: Se queda; es una devolución real y casi no mueve el KPI
+
+  - id: renamu
+    nombre: Ingresos corrientes negativos o sin dato
+    fuente: RENAMU
+    condicion: renamu_alerta == 1
+    valor: ing_corrientes
+    referencia: np.where(ing_corrientes.notna(), 0, np.nan)
+    valor_es: Ingresos corrientes declarados
+    referencia_es: Mínimo esperado
+    unidad: soles
+    kpis: []
+    tratamiento: Se queda; ningún KPI usa ese dato
 
 kpis:
   # ── Dashboard 1 — Panorama financiero y dependencia ──────────────────────
@@ -214,10 +342,11 @@ kpis:
     nombre: Predios fiscalizados
     dashboard: "3"
     tipo: contexto
-    formula: Σ predios fiscalizados en el año
+    formula: Σ predios fiscalizados en el año; sin las que declaran más predios fiscalizados que afectos
     calculo: suma
     num: predios_fiscalizados
     filtro: predios_fiscalizados.notna()
+    excluir: atip_predios == 1
     unidad: predios
     anios: [2022, 2025]
     cortes: [clasificacion]
@@ -242,11 +371,12 @@ kpis:
     nombre: Cobertura de fiscalización
     dashboard: "3"
     tipo: kpi
-    formula: Σ predios fiscalizados ÷ Σ predios afectos al predial
+    formula: Σ predios fiscalizados ÷ Σ predios afectos al predial; sin los casos mayores a 100 %
     calculo: ratio
     num: predios_fiscalizados
     den: emision_predios
     filtro: predios_fiscalizados.notna() & (emision_predios > 0)
+    excluir: atip_predios == 1
     unidad: porcentaje
     anios: [2022, 2025]
     cortes: [clasificacion]
@@ -261,7 +391,8 @@ kpis:
     calculo: ratio
     num: deuda_fiscalizacion
     den: predial
-    filtro: deuda_fiscalizacion.notna() & (predial > 0) & (deuda_fiscalizacion <= predial)
+    filtro: deuda_fiscalizacion.notna() & (predial > 0)
+    excluir: atip_deuda_fiscalizacion == 1
     unidad: porcentaje
     anios: [2022, 2025]
     cortes: [clasificacion]
@@ -329,10 +460,11 @@ kpis:
     nombre: Deuda del predial por cobrar
     dashboard: "4"
     tipo: contexto
-    formula: Σ saldo del predial por cobrar al cierre (ordinario + coactivo)
+    formula: Σ saldo del predial por cobrar al cierre (ordinario + coactivo); sin deudas atípicas (más de 10 veces lo emitido)
     calculo: suma
     num: saldo_total
     filtro: saldo_total.notna()
+    excluir: atip_saldo == 1
     unidad: soles
     cortes: [clasificacion]
     meta: {tipo: ninguna, texto: No tiene; da la escala del dashboard}
@@ -346,7 +478,8 @@ kpis:
     calculo: ratio
     num: recaudacion_actual
     den: emision_monto
-    filtro: (anio_completo == 1) & (emision_monto > 0) & recaudacion_actual.notna() & (esat_alerta == 0)
+    filtro: (anio_completo == 1) & (emision_monto > 0) & recaudacion_actual.notna()
+    excluir: (esat_alerta == 1) | (atip_cobranza == 1)
     unidad: porcentaje
     cortes: [clasificacion, pago_en_linea]
     meta: {tipo: sube, texto: ≥ el año anterior; a largo plazo, cerca de 100 %}
@@ -356,11 +489,12 @@ kpis:
     nombre: Recuperación de la deuda atrasada
     dashboard: "4"
     tipo: kpi
-    formula: Σ cobranza de años anteriores ÷ Σ deuda por cobrar al cierre del año anterior; solo con los 12 meses informados y sin atípicos del ESAT
+    formula: Σ cobranza de años anteriores ÷ Σ deuda por cobrar al cierre del año anterior; solo con los 12 meses informados y sin atípicos del ESAT en el año ni en el anterior
     calculo: ratio
     num: recaudacion_anterior
     den: saldo_anterior
-    filtro: (anio_completo == 1) & (saldo_anterior > 0) & recaudacion_anterior.notna() & (esat_alerta == 0)
+    filtro: (anio_completo == 1) & (saldo_anterior > 0) & recaudacion_anterior.notna()
+    excluir: (esat_alerta == 1) | (esat_alerta_anterior == 1)      # la deuda que se cobra viene del año anterior
     unidad: porcentaje
     anios: [2021, 2025]          # necesita el saldo del año anterior: 2020 no tiene (no hay ESAT 2019)
     cortes: [area_coactiva_grupo, area_coactiva_grupo+clasificacion]
@@ -375,7 +509,8 @@ kpis:
     calculo: mediana
     num: saldo_total * 12
     den: predial
-    filtro: saldo_total.notna() & (predial > 0) & (esat_alerta == 0)
+    filtro: saldo_total.notna() & (predial > 0)
+    excluir: esat_alerta == 1
     unidad: meses
     cortes: [clasificacion]
     meta: {tipo: baja, texto: ≤ el año anterior}
@@ -750,9 +885,9 @@ kpis:
     nombre: Registros a revisar
     dashboard: "A"
     tipo: kpi
-    formula: n.º de alertas de A.4a + A.4b
+    formula: n.º de casos fuera de lo esperado (todos los tipos de la sección atipicos)
     calculo: suma
-    num: ((anio_completo == 1) & (emision_monto > 0) & (recaudacion_actual > emision_monto)) * 1 + ((predial > 0) & (deuda_fiscalizacion > predial)) * 1
+    num: atip_saldo + atip_emision + atip_cobranza + atip_cobranza_posible + atip_esat_siaf + atip_predios + atip_deuda_fiscalizacion + atip_equipo + atip_siaf + atip_renamu
     unidad: municipalidades
     cortes: [clasificacion]
     meta: {tipo: baja, texto: ≤ el año anterior}

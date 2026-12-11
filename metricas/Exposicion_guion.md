@@ -50,14 +50,14 @@ MEF / INEI ─► BRONZE (CSV crudo + manifest con hash) ─► SILVER (Parquet 
 | --- | --- | --- |
 | Bronze | Descarga trazable: URL, fecha, sha256 y filas en `manifest.json`; guarda la última versión. Las fuentes que no se pueden bajar solas (PDF del MEF) se registran igual, con su hash | SIAF 15,2 M filas · RENAMU 2,2 M (1 109 archivos) · SISMEPRE 494 mil · clasificación MEF 1 891 |
 | Silver | Tipado, limpieza, mapeo de códigos por edición y reglas de calidad (alerta, cuarentena o detención) | SIAF a 156 mil filas municipalidad × mes; RENAMU 11 313; ESAT 5 366 |
-| Gold | Estrella de 4 dimensiones y 5 hechos, más la estrella de KPIs `dim_kpi` + `fact_kpi` | 13 221 municipalidades-año · 54 KPIs · 2 926 valores |
+| Gold | Estrella de 4 dimensiones y 5 hechos, más la estrella de KPIs `dim_kpi` + `fact_kpi` | 13 221 municipalidades-año · 54 KPIs · 2 872 valores |
 
 **Diapositiva 5 · Lo que hace confiable la solución**
 - **Stack:** PySpark 4.3 local + Jupyter, Parquet desde Silver y un solo `config.yaml`.
-- **Calidad:** 67 reglas, cada una con severidad y acción. Ninguna fila se pierde en silencio: Silver + cuarentena + fuera de alcance = Bronze.
+- **Calidad:** 69 reglas, cada una con severidad y acción. Ninguna fila se pierde en silencio: Silver + cuarentena + fuera de alcance = Bronze.
 - **KPIs como catálogo:** `kpis.yaml` define fórmula, filtro, meta y cortes. Un solo motor (`src/kpis.py`) calcula Gold y la app, así que el dashboard sin filtros coincide exactamente con `fact_kpi`.
 - **Verificación:**
-  - 201 de 201 KPIs recalculados con pandas directo desde Silver coinciden con Gold;
+  - 1 870 valores (54 KPIs × año × clasificación) recalculados con pandas directo, sin el motor, coinciden con Gold;
   - todos los gráficos coinciden con `fact_kpi`;
   - sin errores en el barrido de casos límite (municipalidades sin RENAMU, sin ESAT, sin cuestionario, sin clasificación).
 
@@ -73,16 +73,20 @@ Formato de cada dashboard: filtros arriba (año, clasificación, departamento, p
 | --- | --- | --- | --- |
 | **1 · Panorama** | 1:30 | Tarjetas, autonomía por clasificación y el mapa (clic en un departamento y bajar a la provincia) | "Solo 30,5 % del ingreso es propio. En los distritos rurales (G) es 4,3 % y el canon pesa 59 %. Y del canon disponible, 73 % no se arrastra: se usa en el año." |
 | **2 · Tributaria** | 1:15 | Predial por trabajador de rentas y autonomía según prácticas | "El predial llegó a S/ 3 148 millones. Las municipalidades con 4–6 buenas prácticas tienen una autonomía mediana de 34 %; las de 0–1, de 7 %. La gestión importa." |
-| **3 · Catastro** | 1:15 | Tarjeta de fiscalización con los años que tomaría y la mancuerna plan / uso / área de catastro | "Se fiscaliza 4,8 % del padrón al año: a ese ritmo tomaría unos 21 años revisarlo entero. 76 % tiene área de catastro, pero solo 3 % tiene un plan catastral." |
+| **3 · Catastro** | 1:15 | Tarjeta de fiscalización con los años que tomaría y la mancuerna plan / uso / área de catastro | "Se fiscaliza 4,5 % del padrón al año: a ese ritmo tomaría unos 22 años revisarlo entero. 76 % tiene área de catastro, pero solo 3 % tiene un plan catastral." |
 | **4 · Cobranza** | 1:15 | Cobranza contra emisión, con la marca del año anterior, y la deuda en meses de predial | "La cobranza subió de 51 % (2020) a 73 %, y la deuda bajó de 9,9 a 4,9 meses de predial (mediana): mejora real." |
 | **5 · Servicios** | 1:15 | Mapa de calor ¿cobran lo que prestan? y líneas por quintil | "De las que recogen basura, solo 34 % cobra el arbitrio de limpieza: 99 % en A, 10 % en G. Las más autónomas (Q5) prestan serenazgo en 86 %, las menos (Q1) en 48 %." |
 | **6 · Digitalización** | 1:15 | Canales por quintil y uso del SRTM con la marca del año anterior | "62 % ya tiene al menos un canal digital, casi todo mesa de partes virtual; el pago web apenas llega a 3,5 %. Solo 18 % usa el sistema gratuito del MEF: es la palanca más barata." |
-| **A · Calidad** | 1:00 | Concordancia ESAT–SIAF y registros a revisar | "¿Confiamos en esto? El predial del ESAT y el del SIAF coinciden en 99,8 %. Detectamos 125 registros atípicos y no los borramos: se marcan y se excluyen del KPI hasta validarlos." |
-| **B · Pipeline** | 0:30 | Destino de cada fila de Bronze y reglas por capa | "Cada fila de Bronze tiene destino conocido y cada regla deja evidencia." |
+| **A · Calidad** | 1:00 | Concordancia ESAT–SIAF, estado por fuente y tabla de registros a revisar | "¿Confiamos en esto? El predial del ESAT y el del SIAF coinciden en 99,8 %. SIAF y RENAMU llegan casi completos; el hueco está en el SISMEPRE. En 2025 hay 137 registros a revisar: 108 se quedan porque son posibles y 29 salen solo del KPI que distorsionan. Por ejemplo, en 2023 la fiscalización pasa de 5,7 % a 2,9 %." |
+| **B · Pipeline** | 0:30 | Destino de cada fila de Bronze y panel de cuarentena y alertas | "Cada fila de Bronze tiene destino conocido y cada regla deja evidencia. Solo 9 filas quedaron en cuarentena: comillas mal cerradas en texto libre, ninguna afecta un KPI." |
 
 **Cierre (≈ 15 s):** "La capacidad fiscal no depende solo de la riqueza del distrito: depende de gestión (prácticas, catastro, cobranza, herramientas). Ahí es donde el MEF puede intervenir."
 
-Tip para la demo: elige una municipalidad que conozcan (por ejemplo, Cayma en Arequipa) y recorre con ella los 6 dashboards. El filtro de municipalidad se mantiene.
+Tip para la demo: elige una municipalidad que conozcan (por ejemplo, Cayma en Arequipa) y recorre con ella los 6 dashboards. El filtro se vuelve a elegir en cada página.
+
+**Si preguntan por los registros a revisar:** son valores fuera de lo esperado. Los atípicos son los que además se excluyen: legibles pero imposibles (más predios fiscalizados que predios) o muy improbables (deber más de 10 veces lo emitido). Lo que cobra entre 1 y 10 veces lo emitido (la mayoría de los 137) **no** se excluye: puede pasar si la emisión no se actualizó.
+
+**Si preguntan por la cuarentena:** son filas que no se pudieron leer bien. No entran a Silver y se guardan aparte con su motivo.
 
 ---
 
