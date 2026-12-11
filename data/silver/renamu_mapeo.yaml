@@ -22,7 +22,7 @@ identificacion:
 # tipo:
 #   opcion  pregunta de opción múltiple: "sí" = el número de la opción (`si`); 0 o vacío = no.
 #   sino    `si` / `"no"` (por defecto 1 = sí, 2 = no; la clave `"no"` va entre comillas: sin ellas YAML la lee como false).
-#           Vacío con el filtro en "no" = no.
+#           Vacío con el filtro en "no" = no. Varios códigos = "sí" si alguno es sí.
 #   conteo  número. Vacío con el filtro en "no" (o saltado) = 0. Varios códigos = se suman.
 #   monto   soles. Vacío = nulo (no informó).
 # filtro: pregunta que decide si se responde; `responde` = valores con los que sí se responde (por defecto "1").
@@ -51,6 +51,7 @@ variables:
   relleno_sanitario:     {codigo: P44_1,    tipo: sino,   filtro: P40_1, responde: ["1", "2", "3", "4"], referencia: anio, kpis: "5.2"}
   serenazgo:             {codigo: P69_1,    tipo: sino,   referencia: 31dic, kpis: "5.1 · 5.2"}
   serenos:               {codigo: P69_1_T,  tipo: conteo, filtro: P69_1, referencia: 31dic, kpis: "5.3"}
-  oficina_ambiental:     {codigo: P96,      tipo: sino,   referencia: situacion, kpis: "5.2"}
+  areas_verdes:          {codigo: [P50A, P50B, P50C, P50D, P50E, P50F], tipo: sino, referencia: anio, kpis: "5.1 · 5.2"}   # plazas, parques, zonales, jardines, bermas, alamedas
+  oficina_ambiental:     {codigo: P96,      tipo: sino,   referencia: situacion, kpis: "ninguno desde 2026-12-11 (antes 5.2)"}
   ing_corrientes:        {codigo: C96_1,    tipo: monto,  referencia: anio, kpis: "auditoría (frente al SIAF)"}
   gas_corrientes:        {codigo: C97_1,    tipo: monto,  referencia: anio, kpis: "1.2"}

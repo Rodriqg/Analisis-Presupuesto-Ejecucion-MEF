@@ -29,6 +29,7 @@ Las 36 columnas del SIAF son las mismas en los 18 años, así que no hace falta 
 | `predial` | `1.2.1.1.1` + `1.2.1.1.2` | 3 148 | contexto D2 · 2.1 · 2.4 · 3.3 · 4.3 · A.2 · A.4 |
 | `arbitrio_limpieza` | `3.3.9.2.23` | 988 | contexto D5 · 5.1 · 5.4 |
 | `arbitrio_serenazgo` | `3.3.9.2.24` | 612 | contexto D5 · 5.1 · 5.3 |
+| `arbitrio_parques` | `3.3.9.2.27` | 411 | contexto D5 |
 
 **Hallazgos y decisiones:**
 - **Endeudamiento fuera del ingreso del año** (decisión 2026-12-08):
@@ -39,8 +40,8 @@ Las 36 columnas del SIAF son las mismas en los 18 años, así que no hace falta 
 - **Predial:** predial más predial por regularización tributaria. Este último código existe desde 2021 y explica S/ 424 millones del salto de 2020 a 2021. La alcabala (compraventa de inmuebles) no entra.
 - **Arbitrios:**
   - ningún código se llama "arbitrio"; son servicios del grupo `3.3.9.2` (rubro 09);
-  - entran limpieza y serenazgo;
-  - parques y jardines (S/ 411 millones en 2025) no entra porque ningún KPI lo usa; se agrega con una línea del YAML.
+  - entran limpieza y serenazgo, que usan los KPIs;
+  - parques y jardines entra desde el 2026-12-11, solo para el total de arbitrios del dashboard 5.
 - **Estabilidad:** los 4 códigos elegidos tienen un solo nombre en todos los años y siempre el mismo rubro.
 - **Canon:** canon disponible = canon + saldo de canon, exacto en todos los años.
 
@@ -464,11 +465,12 @@ Los códigos salen de `data/silver/renamu_mapeo.yaml`. Cada uno cumple un **pape
 | V · Saneamiento ambiental | `P44_1` | variable | Destino final de los residuos recolectados: relleno sanitario | 1 sí · 2 no | año 2024 | `relleno_sanitario` · 5.2 |
 | V · Seguridad ciudadana | `P69_1` | variable y filtro | ¿Brindó el servicio de serenazgo al 31 de diciembre de 2024? | 1 sí · 2 no | 31 dic 2024 | `serenazgo` · 5.1 · 5.2 |
 | V · Seguridad ciudadana | `P69_1_T` | variable | Efectivos de serenazgo al 31 de diciembre de 2024: total | número | 31 dic 2024 | `serenos` · 5.3 |
-| V · Medio ambiente | `P96` | variable | ¿Tiene oficina o unidad ambiental? | 1 sí · 2 no tiene | situación 2025 | `oficina_ambiental` · 5.2 |
+| V · Áreas verdes | `P50A` … `P50F` | variable | ¿Conservó áreas verdes en espacios públicos? (plazas, parques, parques zonales, jardines y óvalos, bermas, alamedas) | 1 sí · 2 no | año 2024 | `areas_verdes` (sí si alguna es sí) · 5.1 · 5.2 |
+| V · Medio ambiente | `P96` | variable | ¿Tiene oficina o unidad ambiental? | 1 sí · 2 no tiene | situación 2025 | `oficina_ambiental` · ningún KPI desde 2026-12-11 (antes 5.2) |
 | V · Finanzas municipales | `C96_1` | variable | I. Ingresos corrientes ejecutados | soles | año 2024 | `ing_corrientes` · auditoría (frente al SIAF) |
 | V · Finanzas municipales | `C97_1` | variable | I. Gastos corrientes ejecutados | soles | año 2024 | `gas_corrientes` · 1.2 |
 
-**Cuenta:** **44 códigos**: 28 de variables y 16 filtros, más `Ubigeo`. Por módulo: variables globales 1 · II 1 · III 4 · IV 30 (planificación 3, gestión tributaria 3, desarrollo urbano 24) · V 8 (saneamiento 3, seguridad ciudadana 2, medio ambiente 1, finanzas 2). En Silver quedan **18 variables** (`tipo_municipalidad` + 17), porque las 11 licencias se suman en una.
+**Cuenta:** **50 códigos**: 34 de variables y 16 filtros, más `Ubigeo`. Por módulo: variables globales 1 · II 1 · III 4 · IV 30 (planificación 3, gestión tributaria 3, desarrollo urbano 24) · V 14 (saneamiento 3, áreas verdes 6, seguridad ciudadana 2, medio ambiente 1, finanzas 2). En Silver quedan **19 variables** (`tipo_municipalidad` + 18), porque las 11 licencias se suman en una.
 
 **Fechas de referencia.** La edición *N* se asigna al año del dato *N − 1*:
 - **Año 2024:** flujos del año anterior a la edición. Se asignan directo.
@@ -499,7 +501,7 @@ Cada edición tiene **1 300–1 400 columnas** y unas 1 875–1 892 municipalida
 ### 4. Los códigos en las ediciones 2021–2026
 
 Para cada código y cada edición se revisa si está en el PDF y en el CSV del archivo que indica el mapeo:
-- **43 de 44 códigos** están en el PDF y en el CSV de todas las ediciones en que se preguntan.
+- **49 de 50 códigos** están en el PDF y en el CSV de todas las ediciones en que se preguntan.
 - **`P31_6`** (billetera) existe desde la edición 2024: es esperado (`desde: 2024`).
 - **`P19`** (filtro "¿tiene personal?") no existe en 2021–2022. Esos años `P19D_T` no tiene vacíos, así que no hace falta.
 
@@ -539,7 +541,7 @@ Se cuentan como vacío el texto vacío, el espacio (2023) y `#¡NULO!` (2025–2
   - `monto` (vacío = nulo).
   - En YAML, la clave `"no"` va entre comillas: sin ellas se lee como `false`.
 - **Llaves:** `ubigeo`, `edicion`, `anio_dato` y `tipo_municipalidad`.
-- **Variables:** `usa_srtm`, `personal_planilla`, `personal_locacion`, `mesa_partes_virtual`, `pago_web`, `pago_billetera`, `personal_rentas`, `area_coactiva`, `licencias_edificacion`, `obras_verificadas`, `residuos_kg_dia`, `relleno_sanitario`, `serenazgo`, `serenos`, `oficina_ambiental`, `ing_corrientes` y `gas_corrientes`.
+- **Variables:** `usa_srtm`, `personal_planilla`, `personal_locacion`, `mesa_partes_virtual`, `pago_web`, `pago_billetera`, `personal_rentas`, `area_coactiva`, `licencias_edificacion`, `obras_verificadas`, `residuos_kg_dia`, `relleno_sanitario`, `serenazgo`, `serenos`, `areas_verdes`, `oficina_ambiental`, `ing_corrientes` y `gas_corrientes`.
 - **Trazabilidad:** `_run_id`, `_fecha_proceso_utc`, `_fuente`, `_archivo_origen`, `_sha256_origen` y `_fecha_descarga`.
 - **Reglas de calidad para `05b`:** un vacío con el filtro en "sí" es un dato faltante (se marca, no se rellena). Un monto negativo genera una alerta.
 - **Pendiente:** `05b` todavía construye la tabla anterior (`renamu_finanzas`) con el formato viejo del mapeo. Hay que rehacerlo con este.

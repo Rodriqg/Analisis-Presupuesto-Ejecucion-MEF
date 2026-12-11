@@ -47,8 +47,11 @@ conceptos:
     definicion: Arbitrio de serenazgo
     clasificador: ["3.3.9.2.24"]
     kpis: "contexto D5 · 5.1 · 5.3"
+  arbitrio_parques:
+    definicion: Arbitrio de parques y jardines
+    clasificador: ["3.3.9.2.27"]
+    kpis: "contexto D5"
 
 # Códigos revisados en 03a que NO entran:
 #   1.2.1.2.*   alcabala: impuesto a la compraventa de inmuebles, no es predial
-#   3.3.9.2.27  parques y jardines: arbitrio que ningún KPI usa (basta agregarlo aquí para el contexto D5)
 #   8           endeudamiento: préstamos que se devuelven; no es ingreso del año (decisión 2026-12-08)

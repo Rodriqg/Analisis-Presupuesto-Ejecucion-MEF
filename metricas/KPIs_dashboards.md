@@ -157,6 +157,8 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 | Gráfico 3 · Prácticas y autonomía | Columnas por nivel de prácticas (0–1, 2–3, 4–6) | 2.3 |
 | Gráfico 4 · Importancia del predial | Columnas por clasificación A–G | 2.4 |
 
+Con **una sola municipalidad** elegida, los porcentajes por grupo solo darían 0 % o 100 %. Por eso el gráfico 1 pasa a su predial por trabajador año a año, el gráfico 2 a sus 6 prácticas por año (✔/✖) frente a su clasificación, y los gráficos 3 y 4 la comparan con todo el Perú. Si el equipo de rentas del RENAMU y el del SISMEPRE difieren 3 veces o más, se avisa que el dato está por confirmar.
+
 ### Resultados principales (2024)
 
 | KPI | Total | Corte principal |
@@ -445,11 +447,11 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 
 | Zona | Visual | KPI |
 | --- | --- | --- |
-| Tarjeta | Arbitrios recaudados, con barra apilada limpieza / serenazgo | Contexto (5.0, 5.0a, 5.0b) |
+| Tarjeta | Arbitrios recaudados, con barra apilada limpieza / serenazgo / parques y jardines | Contexto (5.0, 5.0a, 5.0b) |
 | Tarjeta | % que cobra arbitrio de limpieza | 5.1 (total) |
 | Tarjeta | Recaudación de arbitrio de limpieza por tonelada (mediana) | 5.4 (total) |
-| Gráfico 1 · ¿Cobran lo que prestan? | Mapa de calor A–G × servicio (serenazgo, limpieza), con fila del total | 5.1 |
-| Gráfico 2 · Servicios y recursos | Líneas por quintil de autonomía Q1→Q5 (serenazgo, relleno, oficina ambiental), con el valor en Q1 y Q5 | 5.2 |
+| Gráfico 1 · ¿Cobran lo que prestan? | Mapa de calor A–G × servicio (limpieza, serenazgo, parques y jardines), con fila del total | 5.1 |
+| Gráfico 2 · Servicios y recursos | Tres paneles de columnas Q1→Q5 (áreas verdes, serenazgo, relleno sanitario), con la brecha Q1–Q5 y la del año anterior | 5.2 |
 | Gráfico 3 · Serenazgo | Piruleta por clasificación A–G con la mediana del Perú | 5.3 |
 | Gráfico 4 · Limpieza pública | Columnas por clasificación A–G con la mediana del Perú | 5.4 |
 
@@ -457,38 +459,39 @@ Los gráficos 1 y 4 muestran siempre 2020–2025 (no les afecta el filtro de añ
 
 | KPI | Total | Corte principal |
 | --- | --- | --- |
-| Arbitrios recaudados | S/ 1 447 millones | Limpieza S/ 909 · serenazgo S/ 538 millones |
-| 5.1 Municipalidades que cobran el servicio que prestan | Serenazgo 27 % · limpieza 34 % | Limpieza: C 100 % · G 9 % |
+| Arbitrios recaudados | S/ 1 822 millones | Limpieza S/ 909 · serenazgo S/ 538 · parques y jardines S/ 376 millones |
+| 5.1 Municipalidades que cobran el servicio que prestan | Limpieza 34 % · serenazgo 27 % · parques y jardines 20 % | Limpieza: C 100 % · G 9 % |
 | 5.2 Servicios según autonomía fiscal | — | Serenazgo: Q1 52 % · Q5 83 %; relleno sanitario: Q1 16 % · Q5 36 % |
 | 5.3 Recaudación de arbitrio de serenazgo por sereno | S/ 4 450 al año (mediana) | G S/ 630 · C S/ 17 760 |
 | 5.4 Recaudación de arbitrio de limpieza por tonelada | S/ 27 (mediana) | G S/ 6 · C S/ 130 |
 
 ### Contexto · Arbitrios recaudados
-- **Fórmula:** Σ arbitrio de limpieza pública + Σ arbitrio de serenazgo recaudados, sin saldos de balance; debajo, la variación frente al año anterior (para el año en curso, contra los mismos meses).
+- **Fórmula:** Σ arbitrios de limpieza pública, serenazgo y parques y jardines recaudados, sin saldos de balance; debajo, la variación frente al año anterior (para el año en curso, contra los mismos meses).
 - **Origen:** SIAF (clasificador de ingresos: arbitrios).
 - **Granularidad / Frecuencia:** municipalidad × año × mes / mensual (total del año o acumulado al último mes).
 - **Meta:** no tiene; da la escala del dashboard.
 - **Visual:** tarjeta.
-- **Lectura:** S/ 1 447 millones en 2024: S/ 909 millones de limpieza pública y S/ 538 millones de serenazgo.
+- **Lectura:** S/ 1 822 millones en 2024: S/ 909 millones de limpieza pública, S/ 538 millones de serenazgo y S/ 376 millones de parques y jardines. Los tres se comparan con el servicio prestado en el 5.1.
 
 ### 5.1 Municipalidades que cobran el servicio que prestan
-- **Fórmula:** dos porcentajes, por clasificación A–G: (a) n.º de municipalidades con serenazgo que recaudan arbitrio de serenazgo ÷ n.º de municipalidades con serenazgo; (b) n.º de municipalidades que recogen residuos y recaudan arbitrio de limpieza ÷ n.º de municipalidades que recogen residuos.
+- **Fórmula:** tres porcentajes, por clasificación A–G: (a) n.º de municipalidades con serenazgo que recaudan arbitrio de serenazgo ÷ n.º de municipalidades con serenazgo; (b) n.º de municipalidades que recogen residuos y recaudan arbitrio de limpieza ÷ n.º de municipalidades que recogen residuos; (c) n.º de municipalidades que conservan áreas verdes (plazas, parques, jardines, bermas o alamedas) y recaudan arbitrio de parques y jardines ÷ n.º de municipalidades que conservan áreas verdes.
 - **Origen:** RENAMU (presta el servicio) + SIAF (recauda el arbitrio) + SISMEPRE (clasificación A–G).
 - **Granularidad / Frecuencia:** clasificación × año / anual.
 - **Meta:** ≥ el año anterior.
 - **Visual:** tarjeta (limpieza, total) · gráfico 1.
 - **Interpretación:** qué proporción de las municipalidades que prestan un servicio registra recaudación por el arbitrio correspondiente. No indica con qué se financia el servicio: el que no cobra arbitrio puede pagarlo con otros ingresos propios o con transferencias.
-- **Lectura (2024):** de las 1 280 municipalidades con serenazgo, solo el 27 % cobra arbitrio por él; de las que recogen basura, el 34 % cobra arbitrio de limpieza. Serenazgo: C 100 % · A 89 % · D 84 % · B 30 % · E 23 % · F 7 % · G 5 %. Limpieza: C 100 % · A 99 % · D 95 % · B 72 % · E 37 % · F 21 % · G 9 %.
+- **Lectura (2024):** de las 1 280 municipalidades con serenazgo, solo el 27 % cobra arbitrio por él; de las que recogen basura, el 34 % cobra arbitrio de limpieza. Serenazgo: C 100 % · A 89 % · D 84 % · B 30 % · E 23 % · F 7 % · G 5 %. Limpieza: C 100 % · A 99 % · D 95 % · B 72 % · E 37 % · F 21 % · G 9 %. Parques y jardines: de las 1 718 que cuidan áreas verdes, el 20 % cobra su arbitrio (C 100 % · A 80 % · D 73 % · B 35 % · E 18 % · F 6 % · G 3 %).
 - **Acción (hipótesis):** en los distritos (E, F, G), aprobar o actualizar la ordenanza de arbitrios de limpieza, que es el servicio que casi todas ya prestan.
 
 ### 5.2 Servicios según autonomía fiscal
-- **Fórmula:** % de municipalidades que prestan cada servicio (serenazgo, relleno sanitario, oficina ambiental), por quintil de autonomía fiscal.
+- **Fórmula:** % de municipalidades que prestan cada servicio (áreas verdes, serenazgo, relleno sanitario), por quintil de autonomía fiscal.
 - **Origen:** RENAMU (servicios) + SIAF (autonomía fiscal).
 - **Granularidad / Frecuencia:** quintil × año / anual.
 - **Meta:** que la diferencia entre Q1 y Q5 se reduzca.
 - **Visual:** gráfico 2.
 - **Interpretación:** si las municipalidades que generan más recursos propios prestan más servicios. Es una asociación: las más autónomas también suelen ser las más urbanas.
-- **Lectura (2024):** del quintil menos autónomo (Q1) al más autónomo (Q5): serenazgo de 52 % a 83 %; relleno sanitario de 16 % a 36 %; oficina ambiental de 66 % a 90 %. El relleno sanitario es el que más depende de los recursos: solo sube en el quintil más alto.
+- **Lectura (2024):** del quintil menos autónomo (Q1) al más autónomo (Q5): serenazgo de 52 % a 83 %; relleno sanitario de 16 % a 36 %; áreas verdes de 86 % a 93 %. Las áreas verdes las cuidan casi todas, tengan o no recursos. El relleno sanitario es el que más depende de los recursos: solo sube en el quintil más alto.
+- **Cambio (2026-12-11):** áreas verdes reemplaza a oficina ambiental, que es una oficina y no un servicio, y no tiene un arbitrio propio.
 - **Acción (hipótesis):** en las municipalidades de Q1 y Q2, priorizar la disposición de residuos mediante rellenos sanitarios compartidos entre varias municipalidades (mancomunidades).
 
 ### 5.3 Recaudación de arbitrio de serenazgo por sereno

@@ -108,6 +108,7 @@ erDiagram
         double predial
         double arbitrio_limpieza
         double arbitrio_serenazgo
+        double arbitrio_parques
         bool con_alerta
     }
     fact_renamu {
@@ -129,6 +130,7 @@ erDiagram
         bool relleno_sanitario
         bool serenazgo
         int serenos
+        bool areas_verdes
         bool oficina_ambiental
         double ing_corrientes
         double gas_corrientes
@@ -241,6 +243,7 @@ erDiagram
 | | `predial` | S/ | contexto D2 · 2.1 · 2.4 · 3.3 · 4.3 · A.2 · A.4 |
 | | `arbitrio_limpieza` | S/ | contexto D5 · 5.1 · 5.4 |
 | | `arbitrio_serenazgo` | S/ | contexto D5 · 5.1 · 5.3 |
+| | `arbitrio_parques` | S/ | contexto D5 |
 | `fact_renamu` | `personal_planilla`, `personal_locacion` | personas | 1.2 · contexto D6 |
 | | `personal_rentas` | personas | 2.1 · 3.4 · A.3 |
 | | `area_coactiva` | sí/no | 4.2 |
@@ -249,7 +252,9 @@ erDiagram
 | | `pago_billetera` | sí/no (nulo antes de 2023) | 6.1 |
 | | `licencias_edificacion`, `obras_verificadas` | n.º | 6.4 |
 | | `residuos_kg_dia`, `toneladas_residuos_anio` | kg/día, t/año | 5.1 · 5.4 |
-| | `relleno_sanitario`, `oficina_ambiental` | sí/no | 5.2 |
+| | `relleno_sanitario` | sí/no | 5.2 |
+| | `areas_verdes` | sí/no | 5.1 · 5.2 |
+| | `oficina_ambiental` | sí/no | ninguno (antes 5.2) |
 | | `serenazgo` | sí/no | 5.1 · 5.2 |
 | | `serenos` | personas | 5.3 |
 | | `ing_corrientes` | S/ | auditoría (frente al SIAF) |
@@ -403,7 +408,7 @@ Un Parquet por tabla en `data/gold/` (7 MB). No van particionados porque son chi
 | `dim_perfil` | 919 | 15 |
 | `fact_municipalidad_anio` | 13 221 | 9 |
 | `fact_siaf` | 156 238 | 13 |
-| `fact_renamu` | 11 313 | 22 |
+| `fact_renamu` | 11 313 | 24 |
 | `fact_esat` | 5 366 | 16 |
 | `fact_cuestionario` | 3 792 | 17 |
 
@@ -533,8 +538,8 @@ erDiagram
 
 | Tabla | Filas | Una fila por |
 | --- | --- | --- |
-| `dim_kpi` | 54 | KPI: 28 de los dashboards (algunos en partes: 3.5a–c, 5.1a–b, 5.2a–c, 6.1a–c), 10 de contexto y 13 de auditoría |
-| `fact_kpi` | 2 872 | KPI × año × corte × grupo (y subgrupo en los cortes dobles) |
+| `dim_kpi` | 55 | KPI: 28 de los dashboards (algunos en partes: 3.5a–c, 5.1a–c, 5.2a–c, 6.1a–c), 10 de contexto y 13 de auditoría |
+| `fact_kpi` | 2 921 | KPI × año × corte × grupo (y subgrupo en los cortes dobles) |
 
 - **Catálogo:** `data/gold/kpis.yaml` es la definición única: fórmula, filtro (el universo), `excluir` (casos atípicos que se quitan), cálculo del total y de los grupos, cortes, años, unidad y meta. El texto de lectura sigue en `metricas/KPIs_dashboards.md`.
 - **Base del cálculo:** una fila por municipalidad × año (las 13 221 de `fact_municipalidad_anio`), con el SIAF sumado por año, los cortes del perfil y las columnas derivadas. Los KPIs de ingreso, predial y arbitrios se calculan por mes, para comparar el año en curso con los mismos meses del anterior.

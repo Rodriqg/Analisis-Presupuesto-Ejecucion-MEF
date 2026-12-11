@@ -14,7 +14,7 @@ import pandas as pd
 import yaml
 
 CONCEPTOS = ["ingreso_anio", "ingresos_propios", "canon", "canon_disponible", "saldo_canon", "predial",
-             "arbitrio_limpieza", "arbitrio_serenazgo"]
+             "arbitrio_limpieza", "arbitrio_serenazgo", "arbitrio_parques"]
 _QUITAR = ["id_perfil", "con_alerta", "_run_id"]
 
 

@@ -29,6 +29,19 @@ python3 -m venv .venv
 .venv/bin/python -m ipykernel install --user --name final-bi --display-name "Python (Final BI)"
 ```
 
+## Correr todo
+
+```bash
+.venv/bin/python correr_todo.py
+```
+
+Descarga los datos (unos 7 GB) y corre los notebooks en orden: `01` → `01b` → `03b` → `04b` → `04c` → `05b` → `06a` → `07` → `06b`. Si se corta, continúa con `correr_todo.py --desde <notebook>`, por ejemplo `--desde 06a`. Luego, los dashboards:
+
+```bash
+cd consumo/streamlit
+../../.venv/bin/streamlit run app.py
+```
+
 ## Verificar el entorno (Fase 0)
 
 Abre `data/00_prueba_spark.ipynb` con el kernel **Python (Final BI)** y ejecuta todas las celdas. El notebook crea una sesión de Spark, lee un CSV pequeño y escribe y lee Parquet.
@@ -50,14 +63,17 @@ consumo/      Power BI, Streamlit y modelo (leen solo de Gold)
 | --- | --- | --- | --- |
 | — | `data/00_prueba_spark.ipynb` | Prueba del entorno | — |
 | Bronze | `data/bronze/01_bronze_descarga.ipynb` | Descarga las 3 fuentes; solo sobrescribe si el servidor publicó una versión nueva | `data/bronze/<fuente>/` + `manifest.json` |
+| Bronze | `data/bronze/01b_bronze_manual.ipynb` | Registra los 7 PDF de clasificación del MEF (vienen en git: no se pueden descargar de forma automática) | `manifest.json` |
 | Bronze | `data/bronze/02_bronze_perfilado.ipynb` | Exploración de los CSV (no modifica datos) | — |
 | Silver | `data/silver/03a_silver_siaf_mapeo.ipynb` | SIAF: conceptos de los KPIs (predial, canon…) sobre el clasificador | `data/silver/siaf_mapeo.yaml` |
 | Silver | `data/silver/03b_silver_siaf.ipynb` | SIAF: municipalidades del nivel M, limpieza, cuadre y conceptos por municipalidad × año | `data/silver/siaf_ingreso/` (12,7 millones de filas) · `data/silver/siaf_municipal/` (156 238 filas, por mes) |
 | Silver | `data/silver/04a_silver_sismepre_mapeo.ipynb` | SISMEPRE: formularios, versiones del ESAT y preguntas | `data/silver/sismepre_mapeo.yaml` |
 | Silver | `data/silver/04b_silver_sismepre.ipynb` | SISMEPRE: meta, ESAT y cuestionario | `data/silver/sismepre_entidad/`, `sismepre_esat/`, `sismepre_cuestionario/` |
+| Silver | `data/silver/04c_silver_clasificacion.ipynb` | Clasificación municipal A–G del MEF | `data/silver/mef_clasificacion/` |
 | Silver | `data/silver/05a_silver_renamu_mapeo.ipynb` | RENAMU: selección de variables y códigos por edición | `data/silver/renamu_mapeo.yaml` |
 | Silver | `data/silver/05b_silver_renamu.ipynb` | RENAMU: variables de los KPIs (2021–2026), limpieza, reglas de calidad y cuadre | `data/silver/renamu_municipal/` (11 313 filas) |
 | Gold | `data/gold/06a_gold_modelo.ipynb` | Modelo estrella: 4 dimensiones y 5 hechos (SIAF por mes), perfil por municipalidad × año, reglas y cuadre con Silver | `data/gold/dim_*.parquet`, `data/gold/fact_*.parquet` |
+| Gold | `data/gold/07_gold_kpis.ipynb` | 55 KPIs definidos en `kpis.yaml` (se corre antes de `06b`) | `data/gold/dim_kpi.parquet`, `fact_kpi.parquet` |
 | Gold | `data/gold/06b_gold_auditoria.ipynb` | Modelo de auditoría: corridas, tablas, reglas, volúmenes, embudo de filas con su motivo, cambios y alertas | `data/gold/aud_*.parquet` |
 
 Cada notebook que descarga o transforma datos escribe una línea en la bitácora de su capa, y la auditoría las junta en `data/auditoria/volumenes.parquet` (filas, tamaño y fecha de los datos por capa y fuente).

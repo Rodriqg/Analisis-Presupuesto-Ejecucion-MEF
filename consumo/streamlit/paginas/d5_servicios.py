@@ -3,6 +3,7 @@
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 import streamlit as st
 
 import comun as c
@@ -16,7 +17,7 @@ f = c.filtros(ANIOS, 2025, "d5")
 B = c.base().filtrar(f["ubigeos"])
 BG = c.base().filtrar(f["ubigeos_geo"])   # solo ubicación: para comparar clasificaciones
 A = f["anio"]
-K = {i: c.kpi(i) for i in ["5.0", "5.0a", "5.0b", "5.1a", "5.1b", "5.2a", "5.2b", "5.2c", "5.3", "5.4"]}
+K = {i: c.kpi(i) for i in ["5.0", "5.0a", "5.0b", "5.1a", "5.1b", "5.1c", "5.2a", "5.2b", "5.2c", "5.3", "5.4"]}
 elegida = None if f["clasificacion"] == "Todas" else f["clasificacion"]
 ambito = "Perú" if f["departamento"] == "Todos" else "Selección"
 
@@ -51,11 +52,14 @@ with t[0]:
     var = (ar / ar_ant - 1) * 100 if ar_ant else np.nan
     sub = f"{'▲' if var >= 0 else '▼'} {c.num(abs(var), 1)} % frente a {A - 1}" if not pd.isna(var) else "sin año anterior"
     if ar > 0:
-        p_l = 100 * li / ar
+        pa = ar - li - se                        # parques y jardines
+        p_l, p_s = 100 * li / ar, 100 * se / ar
         sub += (f'<div style="display:flex;height:10px;border-radius:5px;overflow:hidden;margin:6px 0 4px 0">'
-                f'<div style="width:{p_l:.1f}%;background:{c.AZUL}"></div><div style="width:{100 - p_l:.1f}%;background:{c.NARANJA}"></div></div>'
+                f'<div style="width:{p_l:.1f}%;background:{c.AZUL}"></div><div style="width:{p_s:.1f}%;background:{c.NARANJA}"></div>'
+                f'<div style="width:{100 - p_l - p_s:.1f}%;background:{c.AGUA}"></div></div>'
                 f'<span style="color:{c.AZUL}">■</span> limpieza {c.fmt(li, "soles")} · '
-                f'<span style="color:{c.NARANJA}">■</span> serenazgo {c.fmt(se, "soles")}')
+                f'<span style="color:{c.NARANJA}">■</span> serenazgo {c.fmt(se, "soles")} · '
+                f'<span style="color:{c.AGUA}">■</span> parques {c.fmt(pa, "soles")}')
     c.tarjeta("Arbitrios recaudados", c.fmt(ar, "soles"), sub)
 with t[1]:
     c.tarjeta("Cobran arbitrio de limpieza", c.fmt(cl["valor"], "porcentaje"),
@@ -66,7 +70,7 @@ with t[2]:
     c.tarjeta("Arbitrio de limpieza por tonelada recogida", c.fmt(to["valor"], "soles") if not pd.isna(to["valor"]) else "—",
               f"mediana de {c.num(to['n_municipalidades'])} municipalidades · {previo(to_ant['valor'], 'soles')}",
               meta=sube(to["valor"], to_ant["valor"]), meta_texto=f"no bajar frente a {A - 1}")
-st.markdown(f'<span class="nota">{f["texto"]} · Arbitrios: SIAF. Servicios, serenos y residuos: RENAMU (declarados por cada '
+st.markdown(f'<span class="nota">{f["texto"]} · Arbitrios: SIAF. Servicios, serenos, residuos y áreas verdes: RENAMU (declarados por cada '
             f'municipalidad).</span>', unsafe_allow_html=True)
 
 # ── Fila 1 ──────────────────────────────────────────────────────────────────
@@ -74,9 +78,10 @@ g1, g2 = st.columns(2)
 
 with g1, st.container(border=True):
     c.titulo_grafico(f"¿Cobran el servicio que prestan? Por clasificación, {A}",
-                     "% de las que prestan el servicio que recaudan su arbitrio. Meta: no bajar frente al año anterior.")
-    partes = {n: kpis.por_grupo(K[i], BG, A, "clasificacion").set_index("grupo") for i, n in [("5.1a", "Serenazgo"), ("5.1b", "Limpieza")]}
-    tot = {n: kpis.valor_total(K[i], BG, A) for i, n in [("5.1a", "Serenazgo"), ("5.1b", "Limpieza")]}
+                     "% que cobra el arbitrio, de las que prestan el servicio. Meta: no bajar.")
+    servicios = [("5.1b", "Limpieza"), ("5.1a", "Serenazgo"), ("5.1c", "Parques y jardines")]
+    partes = {n: kpis.por_grupo(K[i], BG, A, "clasificacion").set_index("grupo") for i, n in servicios}
+    tot = {n: kpis.valor_total(K[i], BG, A) for i, n in servicios}
     grupos = sorted(set().union(*[p.index for p in partes.values()]), key=lambda x: BG.orden["clasificacion"].get(x, 99))
     if not grupos:
         st.info("Sin datos para esta selección.")
@@ -90,36 +95,52 @@ with g1, st.container(border=True):
                                    colorscale=[[0, "#eef5fd"], [0.5, c.SECUENCIAL[2]], [1, c.SECUENCIAL[6]]],
                                    text=texto, texttemplate="%{text}", textfont=dict(size=13), customdata=nn,
                                    hovertemplate="%{y} · %{x}: %{z:.1f} %<br>de %{customdata:.0f} que prestan el servicio<extra></extra>",
-                                   colorbar=dict(thickness=10, outlinewidth=0, ticksuffix=" %", len=0.8)))
+                                   showscale=False))
         c.estilo(fig, alto=360)
         fig.update_yaxes(autorange="reversed", tickfont=dict(size=12, color=c.TEXTO), showgrid=False)
-        fig.update_xaxes(side="top", tickfont=dict(size=13, color=c.TEXTO))
+        fig.update_xaxes(side="top", tickfont=dict(size=13, color=c.TEXTO), ticktext=["Limpieza", "Serenazgo", "Parques<br>y jardines"],
+                         tickvals=list(partes), tickangle=0)
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
 with g2, st.container(border=True):
     c.titulo_grafico(f"Servicios según autonomía fiscal, {A} (% de municipalidades)",
-                     "Q1 = 20 % que menos genera por sí mismo; Q5 = 20 % que más. Meta: que la distancia Q1–Q5 se reduzca.")
-    fig = go.Figure()
-    hay = False
-    for i, n, color in [("5.2c", "Oficina ambiental", c.AGUA), ("5.2a", "Serenazgo", c.AZUL), ("5.2b", "Relleno sanitario", c.NARANJA)]:
-        g = kpis.por_grupo(K[i], B, A, "quintil_autonomia")
-        g = g[g["grupo"].isin(["Q1", "Q2", "Q3", "Q4", "Q5"])]
-        if g.empty:
-            continue
-        hay = True
-        fig.add_trace(go.Scatter(x=g["grupo"], y=g["valor"], name=n, mode="lines+markers", line=dict(color=color, width=2.5),
-                                 marker=dict(size=9, line=dict(color="white", width=2)), customdata=np.stack([g["numerador"], g["denominador"]], axis=1),
-                                 hovertemplate=f"{n} · %{{x}}: %{{y:.0f}} %<br>%{{customdata[0]:.0f}} de %{{customdata[1]:.0f}}<extra></extra>"))
-        fig.add_annotation(x=g["grupo"].iloc[-1], y=g["valor"].iloc[-1], text=c.fmt(g["valor"].iloc[-1], "porcentaje", 0),
-                           showarrow=False, xanchor="left", xshift=10, font=dict(color=c.TEXTO, size=12))
-        fig.add_annotation(x=g["grupo"].iloc[0], y=g["valor"].iloc[0], text=c.fmt(g["valor"].iloc[0], "porcentaje", 0),
-                           showarrow=False, xanchor="right", xshift=-10, font=dict(color=c.TEXTO, size=12))
-    if not hay:
+                     "Q1 = 20 % con menos ingresos propios; Q5 = con más. Meta: reducir la brecha.")
+    QS = ["Q1", "Q2", "Q3", "Q4", "Q5"]
+
+    def quintiles(i, anio):
+        g = kpis.por_grupo(K[i], B, anio, "quintil_autonomia").set_index("grupo")
+        return g.reindex(QS)
+
+    def brecha(g):
+        return g["valor"]["Q5"] - g["valor"]["Q1"]
+
+    paneles = [(n, color, quintiles(i, A), quintiles(i, A - 1) if A > ANIOS[0] else None)
+               for i, n, color in [("5.2c", "Áreas verdes", c.AGUA), ("5.2a", "Serenazgo", c.AZUL), ("5.2b", "Relleno sanitario", c.NARANJA)]]
+    if all(g["valor"].isna().all() for _, _, g, _ in paneles):
         st.info("Sin datos para esta selección.")
     else:
-        c.estilo(fig, alto=360, eje_pct=True, leyenda=True)
-        fig.update_layout(margin=dict(t=40, l=40, r=40))
-        fig.update_yaxes(range=[0, 105])
+        titulos = []
+        for n, _, g, ant in paneles:                        # título del panel: servicio, brecha Q1–Q5 y la del año anterior
+            b, b_ant = brecha(g), (np.nan if ant is None else brecha(ant))
+            texto = f"<b>{n}</b>"
+            if not pd.isna(b):
+                tono = c.TEXTO if pd.isna(b_ant) else (c.BUENO if b <= b_ant else c.MALO)
+                previa = "" if pd.isna(b_ant) else f"<br>({A - 1}: {c.num(b_ant)})"
+                texto += f'<br><span style="font-size:11px;color:{tono}">brecha {c.num(b)} puntos{previa}</span>'
+            titulos.append(texto)
+        fig = make_subplots(rows=1, cols=3, shared_yaxes=True, subplot_titles=titulos, horizontal_spacing=0.04)
+        for j, (n, color, g, _) in enumerate(paneles, 1):
+            fig.add_trace(go.Bar(x=QS, y=g["valor"], marker=dict(color=color, opacity=[1, 0.45, 0.45, 0.45, 1], cornerradius=3), showlegend=False,
+                                 text=["" if pd.isna(v) else f"{v:.0f}" for v in g["valor"]], textposition="outside",
+                                 textfont=dict(size=11, color=c.TEXTO), cliponaxis=False, textangle=0, constraintext="none",
+                                 customdata=np.stack([g["numerador"], g["denominador"]], axis=1),
+                                 hovertemplate=f"{n} · %{{x}}: %{{y:.1f}} %<br>%{{customdata[0]:.0f}} de %{{customdata[1]:.0f}}<extra></extra>"),
+                          row=1, col=j)
+        c.estilo(fig, alto=360, eje_pct=True)
+        fig.update_layout(margin=dict(t=75, l=40, r=10), bargap=0.18, uniformtext=dict(minsize=9, mode="show"))
+        fig.update_annotations(font=dict(size=13, color=c.TEXTO))
+        fig.update_xaxes(categoryorder="array", categoryarray=QS, showgrid=False, tickfont=dict(size=11, color=c.TEXTO))
+        fig.update_yaxes(range=[0, 108], tickvals=[0, 25, 50, 75, 100])
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
 # ── Fila 2 ──────────────────────────────────────────────────────────────────

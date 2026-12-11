@@ -532,13 +532,13 @@ kpis:
 
   # ── Dashboard 5 — Servicios municipales y arbitrios ──────────────────────
   - id: "5.0"
-    nombre: Arbitrios recaudados (limpieza + serenazgo)
+    nombre: Arbitrios recaudados (limpieza + serenazgo + parques y jardines)
     dashboard: "5"
     tipo: contexto
-    formula: Σ arbitrio de limpieza + Σ arbitrio de serenazgo
+    formula: Σ arbitrio de limpieza + Σ arbitrio de serenazgo + Σ arbitrio de parques y jardines
     calculo: suma
     mensual: true
-    num: arbitrio_limpieza + arbitrio_serenazgo
+    num: arbitrio_limpieza + arbitrio_serenazgo + arbitrio_parques
     unidad: soles
     anios: [2020, 2026]
     cortes: [clasificacion]
@@ -599,6 +599,19 @@ kpis:
     meta: {tipo: sube, texto: ≥ el año anterior}
     fuentes: [SIAF, RENAMU, SISMEPRE]
 
+  - id: "5.1c"
+    nombre: Cobran arbitrio de parques y jardines (de las que cuidan áreas verdes)
+    dashboard: "5"
+    tipo: kpi
+    formula: n.º que conserva áreas verdes y recauda arbitrio de parques y jardines ÷ n.º que conserva áreas verdes
+    calculo: proporcion
+    condicion: arbitrio_parques > 0
+    filtro: (areas_verdes == 1) & (en_siaf == 1)
+    unidad: porcentaje
+    cortes: [clasificacion]
+    meta: {tipo: sube, texto: ≥ el año anterior}
+    fuentes: [SIAF, RENAMU, SISMEPRE]
+
   - id: "5.2a"
     nombre: Prestan serenazgo
     dashboard: "5"
@@ -626,12 +639,12 @@ kpis:
     fuentes: [RENAMU, SIAF]
 
   - id: "5.2c"
-    nombre: Tienen oficina ambiental
+    nombre: Cuidan áreas verdes
     dashboard: "5"
     tipo: kpi
-    formula: n.º con oficina ambiental ÷ n.º de municipalidades, por quintil de autonomía
+    formula: n.º que conserva áreas verdes ÷ n.º de municipalidades, por quintil de autonomía
     calculo: proporcion
-    condicion: oficina_ambiental == 1
+    condicion: areas_verdes == 1
     filtro: en_renamu == 1
     unidad: porcentaje
     cortes: [quintil_autonomia]

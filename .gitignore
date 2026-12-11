@@ -7,6 +7,8 @@ __pycache__/
 # Datos: se regeneran ejecutando los notebooks (Bronze se descarga, el resto se calcula).
 # Sí se versionan, en cada capa: notebooks, .md, manifest y bitácora.
 data/bronze/*/
+# Excepción: estos PDF no se pueden descargar de forma automática (el MEF bloquea los bots)
+!data/bronze/MEF_Clasificacion/
 data/silver/*/
 data/gold/*/
 data/gold/*.parquet
