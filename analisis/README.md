@@ -10,7 +10,7 @@ Si Windows muestra un aviso azul: *Más información → Ejecutar de todas forma
 
 ## 2. Preparar tu parte (3 minutos)
 
-Tu boceto está en [`Exposicion_guion.md`](Exposicion_guion.md), sección 3: **pregunta → cifra principal → qué sorprende → qué recomienda**. Usa el año **2025**. Filtra por clasificación, departamento o un distrito que conozcas, y busca **un hallazgo tuyo**.
+Tu boceto está en [`Exposicion_guion.md`](Exposicion_guion.md), sección **Dashboards en vivo**: **pregunta → cifra principal → qué sorprende → qué recomienda**. Usa el año **2025**. Filtra por clasificación, departamento o un distrito que conozcas, y busca **un hallazgo tuyo**.
 
 | Letra | Qué municipalidades son |
 | --- | --- |
