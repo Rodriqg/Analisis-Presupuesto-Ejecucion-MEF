@@ -652,7 +652,7 @@ Dashboard opcional. No analiza a las municipalidades: revisa si los datos que al
 | Gráfico 4 · Estado del dato por fuente | Barras apiladas al 100 % (SIAF, RENAMU, ESAT, cuestionario): completo, incompleto, no informó. Nota con las respuestas al cuestionario | A.5 (nota) |
 | Tabla · Registros a revisar | Los mismos del gráfico 3, uno por uno: qué reportó, contra qué se compara y si se excluye | A.4 |
 
-Una segunda página, **Auditoría B · Recorrido del pipeline**, lee el modelo `aud_*` de Gold (no KPIs): tarjetas de última actualización, reglas que se cumplen, filas con alerta y en cuarentena; barras apiladas al 100 % del destino de cada fila de Bronze en Silver (usadas, descartadas, cuarentena, fuera de alcance); columnas apiladas de reglas por estado y capa; panel con las filas en cuarentena y cada tipo de alerta (cuántas, por qué pasa, qué se hizo y ejemplos); y la línea de tiempo de las ejecuciones de cada notebook. Filtro: fuente.
+Una segunda página, **Auditoría B · Recorrido del pipeline**, lee el modelo `aud_*` de Gold (no KPIs): tarjetas de última actualización, reglas que se cumplen, filas con alerta y en cuarentena; barras apiladas al 100 % del destino de cada fila de Bronze en Silver (usadas, fuera del período, fuera de alcance, repetidas, cuarentena); columnas apiladas de reglas por estado y capa; panel con las filas en cuarentena, lo que quedó fuera y cada tipo de alerta (cuántas, por qué pasa, qué se hizo y ejemplos); y la línea de tiempo de las ejecuciones de cada notebook. Filtro: fuente.
 
 ### Resultados principales (2024)
 

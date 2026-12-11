@@ -37,6 +37,17 @@ al_todas = al
 al = al[al["regla_id"] != DEVOLUCIONES]
 cuarentena = de_fuente(c.aud("aud_fact_cuarentena"))
 
+# Recorrido de las filas de Bronze: las que salen, con su motivo (embudo de aud_fact_paso)
+SALIDAS = {"fuera_del_periodo": ("Fuera del período", "#f5b183"), "fuera_de_alcance": ("Fuera de alcance", c.NARANJA),
+           "descartada": ("Repetidas o sin valores", "#9a9a9a"), "cuarentena": ("Cuarentena", c.ROJO)}
+TABLAS = {"siaf_ingreso": "SIAF", "siaf_municipal": "SIAF", "renamu_municipal": "RENAMU", "sismepre_cuestionario": "SISMEPRE · cuestionario",
+          "sismepre_esat": "SISMEPRE · ESAT", "sismepre_entidad": "SISMEPRE · meta predial", "mef_clasificacion": "MEF · clasificación"}
+paso = de_fuente(c.aud("aud_fact_paso"))
+paso = paso[paso["run_id"].isin(ult["run_id"]) & paso["tabla_destino"].isin(list(TABLAS))].copy()
+paso["dato"] = paso["tabla_destino"].map(TABLAS)
+cruda = paso[(paso["capa_origen"] == "bronze") & (paso["orden"] == 1)].groupby("dato")["filas_antes"].sum()
+sale = paso[paso["tipo"].isin(list(SALIDAS))]
+
 # ── Tarjetas ────────────────────────────────────────────────────────────────
 t = st.columns(4)
 with t[0]:
@@ -61,46 +72,32 @@ st.markdown('<span class="nota">Sale de la bitácora que escribe cada notebook (
 g1, g2 = st.columns(2)
 
 with g1, st.container(border=True):
-    c.titulo_grafico("¿A dónde va cada fila de Bronze? Tablas de Silver",
-                     "Fuera de alcance = gobierno nacional y regional (SIAF), años fuera del período o texto libre (SISMEPRE).")
-    s = v_ult[(v_ult["capa"] == "silver") & v_ult["filas_carga_cruda"].notna()].drop_duplicates("tabla_id").copy()
-    if s.empty:
-        st.info("Sin tablas con recorrido de filas para esta fuente.")
+    c.titulo_grafico("¿A dónde va cada fila de Bronze?", "De lo descargado, qué parte entra al análisis (2020–2026) y qué queda fuera.")
+    if cruda.empty:
+        st.info("Sin recorrido de filas para esta fuente.")
     else:
-        for col in ["filas_carga_cruda", "filas_usadas", "filas_descartadas", "filas_cuarentena", "filas_fuera_de_alcance"]:
-            s[col] = s[col].astype("Float64").fillna(0).astype(float)
-        s["filas_usadas"] = np.where(s["filas_usadas"] > 0, s["filas_usadas"],
-                                     s["filas_carga_cruda"] - s["filas_descartadas"] - s["filas_cuarentena"] - s["filas_fuera_de_alcance"])
-        s = s.sort_values("filas_carga_cruda")
+        s = sale.pivot_table(index="dato", columns="tipo", values="filas", aggfunc="sum").reindex(index=cruda.index, columns=list(SALIDAS)).fillna(0).astype(float)
+        s["usadas"] = cruda.astype(float) - s.sum(axis=1)
+        s = s.loc[cruda.sort_values().index]
         fig = go.Figure()
-        for col, n, color in [("filas_usadas", "Usadas", c.AZUL), ("filas_descartadas", "Descartadas", "#9a9a9a"),
-                              ("filas_cuarentena", "Cuarentena", c.ROJO), ("filas_fuera_de_alcance", "Fuera de alcance", c.NARANJA)]:
-            pct = 100 * s[col] / s["filas_carga_cruda"]
-            fig.add_trace(go.Bar(y=s["tabla"], x=pct, orientation="h", name=n, marker=dict(color=color, line=dict(color="white", width=1)),
-                                 customdata=np.stack([s[col], s["filas_carga_cruda"]], axis=1),
-                                 text=[c.fmt(p, "porcentaje", 0) if p >= 6 else "" for p in pct], textposition="inside", textangle=0,
-                                 textfont=dict(color="white"),
+        for col, (n, color) in [("usadas", ("Usadas", c.AZUL)), *SALIDAS.items()]:
+            if s[col].sum() == 0:
+                continue
+            pct = 100 * s[col] / cruda[s.index].astype(float)
+            fig.add_trace(go.Bar(y=s.index, x=pct, orientation="h", name=n, marker=dict(color=color, line=dict(color="white", width=1)),
+                                 customdata=np.stack([s[col], cruda[s.index].astype(float)], axis=1),
+                                 text=[c.fmt(p, "porcentaje", 0) if p >= 9 else "" for p in pct], textposition="inside", textangle=0,
+                                 insidetextanchor="middle", textfont=dict(color=c.TEXTO if col == "fuera_del_periodo" else "white"),
                                  hovertemplate=f"%{{y}} · {n}: %{{customdata[0]:,.0f}} de %{{customdata[1]:,.0f}} filas (%{{x:.1f}} %)<extra></extra>"))
-        c.estilo(fig, alto=340, leyenda=True)
-        fig.update_layout(barmode="stack", bargap=0.3, margin=dict(t=40))
-        # Segmentos que existen pero miden < 1 % (p. ej. 9 filas en cuarentena): no se verían, se rotulan al lado
-        for _, f_ in s.iterrows():
-            chicos = [(n, f_[col], color) for col, n, color in [("filas_descartadas", "descartadas", "#7a7a7a"),
-                      ("filas_cuarentena", "en cuarentena", c.ROJO), ("filas_fuera_de_alcance", "fuera de alcance", c.NARANJA)]
-                      if 0 < f_[col] < 0.01 * f_["filas_carga_cruda"]]
-            if chicos:
-                fig.add_annotation(x=100, y=f_["tabla"], xanchor="left", xshift=6, showarrow=False, align="left",
-                                   text="<br>".join(f'<span style="color:{col}">●</span> {c.num(v)} {n}' for n, v, col in chicos),
-                                   font=dict(size=11, color=c.TEXTO))
-        fig.update_layout(margin=dict(r=130 if any(0 < v < 0.01 * t for col in ["filas_descartadas", "filas_cuarentena", "filas_fuera_de_alcance"]
-                                                   for v, t in zip(s[col], s["filas_carga_cruda"])) else 20))
+        c.estilo(fig, alto=360, leyenda=True)
+        fig.update_layout(barmode="stack", bargap=0.3, margin=dict(t=60, r=20), legend=dict(traceorder="normal"))
         fig.update_xaxes(range=[0, 100], ticksuffix=" %", showgrid=True, gridcolor=c.REJILLA)
         fig.update_yaxes(tickfont=dict(size=12, color=c.TEXTO))
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
 
 with g2, st.container(border=True):
     c.titulo_grafico("Reglas de calidad en las últimas ejecuciones, por capa",
-                     "OK = se cumple; alerta = la fila entra marcada; cuarentena = la fila se aparta; detenido = el notebook no escribe.")
+                     "OK = se cumple; alerta = entra marcada; cuarentena = se aparta; detenido = no se escribe.")
     if x_ult.empty:
         st.info("Sin verificaciones para esta fuente.")
     else:
@@ -113,16 +110,10 @@ with g2, st.container(border=True):
             fig.add_trace(go.Bar(x=[x.capitalize() for x in cap], y=n, name=est.capitalize(), marker=dict(color=color, line=dict(color="white", width=1)),
                                  text=[c.num(v) if v >= 3 else "" for v in n], textposition="inside", textangle=0, textfont=dict(color="white"),
                                  hovertemplate=f"%{{x}} · {est.lower()}: %{{y:.0f}} reglas<extra></extra>"))
-        c.estilo(fig, alto=300, leyenda=True)
+        c.estilo(fig, alto=360, leyenda=True)
         fig.update_layout(barmode="stack", bargap=0.45, margin=dict(t=40))
         st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
-        fallas = x_ult[x_ult["estado"] != "OK"].sort_values(["capa", "regla_id"])
-        with st.expander(f"Ver las {len(fallas)} reglas que no salieron OK"):
-            st.dataframe(fallas[["capa", "regla_id", "estado", "filas_fallidas", "descripcion"]].rename(columns={
-                "capa": "Capa", "regla_id": "Regla", "estado": "Estado", "filas_fallidas": "Filas", "descripcion": "Qué revisa"}),
-                hide_index=True, width="stretch")
-
-# ── Qué se apartó o se marcó, con ejemplos ──────────────────────────────────
+# ── Qué quedó fuera o se marcó, con ejemplos ──────────────────────────────────
 # regla: (nombre corto, por qué pasa, qué se hizo)
 EXPLICA = {
     "SLV-F1-007": ("Recaudado negativo (SIAF)", "Son devoluciones y correcciones de ingresos ya registrados.",
@@ -140,16 +131,26 @@ EXPLICA = {
 }
 muestra = de_fuente(c.aud("aud_fact_muestra"))
 por_regla = al_todas.groupby("regla_id")["filas"].sum().sort_values(ascending=False)
-opciones = (["cuarentena"] if len(cuarentena) else []) + por_regla.index.tolist()
+# Lo que sale por diseño: no es un error, se explica por motivo y no con ejemplos
+FUERA = {"fuera_de_alcance": ("Fuera de alcance", "Son datos válidos, pero no son de municipalidades o no se pueden usar.", "No pasan a los KPIs. Siguen en Bronze."),
+         "fuera_del_periodo": ("Fuera del período 2020–2026", "Son años anteriores al análisis.", "No pasan a los KPIs. Siguen guardados."),
+         "descartada": ("Repetidas o sin valores", "El mismo dato viene en varias versiones, o el formulario llega vacío.", "Queda una sola versión de cada dato.")}
+n_sale = sale.groupby("tipo")["filas"].sum()
+MOTIVO = {"ediciones 2009–2020": "Ediciones 2009–2020, en varios archivos por módulo", "edición 2025, Formulario 02": "Municipalidades de centros poblados",
+          "años 2009–2019": "Años 2009–2019", "gobierno nacional": "Gobierno nacional", "gobiernos regionales": "Gobiernos regionales",
+          "mancomunidades": "Mancomunidades municipales", "texto libre": "Respuestas de texto libre (por privacidad)",
+          "respuesta repetida": "Respuesta repetida: se usa la última"}
+opciones = ((["cuarentena"] if len(cuarentena) else []) + [x for x in FUERA if n_sale.get(x, 0) > 0] + por_regla.index.tolist())
 
 
 def nombre_alerta(x: str) -> str:
     return (f"**Cuarentena: fila dañada** · {c.num(len(cuarentena))}" if x == "cuarentena"
+            else f"{FUERA[x][0]} · {c.num(n_sale[x])}" if x in FUERA
             else f"{EXPLICA[x][0] if x in EXPLICA else x} · {c.num(por_regla[x])}")
 
 
 with st.container(border=True):
-    c.titulo_grafico("¿Qué se apartó o se marcó, y por qué?", "Elige un tipo para ver ejemplos. El número son filas, 2020–2026.")
+    c.titulo_grafico("¿Qué quedó fuera o se marcó, y por qué?", "Elige un tipo para ver el detalle. El número son filas.")
     if not opciones:
         st.info(f"Sin filas en cuarentena ni con alerta para {nombre_fuente}.")
     else:
@@ -164,6 +165,12 @@ with st.container(border=True):
                 "Año": cuarentena["anio_aplicacion"].astype(str), "Columna afectada": "respuesta (texto)", "Motivo": "Comillas mal cerradas",
                 "¿Afecta un KPI?": cuarentena["usada_en_kpi"].map({True: "Sí", False: "No"}).fillna("Por revisar"),
                 "Pregunta": cuarentena["pregunta"]})
+        elif sel in FUERA:
+            _, porque, hecho = FUERA[sel]
+            m = sale[sale["tipo"] == sel].sort_values("filas", ascending=False)
+            q = pd.DataFrame({"Dato": m["dato"], "Qué quedó fuera": [next((v for k, v in MOTIVO.items() if x.startswith(k)), x[:1].upper() + x[1:]) for x in m["motivo"]],
+                              "Filas": [c.num(x) for x in m["filas"]],
+                              "% de lo descargado": [c.fmt(100 * n / cruda[d], "porcentaje") for n, d in zip(m["filas"], m["dato"])]})
         else:
             _, porque, hecho = EXPLICA.get(sel, (sel, regla.set_index("regla_id")["descripcion"].get(sel, ""), "Se conserva y se marca."))
             m = muestra[muestra["regla_id"] == sel].sort_values("orden")
@@ -173,8 +180,8 @@ with st.container(border=True):
         with i2:
             st.markdown(f"**Por qué pasa:** {porque}  \n**Qué se hizo:** {hecho}")
             st.dataframe(q, hide_index=True, width="stretch")
-            if sel != "cuarentena":
-                st.caption(f"Muestra de {len(q)} casos.")
+            if sel in EXPLICA:
+                st.caption(f"Muestra de {len(q)} casos. Las alertas se cuentan entre 2020 y 2026.")
 
 # ── Ejecuciones ─────────────────────────────────────────────────────────────
 with st.container(border=True):
