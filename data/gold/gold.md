@@ -538,7 +538,7 @@ erDiagram
 
 | Tabla | Filas | Una fila por |
 | --- | --- | --- |
-| `dim_kpi` | 55 | KPI: 28 de los dashboards (algunos en partes: 3.5a–c, 5.1a–c, 5.2a–c, 6.1a–c), 10 de contexto y 13 de auditoría |
+| `dim_kpi` | 55 | KPI: 35 de los dashboards (algunos en partes: 3.5a–c, 5.1a–c, 5.2a–c, 6.1a–c), 10 de contexto y 10 de auditoría |
 | `fact_kpi` | 2 921 | KPI × año × corte × grupo (y subgrupo en los cortes dobles) |
 
 - **Catálogo:** `data/gold/kpis.yaml` es la definición única: fórmula, filtro (el universo), `excluir` (casos atípicos que se quitan), cálculo del total y de los grupos, cortes, años, unidad y meta. El texto de lectura sigue en `metricas/KPIs_dashboards.md`.

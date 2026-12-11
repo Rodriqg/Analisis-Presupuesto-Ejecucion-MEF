@@ -9,7 +9,7 @@ cd consumo/streamlit
 ../../.venv/bin/streamlit run app.py
 ```
 
-**Verla en otra PC sin correr el pipeline:** los Parquet de Gold no están en git. Pide el archivo `gold_final_bi.zip` y descomprímelo en la raíz del proyecto (deja los archivos en `data/gold/`). Para la app no hacen falta Java ni Spark: basta con `pip install streamlit==1.68.0 plotly==7.2.0 pandas==3.1.1 pyarrow==26.0.1 PyYAML==6.0.3`.
+**Verla en otra PC sin correr el pipeline:** los Parquet de Gold vienen en git y no hacen falta Java ni Spark. En Windows, doble clic en `ver_dashboards.bat` (en la raíz). En Linux o WSL, `pip install -r requirements-app.txt` en un entorno y el comando de arriba.
 
 Se abre en <http://localhost:8501>. Antes tienen que existir los Parquet de Gold: correr `06a`, `06b` y `07`.
 

@@ -5,6 +5,10 @@ Examen final de BI. Es un pipeline con **arquitectura Medallion** (Bronze → Si
 - Diseño, fases y reglas del proyecto: [`ARQUITECTURA.md`](ARQUITECTURA.md)
 - Interpretación de cada capa: `data/<capa>/<capa>.md`, junto a sus notebooks
 
+## Ver los dashboards (sin correr nada)
+
+Los datos de Gold ya vienen en el repositorio. En Windows: **Code → Download ZIP**, descomprimir y doble clic en `ver_dashboards.bat` (necesita Python 3.11 o superior). Guía para preparar la exposición: [`analisis/README.md`](analisis/README.md).
+
 ## Requisitos
 
 | Componente | Versión probada | Nota |

@@ -1,0 +1,6 @@
+# Solo para ver los dashboards (sin Java ni Spark). Necesita Python 3.11 o superior.
+streamlit==1.68.0
+plotly==7.2.0
+pandas==3.1.1
+pyarrow==26.0.1
+PyYAML==6.0.3
